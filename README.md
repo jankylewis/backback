@@ -4,7 +4,8 @@ A very lightweight, dark-by-default, open-source IDE for **C# only**, built for
 maximum performance: a Rust shell in front of Microsoft's own Roslyn language
 server and Samsung's `netcoredbg`.
 
-**Status:** a working macOS desktop app. It opens a `.sln`/`.slnx` or a folder:
+**Status:** a working macOS desktop app; v1.0.0 release preparation is in
+progress. It opens a `.sln`/`.slnx` or a folder:
 Explorer (New, Rename, Delete, Copy/Paste, Open Terminal Here), tabs with pins,
 up to three editor panes, tree-sitter highlighting, Roslyn code intelligence
 (completion, diagnostics, definition, references, rename, fixes), Go to File /
@@ -83,12 +84,17 @@ cargo run -p bb -- audit ..
 
 ## macOS app bundle
 
-Install from source (macOS 13+, Rust, .NET SDK): clone, then on `master` run
+Install from source (macOS 13+, Rust, .NET SDK): clone, then run
 `bash docs/release/scripts/install.sh`. It builds `.target/bundle/backback.app`
 (ad-hoc signature, via `bb_bundle.sh`) and installs `/Applications/backback.app`;
 the `bb` CLI ships at `backback.app/Contents/Resources/bb`. A local build opens
-with no Gatekeeper prompt. No signed download is published: backback is
-distributed as source, so no paid Apple Developer ID is needed.
+with no Gatekeeper prompt. Run the bundled `bb doctor` to check the separate
+Roslyn and netcoredbg tools. A signed download and Homebrew cask await a real
+Apple Developer ID and the notarised release archive; see the
+[v1 release plan](docs/release/bb_V1_PLAN.md) and
+[release notes](docs/release/community/V1_RELEASE_NOTES.md).
+Historical [benchmark measurements](docs/release/community/BENCHMARKS.md)
+record their sample conditions and limits.
 See [security](docs/release/community/SECURITY.md), [conduct](docs/release/community/CODE_OF_CONDUCT.md), and
 [contributing](docs/release/community/bb_CONTRIBUTING.md).
 
