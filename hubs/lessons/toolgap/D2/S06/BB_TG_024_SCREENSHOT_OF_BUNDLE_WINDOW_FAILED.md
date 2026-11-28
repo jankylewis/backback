@@ -17,3 +17,8 @@ The screenshot path was absent. The script's cleanup left no bundle process.
 The cause is not proven. Check Screen Recording permission and the exact
 window's lifetime before relying on a future screenshot. Window presence is
 verified; visual content is unverified for this candidate.
+
+After the BBEOD46 rebase, `verify_bundle.sh` again saw a window and a clean
+quit. A separate Computer Use attach after the app had closed returned
+`cgWindowNotFound`. That result does not establish the screenshot failure's
+cause; neither attempt verified window pixels.

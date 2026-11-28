@@ -28,6 +28,10 @@ test process was stopped so the remaining suites could finish; the full gate
 reported 69 suites, 769 passed and 6 failed. Those six failures separately
 reported the private Apex CLI absent (BB-TG-004); the runner failure mechanism was established by the later watchdog regression.
 
+On the rebased branch the same test completed in the gate and failed because
+the private Apex CLI was absent. The prior idle wait did not reproduce; its
+cause remains open.
+
 ## Next proof
 
 The isolated list test reached its Apex setup check and failed because the

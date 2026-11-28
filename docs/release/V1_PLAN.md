@@ -41,6 +41,11 @@ the real release identity and final archive.
 - After the BBEOD46 merge, the branch was rebased on `d80facb`. Its full gate
   was RED: 70 suites, 780 passed, 9 failed. Every failure reported missing
   private `apex.cli 0.8.2-pre`; the list test did not stall on this run.
+- The rebased app bundle `7af98fd` reported version 1.0.0 and arm64. Its
+  16,100,368-byte app executable passed ad hoc signature verification and
+  opened a visible window, then quit with zero leftovers. Visual content was
+  not captured. The rebased bench ran under load 6.80 to 6.65, so a quiet
+  performance comparison remains open.
 
 ## Release handoff once a real Developer ID is available
 

@@ -57,3 +57,11 @@ The full gate passed format, Clippy, deny, sweep, and audit, but tests were
 five minutes and its own process was stopped; this repeats BB-GAT-022. No
 green full gate is claimed. The v1 benchmark record is
 `docs/plan/bench/bb_GENERAL/BBEOD07/V1.md`.
+
+After the BBEOD46 merge, the rebased bundle `7af98fd` was rebuilt as arm64
+v1.0.0. The shipped icon matched the source `.icns`. Its 16,100,368-byte app
+executable passed ad hoc signature verification; the served window appeared
+and quit left zero processes. Computer Use returned `cgWindowNotFound` when
+asked to attach to the closed bundle, so visual content is still unverified.
+The rebased full gate finished 780 passed and 9 failed in 70 suites, all nine
+reporting absent private Apex CLI. The earlier .NET list stall did not recur.
