@@ -13,7 +13,7 @@ case "$BACKBACK_DEVELOPER_ID" in
   'Developer ID Application:'*) ;;
   *) echo 'refused: signing identity must be Developer ID Application' >&2; exit 2 ;;
 esac
-if ! security find-identity -v -p codesigning | grep -Fq "\"$BACKBACK_DEVELOPER_ID\""; then
+if ! security find-identity -v -p codesigning | grep -F "\"$BACKBACK_DEVELOPER_ID\"" >/dev/null; then
   echo 'refused: requested Developer ID Application identity is unavailable' >&2
   exit 2
 fi

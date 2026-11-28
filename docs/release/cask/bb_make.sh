@@ -11,7 +11,7 @@ test "$(basename "$archive")" = "backback-v${version}-macos-arm64.zip" || {
   echo 'refused: archive name does not match the cask URL' >&2
   exit 2
 }
-unzip -Z1 "$archive" | grep -Fxq 'backback.app/Contents/Info.plist' || {
+unzip -Z1 "$archive" | grep -Fx 'backback.app/Contents/Info.plist' >/dev/null || {
   echo 'refused: archive does not contain backback.app' >&2
   exit 2
 }
@@ -26,7 +26,7 @@ test "$actual_version" = "$version" || {
   exit 2
 }
 codesign --verify --deep --strict "$app"
-if ! codesign -dv --verbose=4 "$app" 2>&1 | grep -Fq 'Authority=Developer ID Application:'; then
+if ! codesign -dv --verbose=4 "$app" 2>&1 | grep -F 'Authority=Developer ID Application:' >/dev/null; then
   echo 'refused: archive is not Developer ID signed' >&2
   exit 2
 fi

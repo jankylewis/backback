@@ -12,3 +12,4 @@ brew audit --cask --strict backback.rb
 
 The cask targets Apple silicon and macOS 13 or later. The Homebrew install
 path stays pending until a signed, notarised archive exists at the release URL.
+Run `python3 docs/release/cask/test_cask.py` to check the large-ZIP guard.
