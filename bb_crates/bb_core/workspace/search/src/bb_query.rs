@@ -90,4 +90,11 @@ impl Query {
     pub fn find(&self, line: &str) -> Option<usize> {
         self.matcher.find(line).map(|m: regex::Match<'_>| m.start())
     }
+
+    /// Every match in a live buffer, as byte start and end offsets.
+    pub fn spans<'a>(&'a self, text: &'a str) -> impl Iterator<Item = (usize, usize)> + 'a {
+        self.matcher
+            .find_iter(text)
+            .map(|m: regex::Match<'_>| (m.start(), m.end()))
+    }
 }

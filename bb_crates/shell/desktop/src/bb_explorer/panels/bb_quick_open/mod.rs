@@ -10,4 +10,4 @@ mod tests;
 
 pub(crate) use bb_model::QuickOpen;
 pub(crate) use find::{find_in, FindInFiles};
-pub(crate) use view::{actions, on_go_to_symbol, overlay, GoToFile, GoToSymbol};
+pub(crate) use view::{actions, on_go_to_symbol, overlay, FindInFile, GoToFile, GoToSymbol};

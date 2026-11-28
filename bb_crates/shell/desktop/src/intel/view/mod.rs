@@ -108,19 +108,26 @@ mod tests {
         let dir: std::path::PathBuf =
             std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/intel/view");
         let mut offenders: Vec<String> = Vec::new();
-        for entry in std::fs::read_dir(&dir).unwrap() {
-            let path: std::path::PathBuf = entry.unwrap().path();
-            let text: String = std::fs::read_to_string(&path).unwrap();
-            let body: &str = text.split("#[cfg(test)]").next().unwrap_or_default();
-            let rows: usize =
-                body.matches(".h(px(20.0))").count() + body.matches(".h(px(22.0))").count();
-            if rows > 0 {
-                offenders.push(path.display().to_string());
+        let mut pending: Vec<std::path::PathBuf> = vec![dir];
+        while let Some(folder) = pending.pop() {
+            for entry in std::fs::read_dir(folder).unwrap() {
+                let path: std::path::PathBuf = entry.unwrap().path();
+                if path.is_dir() {
+                    pending.push(path);
+                    continue;
+                }
+                if path.extension() != Some(std::ffi::OsStr::new("rs")) {
+                    continue;
+                }
+                let text: String = std::fs::read_to_string(&path).unwrap();
+                let body: &str = text.split("#[cfg(test)]").next().unwrap_or_default();
+                let rows: usize =
+                    body.matches(".h(px(20.0))").count() + body.matches(".h(px(22.0))").count();
+                if rows > 0 {
+                    offenders.push(path.display().to_string());
+                }
             }
         }
         assert_eq!(offenders, Vec::<String>::new());
     }
 }
-
-#[cfg(test)]
-mod panels_tests;

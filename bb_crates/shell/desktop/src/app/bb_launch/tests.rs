@@ -150,6 +150,7 @@ fn cmd_o_and_the_file_menu_open_a_workspace() {
             "Go to File...",
             "Go to Symbol...",
             "Find in Files...",
+            "Find in File...",
             "Back",
             "Forward"
         ]
@@ -168,6 +169,17 @@ fn cmd_o_and_the_file_menu_open_a_workspace() {
         Some(false)
     );
     assert!(find.action().partial_eq(&crate::quick_open::FindInFiles));
+}
+
+#[test]
+fn cmd_f_opens_find_in_file() {
+    let in_file: &KeyBinding = &open::bindings()[6];
+    let typed: gpui::Keystroke = gpui::Keystroke::parse("cmd-f").unwrap();
+    assert_eq!(
+        in_file.match_keystrokes(std::slice::from_ref(&typed)),
+        Some(false)
+    );
+    assert!(in_file.action().partial_eq(&crate::quick_open::FindInFile));
 }
 
 /// Open `argument` as a workspace window; every window after it.

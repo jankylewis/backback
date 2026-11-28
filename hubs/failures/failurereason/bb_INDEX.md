@@ -1,4 +1,4 @@
-# Failurereason index — 91 entries (FIXED 80, OBSERVED 6, OPEN 3, ACCEPTED 2)
+# Failurereason index — 96 entries (FIXED 84, OBSERVED 7, OPEN 3, ACCEPTED 2)
 
 | Id | Failure reason | Status | fix | lesson | toolgap | Path |
 |---|---|---|---|---|---|---|
@@ -94,6 +94,7 @@
 | BB-GAT-020 | A kill test acted on a timer before its processes existed | FIXED | yes | no | none | `SHIP/GAT/D2/S05/BB_GAT_020_A_KILL_TEST_ACTED_ON_A_TIMER_BEFORE_ITS_PROCESSES_EXISTED.md` |
 | BB-GAT-021 | A quit test waited for a missing Roslyn process | OPEN | no | no | none | `SHIP/GAT/D2/S06/BB_GAT_021_A_QUIT_TEST_WAITED_FOR_A_MISSING_ROSLYN_PROCESS.md` |
 | BB-GAT-022 | A full gate stalled in a .NET list test | OPEN | no | no | none | `SHIP/GAT/D2/S06/BB_GAT_022_A_FULL_GATE_STALLED_IN_A_DOTNET_LIST_TEST.md` |
+| BB-GAT-023 | A source guard read a directory as a file | OBSERVED | yes | yes | none | `SHIP/GAT/D2/S06/BB_GAT_023_A_SOURCE_GUARD_READ_A_DIRECTORY_AS_A_FILE.md` |
 | BB-PRF-008 | The Rust and Python grammars grew the binary by a tenth | ACCEPTED | no | yes | none | `SYS/PRF/S02/BB_PRF_008_THE_RUST_AND_PYTHON_GRAMMARS_GREW_THE_BINARY_BY_A_TENTH.md` |
 | BB-PRF-009 | A first open of a many-folder tree still waits for the walk | FIXED | yes | yes | none | `SYS/PRF/S03/BB_PRF_009_A_FIRST_OPEN_OF_A_MANY_FOLDER_TREE_STILL_WAITS_FOR_THE_WALK.md` |
 | BB-UIX-027 | A filter query outgrew its panel | OBSERVED | yes | yes | none | `APP/UIX/D2/S07/BB_UIX_027_A_FILTER_QUERY_OUTGREW_ITS_PANEL.md` |

@@ -18,19 +18,20 @@ pub(super) fn query_lines(
     theme: Theme,
     cx: &mut Context<ExplorerView>,
 ) -> gpui::Div {
-    let (before, after): (&str, &str) = quick.split();
+    if quick.file_find().is_some() {
+        return super::file::query_line(quick, theme, cx);
+    }
     let Some(fields): Option<&FindFields> = quick.fields() else {
         let title: String = format!("{}: ", quick.title());
-        return div().child(line(&title, (before, after), true, None, theme));
+        return div().child(line(&title, quick.split(), true, None, theme));
     };
-    let on: Field = fields.field;
     div()
         .flex()
         .flex_col()
         .child(line(
             "Find in Files: ",
-            (before, after),
-            on == Field::Text,
+            quick.split(),
+            fields.field == Field::Text,
             None,
             theme,
         ))
@@ -39,7 +40,7 @@ pub(super) fn query_lines(
             line(
                 "in: ",
                 split_at(&fields.in_text, fields.in_caret),
-                on == Field::In,
+                fields.field == Field::In,
                 Some("type to narrow the places below"),
                 theme,
             )
@@ -49,7 +50,7 @@ pub(super) fn query_lines(
             line(
                 "files: ",
                 split_at(&fields.files, fields.files_caret),
-                on == Field::Files,
+                fields.field == Field::Files,
                 Some("e.g. *.cs, !*.md, !Tests"),
                 theme,
             )
@@ -65,7 +66,7 @@ pub(super) fn query_lines(
 
 /// One field: its title, its text with the caret when keys go to it, and a
 /// dim hint while it is empty.
-fn line(
+pub(super) fn line(
     title: &str,
     (before, after): (&str, &str),
     active: bool,

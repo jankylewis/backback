@@ -5,7 +5,7 @@
 
 use std::path::Path;
 
-use bb_intel::{Diagnostic, DocPath, DocUri, FileChange, Location, Severity, TextChange};
+use bb_intel::{DocUri, FileChange, TextChange};
 use bb_ui::bb_theme::Theme;
 use gpui::{div, prelude::*, px, AnyElement, ClickEvent, Context, IntoElement, Window};
 
@@ -13,6 +13,10 @@ use crate::intel::bb_worker::protocol::Place;
 use crate::intel::glue::jump;
 use crate::intel::model::popups::RenamePreview;
 use crate::{color, ExplorerView};
+mod bb_nav;
+mod problems;
+#[cfg(test)]
+mod window_tests;
 
 /// The panel to show, if any: the Debug panel while a session lives, then a
 /// rename preview, references, Problems.
@@ -28,11 +32,19 @@ pub(crate) fn bottom(view: &ExplorerView, cx: &mut Context<ExplorerView>) -> Opt
             .places
             .iter()
             .enumerate()
-            .map(|(i, place): (usize, &Place)| place_row(i, place.clone(), &view.root, theme, cx))
+            .map(|(i, place): (usize, &Place)| {
+                place_row(
+                    (i, i == panel.pick.selected),
+                    place.clone(),
+                    &view.root,
+                    theme,
+                    cx,
+                )
+            })
             .collect();
         (panel.title.clone(), rows)
     } else if view.intel.problems_open {
-        problem_rows(view, theme, cx)
+        problems::problem_rows(view, theme, cx)
     } else {
         return None;
     };
@@ -47,20 +59,7 @@ pub(crate) fn bottom(view: &ExplorerView, cx: &mut Context<ExplorerView>) -> Opt
             .bg(color(theme.surface))
             .text_color(color(theme.text))
             .child(crate::editor::bottom_handle(theme, cx))
-            .child(
-                super::one_line(super::TITLE_PX)
-                    .px_2()
-                    .text_color(color(theme.text_dim))
-                    .child(
-                        div()
-                            .debug_selector(|| "intel-title".to_owned())
-                            .flex_1()
-                            .overflow_hidden()
-                            .text_ellipsis()
-                            .child(title),
-                    )
-                    .child(super::close_x("intel-panel-close", theme, cx, close)),
-            )
+            .child(bb_nav::title_bar(view, title, theme, cx))
             .child(row_list(view, rows))
             .on_mouse_down(gpui::MouseButton::Left, cx.listener(take_keys))
             .into_any_element(),
@@ -89,8 +88,8 @@ fn short(path: &Path, root: &Path) -> String {
         .to_string()
 }
 
-fn place_row(
-    index: usize,
+pub(super) fn place_row(
+    (index, selected): (usize, bool),
     place: Place,
     root: &Path,
     theme: Theme,
@@ -113,6 +112,9 @@ fn place_row(
         .items_center()
         .whitespace_nowrap()
         .px_2()
+        .when(selected, |row: gpui::Stateful<gpui::Div>| {
+            row.bg(color(theme.overlay))
+        })
         .hover(|el: gpui::StyleRefinement| el.bg(color(theme.overlay)))
         .child(
             div()
@@ -131,50 +133,24 @@ fn place_row(
                   _: &ClickEvent,
                   window: &mut Window,
                   cx: &mut Context<ExplorerView>| {
-                jump(view, &place, window, cx);
-                cx.notify();
+                choose_place(view, index, &place, window, cx);
             },
         ))
         .into_any_element()
 }
 
-fn problem_rows(
-    view: &ExplorerView,
-    theme: Theme,
+fn choose_place(
+    view: &mut ExplorerView,
+    index: usize,
+    place: &Place,
+    window: &mut Window,
     cx: &mut Context<ExplorerView>,
-) -> (String, Vec<AnyElement>) {
-    let problems: Vec<(&Path, &Diagnostic)> = view.intel.problems_in(&view.root);
-    let title: String = format!("Problems ({})", problems.len());
-    let rows: Vec<AnyElement> = problems
-        .into_iter()
-        .enumerate()
-        .filter_map(|(i, (path, d)): (usize, (&Path, &Diagnostic))| {
-            let place: Place = Place {
-                location: Location {
-                    uri: DocUri::File(DocPath::new(path.to_path_buf()).ok()?),
-                    span: d.span,
-                },
-                preview: format!(
-                    "{} {} {}",
-                    severity_word(d.severity),
-                    d.code.clone().unwrap_or_default(),
-                    d.message
-                ),
-            };
-            Some(place_row(i, place, &view.root, theme, cx))
-        })
-        .collect();
-    (title, rows)
-}
-
-fn severity_word(severity: Option<Severity>) -> &'static str {
-    match severity {
-        Some(Severity::Error) => "error",
-        Some(Severity::Warning) => "warning",
-        Some(Severity::Information) => "info",
-        Some(Severity::Hint) => "hint",
-        None => "note",
+) {
+    jump(view, place, window, cx);
+    if let Some(panel) = view.intel.references.as_mut() {
+        panel.pick.selected = index;
     }
+    cx.notify();
 }
 
 /// The ✕: closes the rename preview, references, Find in Files and
