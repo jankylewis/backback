@@ -79,6 +79,7 @@
 | BB-UIX-025 | FIXED | A neutral decision maps `Lang` exhaustively; `None` is none, never C# | `APP/UIX/D2/S07/BB_UIX_025_A_LANGUAGE_NEUTRAL_PATH_FELL_BACK_TO_CSHARP.md` |
 | BB-GAT-017 | FIXED | Test-only helpers are end-of-file `#[cfg(test)]` items; lint all targets before the gate | `SHIP/GAT/D2/S05/BB_GAT_017_A_TEST_ONLY_MODULE_IN_A_SOURCE_FILE_REACHED_THE_GATE_UNLINTED.md` |
 | BB-GAT-018 | FIXED | No wall-clock release under CI load; wait for real processes to end | `SHIP/GAT/D2/S05/BB_GAT_018_A_TIMED_WALK_HOLD_AND_A_KEPT_SERVER_LINK_FAILED_UNDER_CI_LOAD.md` |
+| BB-GAT-023 | OBSERVED | A source guard walks concern directories and filters for source files | `SHIP/GAT/D2/S06/BB_GAT_023_A_SOURCE_GUARD_READ_A_DIRECTORY_AS_A_FILE.md` |
 | BB-PRF-008 | ACCEPTED | Check a grammar's tables before adding a language; attribute size with a linker map | `SYS/PRF/S02/BB_PRF_008_THE_RUST_AND_PYTHON_GRAMMARS_GREW_THE_BINARY_BY_A_TENTH.md` |
 | BB-PRF-009 | FIXED | An overlapped walk is free only when it ends first; bench a many-folder tree | `SYS/PRF/S03/BB_PRF_009_A_FIRST_OPEN_OF_A_MANY_FOLDER_TREE_STILL_WAITS_FOR_THE_WALK.md` |
 | BB-UIX-027 | OBSERVED | Check visible caret bounds as well as stored text | `APP/UIX/D2/S07/BB_UIX_027_A_FILTER_QUERY_OUTGREW_ITS_PANEL.md` |

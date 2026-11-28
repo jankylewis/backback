@@ -3,14 +3,16 @@
 //! (Cmd+F12): the active file's outline in the same box, in source order.
 
 mod bb_line;
+mod find;
 mod places;
-mod rank;
 #[cfg(test)]
 mod tests;
 
 use std::path::{Path, PathBuf};
 
 pub(crate) use bb_line::split_at;
+use find::bb_rank as rank;
+pub(crate) use find::FileFind;
 pub(crate) use places::{Field, FindAsk, FindFields, Scope, Toggle};
 
 /// Enough for any solution; a huge folder stops listing here.
@@ -46,6 +48,7 @@ pub(crate) struct QuickOpen {
     items: Vec<Item>,
     /// Find in Files: its fields; the list is the places to search.
     find: Option<FindFields>,
+    file_find: Option<FileFind>,
     /// Go to File before its background walk has filled the list.
     loading: bool,
     /// A name box for an Explorer change: no list, Enter gives the name.
@@ -80,6 +83,7 @@ impl QuickOpen {
             root: None,
             items: Vec::new(),
             find: None,
+            file_find: None,
             loading: false,
             name: None,
         }
@@ -154,6 +158,8 @@ impl QuickOpen {
     pub(crate) fn title(&self) -> &'static str {
         if let Some(ask) = &self.name {
             ask.op.title()
+        } else if self.file_find.is_some() {
+            "Find in File"
         } else if self.find.is_some() {
             "Find in Files"
         } else if self.loading {
@@ -167,6 +173,9 @@ impl QuickOpen {
 
     /// The best matches, relative to the root, best first.
     pub(crate) fn matches(&self) -> Vec<&Path> {
+        if self.file_find.is_some() {
+            return Vec::new();
+        }
         let query: String = self
             .find
             .as_ref()

@@ -8,10 +8,15 @@ use gpui::{
 };
 
 mod bb_lines;
+mod file;
+#[cfg(test)]
+mod file_tests;
 
 use super::bb_model::Chosen;
 use super::QuickOpen;
 use crate::{color, ExplorerView};
+
+pub(crate) use file::FindInFile;
 
 #[derive(Clone, Debug, PartialEq, Default, gpui::Action)]
 #[action(namespace = backback)]
@@ -22,6 +27,7 @@ pub(crate) fn actions<E: InteractiveElement>(element: E, cx: &mut Context<Explor
     element
         .on_action(cx.listener(on_go_to_file))
         .on_action(cx.listener(super::find::on_find_in_files))
+        .on_action(cx.listener(file::open))
 }
 
 fn on_go_to_file(
@@ -106,6 +112,9 @@ fn key(
 ) {
     cx.stop_propagation();
     let key: &str = event.keystroke.key.as_str();
+    if file::key(view, event, cx) {
+        return;
+    }
     if key == "escape" || key == "enter" {
         finish(view, key == "enter", window, cx);
         return;

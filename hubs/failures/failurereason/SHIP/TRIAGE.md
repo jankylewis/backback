@@ -37,3 +37,4 @@ One row per failure reason of this layer, by family and id; the entry point is
 | BB-GAT-020 | `servers missing ["sleep 600"]` with `printed true` | FIXED | Does the script end backback on its own timer? Hold it at `wait:go` until `up()` saw every process |
 | BB-GAT-021 | `servers missing ["Microsoft.CodeAnalysis.LanguageServer"]` with `bb_mark up printed true` | OPEN | Did setup observe Roslyn? Capture the C# status, server log and process tree before fixture cleanup |
 | BB-GAT-022 | `test bb_testing::list_leaves_the_built_solution_tree_unchanged ...` stalls | OPEN | Bound the test, capture its `dotnet` stage and process tree |
+| BB-GAT-023 | `every_fixed_height_row_in_the_intel_view_is_a_one_line_row` panics `IsADirectory` | OBSERVED | Does the guard recurse through view directories and filter `.rs` files? |

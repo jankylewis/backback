@@ -1,6 +1,7 @@
 # Backback progress
 
 - BBEOD44 (`bbeod-44-tests-filter`): RED on `origin/master` layout: 1857 px of filter text in a 300 px right-docked panel. GREEN window test 1/1; removing horizontal scroll is RED because the caret leaves its viewport. Audit clean; gate green (3 suites, 368 passed, 0 failed). Live worktree readback remains unverified: desktop controller returned `cgWindowNotFound`. Reported inability to click itself remains unproven.
+- BBEOD46 (`bbeod-46-find-count`, READY): in-file and project Find show current/total and Previous/Next. Both window tests RED first, then green; 2/2 navigation mutants killed. First gate 381/1 exposed a flat-folder source guard (BB-GAT-023); caret-motion test also RED then green. Final gate green: 6 suites, 382 passed, 0 failed. Worktree readback moved Find selection; installed-app visual check follows merge.
 - BBEOD45 (`bbeod-45-find-panel`, PR 133 CI RCA): quit test never reached quit in CI 45985075288: setup saw Rust and Python but no Roslyn, then waited 240 s (BB-GAT-021; reason Roslyn was absent remains open). Prior PR 133 CI 45983707640 passed 776/776; locally quit passed 1/1 in 5.96 s and orphan suite 9/9 in 46.06 s. Full gate: fmt and Clippy passed, then a .NET list test stalled; stopped, no full verdict (BB-GAT-022). CI rerun requires repository admin. BBEOD44 and 46 remain pending.
 - BBEOD43 (`bbeod-43-no-compiler-server`, 2026-11-21 23:18-2026-11-22 00:05, READY: RED 2 compiles served by a shared server, GREEN by design; 6/6 mutants killed; gate 783/0): every `dotnet` from `bb_dotnet::no_servers` (own group, no compiler server or node; guard test) (BB-PRC-010); TRIAGE shelved by layer/cabinet (PRC-009, GAT-019/020 rows).
 - BBEOD42 (`bbeod-42-no-orphan-servers`, 2026-11-20 21:05 (est.)-22:37, READY: 5/8 red at 5ad7d19, 9/9 green, 14/15 mutants killed): no child outlives backback (BB-PRC-009, BB-BUG-094): a `/bin/sh` guard on a pipe ends every owned group however backback ends; launch sweeps dead owners' `children/` records; debugger build grouped; worker and live window tests drain their servers (BB-PRC-007 LEAK). CI fix-forward (run 44768652825): self-ending scripts hold at `wait:go` until the test saw its processes (BB-GAT-020).
@@ -12,7 +13,6 @@
 - BBEOD27/28 (#116/#117): rust-analyzer, `bb-cargo` (BB-GAT-010..012); pyright, `bb-python`.
 - BBEOD26 (#115, `feat/lang-picker`): C#/Rust/Python ticks; active = ticked
   and present gates every tool, colour and Debug. ADR-11. BBEOD25: #114.
-
 - FIND-SCOPE (2026-11-07, `find-in-files-scope`): Find in Files gets
   Wu / VS Code / Rider fields. Tab moves text -> in -> files. "in" picks
   the workspace, the file's C# project or folder, or any project (typed

@@ -106,6 +106,33 @@ fn find_in_files_results_close_on_their_cross(cx: &mut TestAppContext) {
     assert!(!left, "nothing left to show");
 }
 
+#[gpui::test]
+fn find_results_show_the_current_of_four_and_navigation_moves_the_selection(
+    cx: &mut TestAppContext,
+) {
+    let (rig, vcx): (Rig, &mut VisualTestContext) = split_ab(cx);
+    show_long_hit(&rig, vcx);
+    rig.view.update(
+        vcx,
+        |v: &mut ExplorerView, cx: &mut gpui::Context<ExplorerView>| {
+            let place: crate::intel::bb_worker::protocol::Place =
+                v.intel.references.as_ref().unwrap().places[0].clone();
+            let panel: &mut crate::intel::model::popups::PlacesPanel =
+                v.intel.references.as_mut().unwrap();
+            panel.places = vec![place; 4];
+            cx.notify();
+        },
+    );
+    vcx.run_until_parked();
+    assert!(vcx.debug_bounds("find-count-1-of-4").is_some());
+    click(vcx, "find-next");
+    assert!(vcx.debug_bounds("find-count-2-of-4").is_some());
+    click(vcx, "find-previous");
+    assert!(vcx.debug_bounds("find-count-1-of-4").is_some());
+    click(vcx, "find-previous");
+    assert!(vcx.debug_bounds("find-count-4-of-4").is_some());
+}
+
 /// The title Find in Files writes for a narrowed search, as in the BBEOD45 shot.
 const LONG_TITLE: &str = "1 result for Regr_OfsiDefaultSearchShowsWhitelistedOnly in Project \u{b7} RgvMbDesktop \u{b7} MbAuto/RgvMbDesktop/Tests/Entry/Auth/Ofsi/OfsiDefaultSearchSpec.cs, 1 file ";
 
