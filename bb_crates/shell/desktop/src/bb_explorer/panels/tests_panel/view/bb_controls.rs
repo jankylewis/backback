@@ -1,5 +1,29 @@
 use crate::ExplorerView;
-use gpui::{Context, KeyDownEvent, Window};
+use gpui::{div, prelude::*, px, Context, IntoElement, KeyDownEvent, Window};
+
+pub(super) fn filter_query(view: &ExplorerView) -> impl IntoElement {
+    let caret: &str = if view.tests.input == super::super::Input::Filter {
+        "▌"
+    } else {
+        ""
+    };
+    div()
+        .debug_selector(|| String::from("test-filter-text"))
+        .id("test-filter-scroll")
+        .flex_1()
+        .min_w(px(0.0))
+        .overflow_x_scroll()
+        .track_scroll(&view.tests.filter_scroll)
+        .flex()
+        .whitespace_nowrap()
+        .child(div().flex_none().child(view.tests.filter.clone()))
+        .child(
+            div()
+                .flex_none()
+                .debug_selector(|| String::from("test-filter-caret"))
+                .child(caret),
+        )
+}
 
 /// Keys of the filter and the category boxes. In the filter, Enter and a
 /// paste also search the projects not listed yet.
@@ -45,6 +69,9 @@ pub(super) fn filter_key(
         }
     }
     cx.stop_propagation();
+    if !category {
+        view.tests.filter_scroll.scroll_to_item(1);
+    }
     if find {
         super::super::find::search(view, window, cx);
     }

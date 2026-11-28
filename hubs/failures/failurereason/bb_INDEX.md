@@ -1,6 +1,4 @@
-# Failurereason index
-
-One file per failure mechanism. This hub owns the id. Entries: 90 — FIXED 80, OBSERVED 5, OPEN 3, ACCEPTED 2.
+# Failurereason index — 91 entries (FIXED 80, OBSERVED 6, OPEN 3, ACCEPTED 2)
 
 | Id | Failure reason | Status | fix | lesson | toolgap | Path |
 |---|---|---|---|---|---|---|
@@ -98,3 +96,4 @@ One file per failure mechanism. This hub owns the id. Entries: 90 — FIXED 80, 
 | BB-GAT-022 | A full gate stalled in a .NET list test | OPEN | no | no | none | `SHIP/GAT/D2/S06/BB_GAT_022_A_FULL_GATE_STALLED_IN_A_DOTNET_LIST_TEST.md` |
 | BB-PRF-008 | The Rust and Python grammars grew the binary by a tenth | ACCEPTED | no | yes | none | `SYS/PRF/S02/BB_PRF_008_THE_RUST_AND_PYTHON_GRAMMARS_GREW_THE_BINARY_BY_A_TENTH.md` |
 | BB-PRF-009 | A first open of a many-folder tree still waits for the walk | FIXED | yes | yes | none | `SYS/PRF/S03/BB_PRF_009_A_FIRST_OPEN_OF_A_MANY_FOLDER_TREE_STILL_WAITS_FOR_THE_WALK.md` |
+| BB-UIX-027 | A filter query outgrew its panel | OBSERVED | yes | yes | none | `APP/UIX/D2/S07/BB_UIX_027_A_FILTER_QUERY_OUTGREW_ITS_PANEL.md` |

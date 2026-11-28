@@ -79,6 +79,7 @@ pub(crate) struct TestsState {
     pub(crate) menu: Option<TestMenu>,
     /// The rows scroll both ways (BB-FEAT-085).
     pub(crate) rows_scroll: gpui::ScrollHandle,
+    pub(crate) filter_scroll: gpui::ScrollHandle,
 }
 
 impl TestsState {
@@ -105,6 +106,7 @@ impl TestsState {
             search: find::Search::default(),
             menu: None,
             rows_scroll: gpui::ScrollHandle::new(),
+            filter_scroll: gpui::ScrollHandle::new(),
         }
     }
 }

@@ -17,6 +17,7 @@ pub(crate) fn panel(view: &ExplorerView, cx: &mut Context<ExplorerView>) -> impl
     let rows: Vec<AnyElement> = project_rows(view, theme, cx);
     div()
         .id("tests-panel")
+        .debug_selector(|| String::from("tests-panel"))
         .w(px(view.panel_width))
         .flex_none()
         .h_full()
@@ -76,11 +77,6 @@ fn project_rows(
 /// The filter row: its text (with a caret while keys go to it) and what the
 /// search over the projects not listed yet is doing.
 fn filter(view: &ExplorerView, theme: Theme, cx: &mut Context<ExplorerView>) -> impl IntoElement {
-    let caret: &str = if view.tests.input == super::Input::Filter {
-        "▌"
-    } else {
-        ""
-    };
     div()
         .id("test-filter")
         .debug_selector(|| String::from("test-filter"))
@@ -88,8 +84,10 @@ fn filter(view: &ExplorerView, theme: Theme, cx: &mut Context<ExplorerView>) -> 
         .min_h(px(28.0))
         .flex()
         .gap_2()
+        .overflow_hidden()
         .bg(color(theme.overlay))
-        .child(format!("Filter: {}{caret}", view.tests.filter))
+        .child(div().flex_none().child("Filter:"))
+        .child(controls::filter_query(view))
         .children(super::find::hint(view).map(|text: &str| {
             div()
                 .debug_selector(|| String::from("test-filter-hint"))
@@ -102,6 +100,7 @@ fn filter(view: &ExplorerView, theme: Theme, cx: &mut Context<ExplorerView>) -> 
              window: &mut Window,
              cx: &mut Context<ExplorerView>| {
                 view.tests.input = super::Input::Filter;
+                view.tests.filter_scroll.scroll_to_item(1);
                 window.focus(&view.focus, cx);
                 cx.notify();
             },
