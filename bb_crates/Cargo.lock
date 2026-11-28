@@ -447,7 +447,7 @@ dependencies = [
 
 [[package]]
 name = "backback"
-version = "0.0.1"
+version = "1.0.0"
 dependencies = [
  "alacritty_terminal",
  "bb-cargo",
@@ -499,7 +499,7 @@ checksum = "72b3254f16251a8381aa12e40e3c4d2f0199f8c6508fbecb9d91f575e0fbb8c6"
 
 [[package]]
 name = "bb"
-version = "0.0.1"
+version = "1.0.0"
 dependencies = [
  "bb-audit",
  "bb-dap",
@@ -522,14 +522,14 @@ dependencies = [
 
 [[package]]
 name = "bb-audit"
-version = "0.0.1"
+version = "1.0.0"
 dependencies = [
  "thiserror 2.0.21",
 ]
 
 [[package]]
 name = "bb-cargo"
-version = "0.0.1"
+version = "1.0.0"
 dependencies = [
  "bb-cargo",
  "bb-process",
@@ -542,7 +542,7 @@ dependencies = [
 
 [[package]]
 name = "bb-dap"
-version = "0.0.1"
+version = "1.0.0"
 dependencies = [
  "bb-dotnet",
  "bb-framing",
@@ -556,7 +556,7 @@ dependencies = [
 
 [[package]]
 name = "bb-dock"
-version = "0.0.1"
+version = "1.0.0"
 dependencies = [
  "objc2 0.6.5",
  "objc2-app-kit 0.3.2",
@@ -566,7 +566,7 @@ dependencies = [
 
 [[package]]
 name = "bb-dotnet"
-version = "0.0.1"
+version = "1.0.0"
 dependencies = [
  "roxmltree 0.20.0",
  "tempfile",
@@ -576,7 +576,7 @@ dependencies = [
 
 [[package]]
 name = "bb-explorer"
-version = "0.0.1"
+version = "1.0.0"
 dependencies = [
  "bb-dotnet",
  "ignore",
@@ -587,7 +587,7 @@ dependencies = [
 
 [[package]]
 name = "bb-framing"
-version = "0.0.1"
+version = "1.0.0"
 dependencies = [
  "proptest",
  "serde_json",
@@ -596,7 +596,7 @@ dependencies = [
 
 [[package]]
 name = "bb-intel"
-version = "0.0.1"
+version = "1.0.0"
 dependencies = [
  "bb-cargo",
  "bb-dotnet",
@@ -615,7 +615,7 @@ dependencies = [
 
 [[package]]
 name = "bb-kmap"
-version = "0.0.1"
+version = "1.0.0"
 dependencies = [
  "bb-audit",
  "thiserror 2.0.21",
@@ -623,7 +623,7 @@ dependencies = [
 
 [[package]]
 name = "bb-lang"
-version = "0.0.1"
+version = "1.0.0"
 dependencies = [
  "bb-lang",
  "ignore",
@@ -633,7 +633,7 @@ dependencies = [
 
 [[package]]
 name = "bb-lsp"
-version = "0.0.1"
+version = "1.0.0"
 dependencies = [
  "bb-dotnet",
  "bb-framing",
@@ -650,14 +650,14 @@ dependencies = [
 
 [[package]]
 name = "bb-process"
-version = "0.0.1"
+version = "1.0.0"
 dependencies = [
  "tokio",
 ]
 
 [[package]]
 name = "bb-python"
-version = "0.0.1"
+version = "1.0.0"
 dependencies = [
  "bb-cargo",
  "bb-python",
@@ -671,7 +671,7 @@ dependencies = [
 
 [[package]]
 name = "bb-search"
-version = "0.0.1"
+version = "1.0.0"
 dependencies = [
  "ignore",
  "regex",
@@ -681,7 +681,7 @@ dependencies = [
 
 [[package]]
 name = "bb-syntax"
-version = "0.0.1"
+version = "1.0.0"
 dependencies = [
  "bb-lang",
  "bb-text",
@@ -696,7 +696,7 @@ dependencies = [
 
 [[package]]
 name = "bb-testkit"
-version = "0.0.1"
+version = "1.0.0"
 dependencies = [
  "bb-dotnet",
  "bb-process",
@@ -711,7 +711,7 @@ dependencies = [
 
 [[package]]
 name = "bb-text"
-version = "0.0.1"
+version = "1.0.0"
 dependencies = [
  "proptest",
  "ropey",
@@ -722,7 +722,7 @@ dependencies = [
 
 [[package]]
 name = "bb-ui"
-version = "0.0.1"
+version = "1.0.0"
 dependencies = [
  "thiserror 2.0.21",
 ]
