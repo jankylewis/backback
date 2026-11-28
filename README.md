@@ -1,8 +1,6 @@
 # backback
 
-A very lightweight, dark-by-default, open-source IDE for **C# only**, built for
-maximum performance: a Rust shell in front of Microsoft's own Roslyn language
-server and Samsung's `netcoredbg`.
+A lightweight, dark-by-default, open-source macOS IDE for **C# only**, with a Rust shell, Roslyn, and `netcoredbg`.
 
 **Status:** a working macOS desktop app; v1.0.0 release preparation is in
 progress. It opens a `.sln`/`.slnx` or a folder:
@@ -13,11 +11,8 @@ Symbol, Find in Files, Build, a netcoredbg debugger (breakpoints, step, locals,
 Set Next Statement), a Test Explorer, and a terminal. Live state:
 [goals board](docs/plan/bb_roadmap/GOALS.md); bugs: [hubs/failures/TRIAGE.md](hubs/failures/TRIAGE.md).
 
-The [mascot](docs/release/bb_assets/bb_mascot/bb_mascot.svg) is an original
-chibi scientist, shipped as pixel art with no background
-([`icon_tools/bb_make.sh`](docs/release/bb_assets/icon_tools/bb_make.sh) builds it).
-Its [contact sheet](docs/release/bb_assets/bb_mascot/previews/CONTACT_SHEET.png)
-shows all 10 sizes; the [main PNG](docs/release/bb_assets/bb_mascot/icon.png) is 1024 px.
+The [original mascot](docs/release/bb_assets/bb_mascot/bb_mascot.svg) ships as pixel art
+([build script](docs/release/bb_assets/icon_tools/bb_make.sh), [contact sheet](docs/release/bb_assets/bb_mascot/previews/CONTACT_SHEET.png), [1024 px PNG](docs/release/bb_assets/bb_mascot/icon.png)).
 
 ## Why
 
@@ -91,7 +86,7 @@ the `bb` CLI ships at `backback.app/Contents/Resources/bb`. A local build opens
 with no Gatekeeper prompt. Run the bundled `bb doctor` to check the separate
 Roslyn and netcoredbg tools. A signed download and Homebrew cask await a real
 Apple Developer ID and the notarised release archive; see the
-[v1 release plan](docs/release/bb_V1_PLAN.md) and
+[v1 release plan](docs/release/V1_PLAN.md) and
 [release notes](docs/release/community/V1_RELEASE_NOTES.md).
 Historical [benchmark measurements](docs/release/community/BENCHMARKS.md)
 record their sample conditions and limits.
