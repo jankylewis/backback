@@ -14,3 +14,4 @@ Grep the signature in your log.
 | BB-TG-021 | `test memory peak above the runner's RAM` | FIXED | Is it a sum of RSS? Read `vm_stat` in-use pages and swap |
 | BB-TG-022 | `FolderEntries` or `Marker` on `.claude/skills` or `.agents/skills` | FIXED | Is the walk skipping folder rules for the root agent trees? |
 | BB-TG-023 | a gate takes many minutes for a small change | FIXED | `gate.sh --plan`: is the scope right? `--full` only when unsure |
+| BB-TG-024 | `could not create image from window` | OBSERVED | Did Screen Recording allow the process, and was the window still alive? |
