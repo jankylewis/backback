@@ -1,5 +1,6 @@
 # Backback progress
 
+- BB-GAT-022 (`bbeod-gat-022-list-stall`, READY with gate red): `no_servers::run` waited on output pipes before ending its exited child's group. Bounded watchdog RED in 1.01 s, mutation RED, runner 3/3 GREEN. Direct scratch `bb test list --backend dotnet` returned 6 specs in 1029 ms. Final gate: fmt, Clippy, sweep, audit pass; 611 passed, 11 failed in 41 suites (9 missing private Apex CLI; 2 fixture `read_dir` permission failures that pass alone, BB-GAT-024 OPEN). No full green gate verdict.
 - BBEOD44 (`bbeod-44-tests-filter`): RED on `origin/master` layout: 1857 px of filter text in a 300 px right-docked panel. GREEN window test 1/1; removing horizontal scroll is RED because the caret leaves its viewport. Audit clean; gate green (3 suites, 368 passed, 0 failed). Live worktree readback remains unverified: desktop controller returned `cgWindowNotFound`. Reported inability to click itself remains unproven.
 - BBEOD46 (`bbeod-46-find-count`, READY): in-file and project Find show current/total and Previous/Next. Both window tests RED first, then green; 2/2 navigation mutants killed. First gate 381/1 exposed a flat-folder source guard (BB-GAT-023); caret-motion test also RED then green. Final gate green: 6 suites, 382 passed, 0 failed. Worktree readback moved Find selection; installed-app visual check follows merge.
 - BBEOD45 (`bbeod-45-find-panel`, PR 133 CI RCA): quit test never reached quit in CI 45985075288: setup saw Rust and Python but no Roslyn, then waited 240 s (BB-GAT-021; reason Roslyn was absent remains open). Prior PR 133 CI 45983707640 passed 776/776; locally quit passed 1/1 in 5.96 s and orphan suite 9/9 in 46.06 s. Full gate: fmt and Clippy passed, then a .NET list test stalled; stopped, no full verdict (BB-GAT-022). CI rerun requires repository admin. BBEOD44 and 46 remain pending.
@@ -96,5 +97,4 @@
 
 ## Earlier units
 
-BBEOD05 (debugger, Set Next, exit code), BBEOD05-FIX and BBEOD07-FIX: see `HISTORY.md`, the goals board `bb_roadmap/GOALS.md`, the readbacks under
-`readback/V1/` and `git log`. Bugs and failures: `hubs/failures/TRIAGE.md`.
+BBEOD05 (debugger, Set Next, exit code), BBEOD05-FIX and BBEOD07-FIX: see `HISTORY.md`, the goals board `bb_roadmap/GOALS.md`, the readbacks under `readback/V1/` and `git log`. Bugs and failures: `hubs/failures/TRIAGE.md`.

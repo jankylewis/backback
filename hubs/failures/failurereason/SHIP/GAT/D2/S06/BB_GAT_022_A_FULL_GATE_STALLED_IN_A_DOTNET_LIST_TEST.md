@@ -2,24 +2,28 @@
 
 id: BB-GAT-022
 family: GAT
-status: OPEN
+status: OBSERVED
 date: 2026-11-28
 signature: test bb_testing::list_leaves_the_built_solution_tree_unchanged ...
 source: `docs/release/scripts/gate.sh --full` on PR #133 branch, 2026-11-28
 source: `bb_crates/shell/bb_cli/tests/dotnet/bb_testing.rs:68-101`
+source: `bb_crates/edge/dotnet/bb_sdk/src/sdk/bb_no_servers.rs:54-85`
 observed: the test remained idle for over 7 minutes, its direct child was defunct, and the gate was stopped with exit 130
-links: fix=no lesson=no evidence=yes toolgap=none
+links: fix=yes lesson=yes evidence=yes toolgap=none
 
 ## What is proven
 
-The full local gate passed format and Clippy, then reached the workspace
-tests. The log stopped at this test. Its process used 0% CPU after more than
-7 minutes, with a defunct direct child. The test has no own timeout. The gate
-was stopped; no full gate verdict or test count was produced. The cause of
-the wait, and whether another concurrent job affected it, are not proven.
+The earlier full local gate passed format and Clippy, then reached the
+workspace tests. Its log stopped at this test, with a defunct direct child;
+it was interrupted after seven minutes without a full verdict. The test's
+fixture builds call `no_servers::run`, whose old `wait_with_output` waited for
+pipe EOF before ending the child group. A descendant retaining stdout kept
+that wait open after the leader exited: the watchdog regression failed on
+the old code in 1.01 s and passed after the fix. This proves the runner's
+failure mechanism. The exact descendant in the earlier gate was not captured.
 
 ## Next proof
 
-Reproduce this test alone with a bounded watchdog. Capture the `dotnet`
-command stage and process tree before stopping the test, then narrow the
-blocking wait. Do not count the interrupted full gate as green or red.
+The isolated list test reached its Apex setup check and failed because the
+pinned Apex CLI was absent on this machine. A full local gate verdict still
+requires that tool, a green rerun and a consumer-visible check.
