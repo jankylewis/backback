@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 use std::time::{Duration, SystemTime};
 
-use crate::common::{bb, harness, Run};
+use crate::common::{bb, bb_embedded, Run};
 
 static BUILT: OnceLock<PathBuf> = OnceLock::new();
 
@@ -16,7 +16,7 @@ fn built() -> &'static Path {
     BUILT.get_or_init(|| {
         let dir: PathBuf = std::env::temp_dir().join(format!("bb-e2e-test-{}", std::process::id()));
         let _fresh: std::io::Result<()> = std::fs::remove_dir_all(&dir);
-        copy_tree(&harness(), &dir);
+        bb_embedded::copy_to(&dir);
         for project in [NUNIT, "XunitPlaywright/_XunitPlaywright.csproj"] {
             let status: std::process::ExitStatus = bb_dotnet::no_servers::run(
                 bb_dotnet::no_servers::command()
@@ -30,20 +30,6 @@ fn built() -> &'static Path {
         }
         std::fs::canonicalize(dir).unwrap()
     })
-}
-
-fn copy_tree(from: &Path, to: &Path) {
-    std::fs::create_dir_all(to).unwrap();
-    for entry in std::fs::read_dir(from).unwrap() {
-        let path: PathBuf = entry.unwrap().path();
-        let target: PathBuf = to.join(path.file_name().unwrap());
-        let name: String = path.file_name().unwrap().to_string_lossy().into_owned();
-        if path.is_dir() && name != "obj" && name != "bin" {
-            copy_tree(&path, &target);
-        } else if path.is_file() {
-            std::fs::copy(&path, &target).unwrap();
-        }
-    }
 }
 
 /// `BB_APEX_COMMAND`, else the pinned Apex CLI from the NuGet cache.
@@ -71,7 +57,7 @@ fn list_leaves_the_built_solution_tree_unchanged() {
         std::process::id(),
         std::thread::current().id()
     ));
-    copy_tree(&harness(), &root);
+    bb_embedded::copy_to(&root);
     for project in [NUNIT, "XunitPlaywright/_XunitPlaywright.csproj"] {
         let built: std::process::ExitStatus = bb_dotnet::no_servers::run(
             bb_dotnet::no_servers::command()
@@ -113,7 +99,7 @@ fn run_puts_runner_output_only_in_temp() {
         std::process::id(),
         std::thread::current().id()
     ));
-    copy_tree(&harness(), &root);
+    bb_embedded::copy_to(&root);
     let built: std::process::ExitStatus = bb_dotnet::no_servers::run(
         bb_dotnet::no_servers::command()
             .current_dir(&root)

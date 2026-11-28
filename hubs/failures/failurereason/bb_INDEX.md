@@ -1,4 +1,4 @@
-# Failurereason index — 97 entries (FIXED 84, OBSERVED 8, OPEN 3, ACCEPTED 2)
+# Failurereason index — 97 entries (FIXED 84, OBSERVED 10, OPEN 1, ACCEPTED 2)
 | Id | Failure reason | Status | fix | lesson | toolgap | Path |
 |---|---|---|---|---|---|---|
 | BB-BLD-001 | An app built before a fix keeps running from a worktree bundle | FIXED | yes | yes | none | `SHIP/BLD/BB_BLD_001_STALE_APP_RUN_FROM_A_WORKTREE.md` |
@@ -94,7 +94,7 @@
 | BB-GAT-021 | A quit test waited for a missing Roslyn process | OBSERVED | yes | yes | none | `SHIP/GAT/D2/S06/BB_GAT_021_A_QUIT_TEST_WAITED_FOR_A_MISSING_ROSLYN_PROCESS.md` |
 | BB-GAT-022 | A full gate stalled in a .NET list test | OBSERVED | yes | yes | none | `SHIP/GAT/D2/S06/BB_GAT_022_A_FULL_GATE_STALLED_IN_A_DOTNET_LIST_TEST.md` |
 | BB-GAT-023 | A source guard read a directory as a file | OBSERVED | yes | yes | none | `SHIP/GAT/D2/S06/BB_GAT_023_A_SOURCE_GUARD_READ_A_DIRECTORY_AS_A_FILE.md` |
-| BB-GAT-024 | Fixture read denied during a gate rerun | OPEN | no | no | none | `SHIP/GAT/D2/S06/BB_GAT_024_FIXTURE_READ_DENIED_DURING_A_GATE_RERUN.md` |
+| BB-GAT-024 | Fixture read denied during a gate rerun | OBSERVED | yes | yes | none | `SHIP/GAT/D2/S06/BB_GAT_024_FIXTURE_READ_DENIED_DURING_A_GATE_RERUN.md` |
 | BB-PRF-008 | The Rust and Python grammars grew the binary by a tenth | ACCEPTED | no | yes | none | `SYS/PRF/S02/BB_PRF_008_THE_RUST_AND_PYTHON_GRAMMARS_GREW_THE_BINARY_BY_A_TENTH.md` |
 | BB-PRF-009 | A first open of a many-folder tree still waits for the walk | FIXED | yes | yes | none | `SYS/PRF/S03/BB_PRF_009_A_FIRST_OPEN_OF_A_MANY_FOLDER_TREE_STILL_WAITS_FOR_THE_WALK.md` |
 | BB-UIX-027 | A filter query outgrew its panel | OBSERVED | yes | yes | none | `APP/UIX/D2/S07/BB_UIX_027_A_FILTER_QUERY_OUTGREW_ITS_PANEL.md` |

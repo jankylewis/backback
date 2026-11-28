@@ -20,29 +20,15 @@ mod open_copy {
     use std::path::{Path, PathBuf};
     use std::time::SystemTime;
 
-    use crate::common::Run;
+    use crate::common::{bb_embedded, Run};
 
     /// A fresh, never-restored copy of the harness under the temp folder.
     pub fn fresh_copy(name: &str) -> PathBuf {
         let dir: PathBuf =
             std::env::temp_dir().join(format!("bb-e2e-open-{name}-{}", std::process::id()));
         let _fresh: std::io::Result<()> = std::fs::remove_dir_all(&dir);
-        copy_tree(&crate::common::harness(), &dir);
+        bb_embedded::copy_to(&dir);
         dir
-    }
-
-    fn copy_tree(from: &Path, to: &Path) {
-        std::fs::create_dir_all(to).unwrap();
-        for entry in std::fs::read_dir(from).unwrap() {
-            let path: PathBuf = entry.unwrap().path();
-            let target: PathBuf = to.join(path.file_name().unwrap());
-            let name: String = path.file_name().unwrap().to_string_lossy().into_owned();
-            if path.is_dir() && name != "obj" && name != "bin" {
-                copy_tree(&path, &target);
-            } else if path.is_file() {
-                std::fs::copy(&path, &target).unwrap();
-            }
-        }
     }
 
     /// Every file and folder below `root` with its size and modified time

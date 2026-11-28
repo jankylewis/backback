@@ -38,4 +38,4 @@ One row per failure reason of this layer, by family and id; the entry point is
 | BB-GAT-021 | `servers missing ["Microsoft.CodeAnalysis.LanguageServer"]` with `bb_mark up printed true` | OBSERVED | Check `bb_wait` result, C# status, server log and process tree; CI 46175780853 logged a shared MEF cache collision |
 | BB-GAT-022 | `test bb_testing::list_leaves_the_built_solution_tree_unchanged ...` stalls | OBSERVED | Check `no_servers::run` child deadline and whether a descendant kept stdout open |
 | BB-GAT-023 | `every_fixed_height_row_in_the_intel_view_is_a_one_line_row` panics `IsADirectory` | OBSERVED | Does the guard recurse through view directories and filter `.rs` files? |
-| BB-GAT-024 | `common/mod.rs:100:42` `Operation not permitted` | OPEN | Capture the denied fixture path; rerun the dotnet backend tests alone |
+| BB-GAT-024 | `common/mod.rs:100:42` `Operation not permitted` | OBSERVED | Check for runtime traversal of `_Harness`; sandbox-deny source reads and run the fixture copy test |
