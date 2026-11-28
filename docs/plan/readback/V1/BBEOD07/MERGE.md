@@ -39,3 +39,29 @@ family; the repository self-audit guards the full tree.
 - `verify_bundle.sh` found the GUI executable and visible window `20495`.
   [MERGE_WINDOW.png](MERGE_WINDOW.png) shows the scratch C# fixture.
   Quit left 0 bundle processes; 0 matching PPID-1 children remained.
+
+## Follow-up: v1.0.0 candidate on 2026-11-29
+
+On `bbeod-07-release-prep`, the arm64 bundle from `3364d1a` reported
+`CFBundleShortVersionString=1.0.0`. Its app executable was 16,083,904 bytes,
+the CLI 8,719,760 bytes, and `codesign --verify --deep --strict` passed for
+the local ad hoc signature. `verify_bundle.sh` opened a visible scratch C#
+window and reported zero leftover processes after quit. A second run found a
+window but `screencapture -l` returned `could not create image from window`;
+the screenshot is absent, so its content was not visually verified. No bundle
+process remained after cleanup (BB-TG-024). No app defect was observed.
+
+The full gate passed format, Clippy, deny, sweep, and audit, but tests were
+769 passed and 6 failed in 69 suites. The six failures reported absent private
+`apex.cli 0.8.2-pre` (BB-TG-004). The .NET list test held one line for over
+five minutes and its own process was stopped; this repeats BB-GAT-022. No
+green full gate is claimed. The v1 benchmark record is
+`docs/plan/bench/bb_GENERAL/BBEOD07/V1.md`.
+
+After the BBEOD46 merge, the rebased bundle `7af98fd` was rebuilt as arm64
+v1.0.0. The shipped icon matched the source `.icns`. Its 16,100,368-byte app
+executable passed ad hoc signature verification; the served window appeared
+and quit left zero processes. Computer Use returned `cgWindowNotFound` when
+asked to attach to the closed bundle, so visual content is still unverified.
+The rebased full gate finished 780 passed and 9 failed in 70 suites, all nine
+reporting absent private Apex CLI. The earlier .NET list stall did not recur.

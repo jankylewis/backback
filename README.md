@@ -1,10 +1,9 @@
 # backback
 
-A very lightweight, dark-by-default, open-source IDE for **C# only**, built for
-maximum performance: a Rust shell in front of Microsoft's own Roslyn language
-server and Samsung's `netcoredbg`.
+A lightweight, dark-by-default, open-source macOS IDE for **C# only**, with a Rust shell, Roslyn, and `netcoredbg`.
 
-**Status:** a working macOS desktop app. It opens a `.sln`/`.slnx` or a folder:
+**Status:** a working macOS desktop app; v1.0.0 release preparation is in
+progress. It opens a `.sln`/`.slnx` or a folder:
 Explorer (New, Rename, Delete, Copy/Paste, Open Terminal Here), tabs with pins,
 up to three editor panes, tree-sitter highlighting, Roslyn code intelligence
 (completion, diagnostics, definition, references, rename, fixes), Go to File /
@@ -12,19 +11,15 @@ Symbol, Find in Files, Build, a netcoredbg debugger (breakpoints, step, locals,
 Set Next Statement), a Test Explorer, and a terminal. Live state:
 [goals board](docs/plan/bb_roadmap/GOALS.md); bugs: [hubs/failures/TRIAGE.md](hubs/failures/TRIAGE.md).
 
-The [mascot](docs/release/bb_assets/bb_mascot/bb_mascot.svg) is an original
-chibi scientist, shipped as pixel art with no background
-([`icon_tools/bb_make.sh`](docs/release/bb_assets/icon_tools/bb_make.sh) builds it).
-Its [contact sheet](docs/release/bb_assets/bb_mascot/previews/CONTACT_SHEET.png)
-shows all 10 sizes; the [main PNG](docs/release/bb_assets/bb_mascot/icon.png) is 1024 px.
+The [original mascot](docs/release/bb_assets/bb_mascot/bb_mascot.svg) ships as pixel art
+([build script](docs/release/bb_assets/icon_tools/bb_make.sh), [contact sheet](docs/release/bb_assets/bb_mascot/previews/CONTACT_SHEET.png), [1024 px PNG](docs/release/bb_assets/bb_mascot/icon.png)).
 
 ## Why
 
-- Visual Studio for Mac was retired on 2024-08-31; MonoDevelop has not been built
-  since January 2020. There is no open-source native C# IDE left.
-- VS Code is an Electron app with 20+ processes; Rider is heavy and paid.
-- Roslyn (`roslyn-language-server`, MIT, on NuGet) and `netcoredbg` (MIT) now make
-  a thin, fast, fully open-source shell possible.
+- A native macOS window keeps the C# workspace focused on editing, building,
+  testing, and debugging.
+- Roslyn provides C# semantics; `netcoredbg` handles debugging. The Rust shell
+  handles text, UI, search, and process plumbing.
 
 ## Design in one picture
 
@@ -83,12 +78,17 @@ cargo run -p bb -- audit ..
 
 ## macOS app bundle
 
-Install from source (macOS 13+, Rust, .NET SDK): clone, then on `master` run
+Install from source (macOS 13+, Rust, .NET SDK): clone, then run
 `bash docs/release/scripts/install.sh`. It builds `.target/bundle/backback.app`
 (ad-hoc signature, via `bb_bundle.sh`) and installs `/Applications/backback.app`;
 the `bb` CLI ships at `backback.app/Contents/Resources/bb`. A local build opens
-with no Gatekeeper prompt. No signed download is published: backback is
-distributed as source, so no paid Apple Developer ID is needed.
+with no Gatekeeper prompt. Run the bundled `bb doctor` to check the separate
+Roslyn and netcoredbg tools. A signed download and Homebrew cask await a real
+Apple Developer ID and the notarised release archive; see the
+[v1 release plan](docs/release/V1_PLAN.md) and
+[release notes](docs/release/community/V1_RELEASE_NOTES.md).
+Historical [benchmark measurements](docs/release/community/BENCHMARKS.md)
+record their sample conditions and limits.
 See [security](docs/release/community/SECURITY.md), [conduct](docs/release/community/CODE_OF_CONDUCT.md), and
 [contributing](docs/release/community/bb_CONTRIBUTING.md).
 

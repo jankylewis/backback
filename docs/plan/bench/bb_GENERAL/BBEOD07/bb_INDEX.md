@@ -6,3 +6,4 @@ The BBEOD07 bench notes (release build, before and after the fix).
 |---|---|
 | `BBEOD07_A.md` | the first measurement |
 | `BBEOD07_FIX.md` | the measurement after the fix |
+| `V1.md` | v1.0.0 candidate measurements on the harness fixture |

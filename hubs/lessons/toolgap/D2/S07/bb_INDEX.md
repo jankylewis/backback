@@ -1,0 +1,7 @@
+# lessons/toolgap/D2/S07
+
+Index of this shelf; the hub-level `bb_INDEX.md` has the full table.
+
+| Entry | What |
+|---|---|
+| `BB_TG_025_CASK_REJECTED_A_VALID_LARGE_ZIP.md` | BB-TG-025 — Cask rejected a valid large ZIP |

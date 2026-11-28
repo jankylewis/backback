@@ -9,14 +9,10 @@ Read [AGENTS.md](../../../AGENTS.md) and [conventions](../../conventions/CONVENT
 
 ## Check a change
 
-Run from `bb_crates/`:
+Run the repository gate from the root (one build job and one test thread):
 
 ```sh
-cargo fmt --check
-cargo clippy --all-targets --all-features -- -D warnings
-cargo test --workspace
-cargo deny check
-cargo run -p bb -- audit ..
+bash docs/release/scripts/gate.sh --full
 ```
 
 For a defect, reproduce it, add a test that fails on the old code, then fix it.
