@@ -82,6 +82,7 @@
 | BB-GAT-021 | OBSERVED | A setup mark does not prove readiness; publish terminal state before cleanup | `SHIP/GAT/D2/S06/BB_GAT_021_A_QUIT_TEST_WAITED_FOR_A_MISSING_ROSLYN_PROCESS.md` |
 | BB-GAT-022 | OBSERVED | A defunct leader may leave output pipes open through descendants; separate child and pipe deadlines | `SHIP/GAT/D2/S06/BB_GAT_022_A_FULL_GATE_STALLED_IN_A_DOTNET_LIST_TEST.md` |
 | BB-GAT-023 | OBSERVED | A source guard walks concern directories and filters for source files | `SHIP/GAT/D2/S06/BB_GAT_023_A_SOURCE_GUARD_READ_A_DIRECTORY_AS_A_FILE.md` |
+| BB-GAT-024 | OBSERVED | A compiled test must not require runtime access to its source fixture | `SHIP/GAT/D2/S06/BB_GAT_024_FIXTURE_READ_DENIED_DURING_A_GATE_RERUN.md` |
 | BB-PRF-008 | ACCEPTED | Check a grammar's tables before adding a language; attribute size with a linker map | `SYS/PRF/S02/BB_PRF_008_THE_RUST_AND_PYTHON_GRAMMARS_GREW_THE_BINARY_BY_A_TENTH.md` |
 | BB-PRF-009 | FIXED | An overlapped walk is free only when it ends first; bench a many-folder tree | `SYS/PRF/S03/BB_PRF_009_A_FIRST_OPEN_OF_A_MANY_FOLDER_TREE_STILL_WAITS_FOR_THE_WALK.md` |
 | BB-UIX-027 | OBSERVED | Check visible caret bounds as well as stored text | `APP/UIX/D2/S07/BB_UIX_027_A_FILTER_QUERY_OUTGREW_ITS_PANEL.md` |

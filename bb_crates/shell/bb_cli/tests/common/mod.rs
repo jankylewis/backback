@@ -6,9 +6,10 @@
 //! generous outer deadline, then a request budget for the rest.
 
 use std::io::{BufRead, BufReader, Read};
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::process::{Child, Command, ExitStatus, Stdio};
 use std::sync::mpsc::{channel, Receiver, Sender};
+use std::sync::OnceLock;
 use std::time::{Duration, Instant};
 
 /// The line `bb open` and `bb probe` print when the solution is loaded.
@@ -79,9 +80,22 @@ impl std::fmt::Display for Stalled {
     }
 }
 
-/// The `_Harness` fixture solution folder.
+#[path = "../../../../edge/dotnet/testkit/tests/common/bb_embedded.rs"]
+pub mod bb_embedded;
+
+static HARNESS: OnceLock<PathBuf> = OnceLock::new();
+
+/// The `_Harness` fixture solution folder, extracted for this test process.
 pub fn harness() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../desktop/fixtures/_Harness")
+    HARNESS
+        .get_or_init(|| {
+            let root: PathBuf =
+                std::env::temp_dir().join(format!("bb-cli-harness-{}", std::process::id()));
+            let _fresh: std::io::Result<()> = std::fs::remove_dir_all(&root);
+            bb_embedded::copy_to(&root);
+            root
+        })
+        .clone()
 }
 
 fn plan_for(args: &[&str]) -> Plan {

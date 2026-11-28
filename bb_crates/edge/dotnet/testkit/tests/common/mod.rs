@@ -1,10 +1,13 @@
-//! A built copy of `fixtures/_Harness`, shared by the tests of one process.
+//! A built copy of the embedded `_Harness` fixture, shared by one process.
 
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
 use bb_dotnet::ProjectPath;
 use bb_testkit::{ApexBackend, ApexSettings, CommandLine, Workspace};
+
+#[path = "bb_embedded.rs"]
+mod bb_embedded;
 
 /// The Apex CLI version `MbTx` pins.
 pub const APEX_CLI: &str = "0.8.2-pre";
@@ -16,9 +19,7 @@ pub fn copy(name: &str) -> PathBuf {
     let dir: PathBuf =
         std::env::temp_dir().join(format!("bb-testkit-{name}-{}", std::process::id()));
     let _fresh: std::io::Result<()> = std::fs::remove_dir_all(&dir);
-    let source: PathBuf =
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../shell/desktop/fixtures/_Harness");
-    copy_tree(&source, &dir);
+    bb_embedded::copy_to(&dir);
     std::fs::canonicalize(dir).unwrap()
 }
 
@@ -95,16 +96,14 @@ pub fn apex(root: &Path) -> ApexBackend {
         .with_command(apex_command())
 }
 
-fn copy_tree(from: &Path, to: &Path) {
-    std::fs::create_dir_all(to).unwrap();
-    for entry in std::fs::read_dir(from).unwrap() {
-        let path: PathBuf = entry.unwrap().path();
-        let target: PathBuf = to.join(path.file_name().unwrap());
-        let name: String = path.file_name().unwrap().to_string_lossy().into_owned();
-        if path.is_dir() && name != "obj" && name != "bin" {
-            copy_tree(&path, &target);
-        } else if path.is_file() {
-            std::fs::copy(&path, &target).unwrap();
-        }
-    }
+#[test]
+fn fixture_copy_survives_denied_runtime_source_reads() {
+    let root: PathBuf = copy("denied-source");
+    let project: PathBuf = root.join("_NUnitApex/_NUnitApex.csproj");
+    let content: String = std::fs::read_to_string(project).unwrap();
+    assert!(content.contains("<Project"));
+    assert!(root
+        .join("XunitPlaywright/_XunitPlaywright.csproj")
+        .is_file());
+    std::fs::remove_dir_all(root).unwrap();
 }
