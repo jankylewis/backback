@@ -29,3 +29,27 @@
 This branch prepares and verifies. It creates no tag, GitHub release, or public
 asset. Final signing, archive hash, cask validation, and publication require
 the real release identity and final archive.
+
+## Candidate observed on 2026-11-29
+
+- Workspace version `1.0.0`; local ad hoc bundle built for arm64. Its plist
+  reports `3364d1a`; `codesign --verify` passed. `verify_bundle.sh` observed a
+  visible window and zero leftover processes after quit.
+- The quiet v1 candidate bench is in `docs/plan/bench/bb_GENERAL/BBEOD07/V1.md`.
+- Full local gate was RED: 69 suites, 769 passed, 6 failed because the private
+  Apex CLI is absent; one .NET list test was idle and stopped (BB-GAT-022).
+
+## Release handoff once a real Developer ID is available
+
+1. Run `gate.sh --full` and resolve every red result. Build the final app with
+   `bb_bundle.sh` and inspect its version, icon, executables, and live window.
+2. Configure a real `BACKBACK_DEVELOPER_ID` and `BACKBACK_NOTARY_PROFILE` in the
+   operator's keychain; run `sign_release.sh`. It refuses an unavailable ID,
+   requires Apple's Accepted status, staples the ticket, checks Gatekeeper,
+   and prints the final archive path and SHA-256.
+3. Generate the cask with `cask/bb_make.sh <archive> 1.0.0`; the script extracts
+   the archive and checks version, Developer ID signature, stapling, and
+   Gatekeeper before writing Ruby. Run `ruby -c` and `brew audit --cask --strict`.
+4. The matemaster checks CI and the final archive, then creates the tag and
+   GitHub release and publishes the cask. The workflow in this branch only
+   checks a local candidate and has no automatic release action.

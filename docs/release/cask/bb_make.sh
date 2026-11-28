@@ -15,6 +15,23 @@ unzip -Z1 "$archive" | grep -Fxq 'backback.app/Contents/Info.plist' || {
   echo 'refused: archive does not contain backback.app' >&2
   exit 2
 }
+scratch="$(mktemp -d -t backback-cask)"
+trap 'rm -rf "$scratch"' EXIT
+ditto -x -k "$archive" "$scratch"
+app="$scratch/backback.app"
+test -d "$app"
+actual_version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")"
+test "$actual_version" = "$version" || {
+  echo 'refused: archive version does not match cask version' >&2
+  exit 2
+}
+codesign --verify --deep --strict "$app"
+if ! codesign -dv --verbose=4 "$app" 2>&1 | grep -Fq 'Authority=Developer ID Application:'; then
+  echo 'refused: archive is not Developer ID signed' >&2
+  exit 2
+fi
+xcrun stapler validate "$app"
+spctl --assess --type execute "$app"
 sha="$(shasum -a 256 "$archive" | awk '{print $1}')"
 cat <<EOF
 cask "backback" do
