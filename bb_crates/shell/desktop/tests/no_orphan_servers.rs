@@ -26,7 +26,11 @@ use run::{building, building_on, nothing_left, running, running_with, Running};
 
 #[test]
 fn a_sigkilled_backback_leaves_no_process_behind() {
-    let mut run: Running = running("wait:ready mark:up sleep:600000", false, "bb_mark up");
+    let mut run: Running = running(
+        "wait:ready wait:servers mark:up sleep:600000",
+        false,
+        "bb_mark up",
+    );
     run.app.child.kill().unwrap();
     nothing_left(run, "SIGKILL");
 }
@@ -34,7 +38,7 @@ fn a_sigkilled_backback_leaves_no_process_behind() {
 #[test]
 fn a_sigkilled_backback_while_debugging_leaves_no_process_behind() {
     let mut run: Running = running_with(
-        "wait:ready f5 mark:debugging sleep:600000",
+        "wait:ready wait:servers f5 mark:debugging sleep:600000",
         false,
         "bb_mark debugging",
         &["netcoredbg", "bin/Debug/net10.0/App"],
@@ -62,7 +66,11 @@ fn a_sigkilled_backback_while_the_debugger_builds_leaves_no_process_behind() {
 
 #[test]
 fn a_sigtermed_backback_leaves_no_process_behind() {
-    let run: Running = running("wait:ready mark:up sleep:600000", false, "bb_mark up");
+    let run: Running = running(
+        "wait:ready wait:servers mark:up sleep:600000",
+        false,
+        "bb_mark up",
+    );
     let _sent: std::process::ExitStatus = Command::new("/bin/kill")
         .args(["-TERM", &run.pid.to_string()])
         .status()
@@ -72,7 +80,11 @@ fn a_sigtermed_backback_leaves_no_process_behind() {
 
 #[test]
 fn a_backback_that_quits_leaves_no_process_behind() {
-    let mut run: Running = running("wait:ready mark:up wait:go", true, "bb_mark up");
+    let mut run: Running = running(
+        "wait:ready wait:servers mark:up wait:go",
+        true,
+        "bb_mark up",
+    );
     run.app.go();
     assert!(run.app.ended_within(Duration::from_secs(30)), "quit");
     nothing_left(run, "quit");
