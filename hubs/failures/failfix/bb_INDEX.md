@@ -88,6 +88,7 @@
 | BB-GAT-018 | FIXED | Hold until released; relay drops the link; tests `wait_ended` | `SHIP/GAT/D2/S05/BB_GAT_018_A_TIMED_WALK_HOLD_AND_A_KEPT_SERVER_LINK_FAILED_UNDER_CI_LOAD.md` |
 | BB-GAT-019 | FIXED | Probe matches the program only, never its own pid or arguments | `SHIP/GAT/D2/S05/BB_GAT_019_A_TEST_PROBE_MATCHED_ITS_OWN_COMMAND_LINE.md` |
 | BB-GAT-020 | FIXED | Self-ending scripts hold at `wait:go` until the test saw the tree | `SHIP/GAT/D2/S05/BB_GAT_020_A_KILL_TEST_ACTED_ON_A_TIMER_BEFORE_ITS_PROCESSES_EXISTED.md` |
+| BB-GAT-021 | OBSERVED | Stop on a failed setup wait; retain C# status, Roslyn log and process tree; isolate CI phase | `SHIP/GAT/D2/S06/BB_GAT_021_A_QUIT_TEST_WAITED_FOR_A_MISSING_ROSLYN_PROCESS.md` |
 | BB-GAT-022 | OBSERVED | Drain pipes while waiting for the leader under a deadline; end its group before collecting output | `SHIP/GAT/D2/S06/BB_GAT_022_A_FULL_GATE_STALLED_IN_A_DOTNET_LIST_TEST.md` |
 | BB-GAT-023 | OBSERVED | Walk nested view directories and check only Rust source files | `SHIP/GAT/D2/S06/BB_GAT_023_A_SOURCE_GUARD_READ_A_DIRECTORY_AS_A_FILE.md` |
 | BB-PRF-009 | FIXED | The window opens at once; languages, menus, servers and tab colours follow the walk | `SYS/PRF/S03/BB_PRF_009_A_FIRST_OPEN_OF_A_MANY_FOLDER_TREE_STILL_WAITS_FOR_THE_WALK.md` |

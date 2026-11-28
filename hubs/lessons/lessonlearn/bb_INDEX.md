@@ -79,6 +79,7 @@
 | BB-UIX-025 | FIXED | A neutral decision maps `Lang` exhaustively; `None` is none, never C# | `APP/UIX/D2/S07/BB_UIX_025_A_LANGUAGE_NEUTRAL_PATH_FELL_BACK_TO_CSHARP.md` |
 | BB-GAT-017 | FIXED | Test-only helpers are end-of-file `#[cfg(test)]` items; lint all targets before the gate | `SHIP/GAT/D2/S05/BB_GAT_017_A_TEST_ONLY_MODULE_IN_A_SOURCE_FILE_REACHED_THE_GATE_UNLINTED.md` |
 | BB-GAT-018 | FIXED | No wall-clock release under CI load; wait for real processes to end | `SHIP/GAT/D2/S05/BB_GAT_018_A_TIMED_WALK_HOLD_AND_A_KEPT_SERVER_LINK_FAILED_UNDER_CI_LOAD.md` |
+| BB-GAT-021 | OBSERVED | A setup mark does not prove readiness; publish terminal state before cleanup | `SHIP/GAT/D2/S06/BB_GAT_021_A_QUIT_TEST_WAITED_FOR_A_MISSING_ROSLYN_PROCESS.md` |
 | BB-GAT-022 | OBSERVED | A defunct leader may leave output pipes open through descendants; separate child and pipe deadlines | `SHIP/GAT/D2/S06/BB_GAT_022_A_FULL_GATE_STALLED_IN_A_DOTNET_LIST_TEST.md` |
 | BB-GAT-023 | OBSERVED | A source guard walks concern directories and filters for source files | `SHIP/GAT/D2/S06/BB_GAT_023_A_SOURCE_GUARD_READ_A_DIRECTORY_AS_A_FILE.md` |
 | BB-PRF-008 | ACCEPTED | Check a grammar's tables before adding a language; attribute size with a linker map | `SYS/PRF/S02/BB_PRF_008_THE_RUST_AND_PYTHON_GRAMMARS_GREW_THE_BINARY_BY_A_TENTH.md` |

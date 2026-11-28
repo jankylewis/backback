@@ -67,7 +67,7 @@ Capture next time: the build time of the binary that was read back.
 | BB-PRC-009 | FIXED | `no_orphan_servers` red/green process lists (fleet `evidence/BBEOD42_READY.md`); matemaster report 2026-11-20 |
 | BB-PRC-010 | FIXED | `no_servers` RED/GREEN Roslyn log lines and process lists, mutants (fleet `evidence/BBEOD43_READY.md`) |
 | BB-GAT-020 | FIXED | CI run 44768652825; local slow-build red then green (fleet `evidence/BBEOD42_READY.md`) |
-| BB-GAT-021 | OPEN | PR #133 CI runs 45983707640 (pass, 15.469 s) and 45985075288 (failed setup, 240.440 s); local quit 1/1 and orphan suite 9/9 |
+| BB-GAT-021 | OBSERVED | CI 45985075288 failed setup 240.440 s; CI 46175780853 failed setup 240.239 s and logged MEF cache file already exists; branch gate 374/0 in 3 suites, orphan suite 11/11; CI rerun pending |
 | BB-GAT-022 | OBSERVED | PR #133 gate interrupted after 7 min; pipe-retaining child watchdog RED in 1.01 s before fix, runner tests 3/3 GREEN; isolated list reached missing Apex CLI check |
 | BB-GAT-024 | OPEN | BB-GAT-022 branch gate rerun: 611 passed, 11 failed; two dotnet backend tests got `Operation not permitted` at fixture `read_dir`; both later passed alone 1/1 |
 | BB-BUG-070 | FIXED | Headmate screen recording 2026-11-18 (12 s, not in the repo); `a_double_click_zooms_once_and_only_a_moved_press_drags` |

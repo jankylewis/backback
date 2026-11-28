@@ -50,7 +50,11 @@ sampler=$!
 echo "memory in use before the tests: $(used_mb) MB, swap $(swap_mb) MB"
 
 rc=0
-cargo nextest run --workspace --no-fail-fast -j "$workers" -- "$@" || rc=$?
+cargo nextest run --workspace --no-fail-fast -j "$workers" \
+  -E 'not binary(=no_orphan_servers)' -- "$@" || rc=$?
+# These process-tree scenarios must not race other tests that start the same
+# installed Roslyn server and write its shared MEF cache (BB-GAT-021).
+cargo nextest run --workspace --no-fail-fast -j 1 --test no_orphan_servers -- "$@" || rc=$?
 kill "$sampler" 2>/dev/null || true
 read -r peak_used peak_swap <"$peak_file"
 echo "::notice title=Test memory::peak ${peak_used} MB in use of ${ram_mb} MB, swap ${peak_swap} MB, with ${workers} workers"

@@ -1,5 +1,6 @@
 //! Script steps for live readback, mixed into `BB_KEYS` with the keys:
-//! `wait:ready`, `wait:answer`, `wait:tests`, `sleep:<ms>`, `goto:<line>:<col>` (1-based),
+//! `wait:ready`, `wait:servers`, `wait:answer`, `wait:tests`, `sleep:<ms>`,
+//! `goto:<line>:<col>` (1-based),
 //! `hover:<line>:<col>` (a real mouse move), `click:<line>:<col>` (a real
 //! click; `cmdhover`/`cmdclick` hold Cmd; `clickpast:<line>` clicks right of
 //! the line's end), `mark:<name>` (prints a line a capture script waits for, then
@@ -13,16 +14,19 @@
 //! BB-GAT-020). Keys and
 //! mouse go through the window's own dispatch.
 
-use std::time::{Duration, Instant};
-
 use gpui::{AsyncWindowContext, Context, WeakEntity, Window};
 
 mod bb_pointer;
 mod state;
 mod test_steps;
+#[path = "waits/bb_waits.rs"]
+mod waits;
+#[cfg(test)]
+#[path = "waits/tests.rs"]
+mod waits_tests;
 
-use crate::intel::model::LoadStatus;
 use crate::ExplorerView;
+use waits::{pause, ready, servers_ready, tests_listed, wait, wait_go};
 
 /// Run one step; `false` when it is not a script step.
 pub(crate) async fn run(
@@ -32,10 +36,19 @@ pub(crate) async fn run(
 ) -> bool {
     let parts: Vec<&str> = step.split(':').collect();
     match parts.as_slice() {
-        ["wait", "ready"] => wait(view, cx, ready).await,
-        ["wait", "tests"] => wait(view, cx, tests_listed).await,
+        ["wait", "ready"] => wait(view, cx, ready, true).await,
+        ["wait", "servers"] => wait(view, cx, servers_ready, true).await,
+        ["wait", "tests"] => wait(view, cx, tests_listed, false).await,
         ["wait", "go"] => wait_go(cx).await,
-        ["wait", "answer"] => wait(view, cx, |v: &ExplorerView| v.intel.in_flight.is_empty()).await,
+        ["wait", "answer"] => {
+            wait(
+                view,
+                cx,
+                |v: &ExplorerView| v.intel.in_flight.is_empty(),
+                false,
+            )
+            .await;
+        }
         ["sleep", ms] => pause(cx, ms.parse::<u64>().unwrap_or(0)).await,
         ["goto", line, col] => goto(view, cx, (number(line), number(col))),
         ["hover", line, col] => bb_pointer::hover(view, cx, (number(line), number(col)), false),
@@ -44,16 +57,7 @@ pub(crate) async fn run(
         ["cmdclick", line, col] => bb_pointer::click(view, cx, (number(line), number(col)), true),
         ["clickpast", line] => bb_pointer::click_past(view, cx, number(line)),
         ["pressat", x, y] => bb_pointer::press_at(cx, (pixels(x), pixels(y))),
-        ["size"] => {
-            let _gone: gpui::Result<()> = cx.update(|window: &mut Window, _: &mut gpui::App| {
-                let size: gpui::Size<gpui::Pixels> = window.viewport_size();
-                eprintln!(
-                    "bb_size_state w={} h={}",
-                    f32::from(size.width),
-                    f32::from(size.height)
-                );
-            });
-        }
+        ["size"] => size(cx),
         ["crash", "panic"] => crash(),
         ["mark", name] => {
             eprintln!("bb_mark {name}");
@@ -70,6 +74,17 @@ pub(crate) async fn run(
         _ => return false,
     }
     true
+}
+
+fn size(cx: &mut AsyncWindowContext) {
+    let _gone: gpui::Result<()> = cx.update(|window: &mut Window, _: &mut gpui::App| {
+        let size: gpui::Size<gpui::Pixels> = window.viewport_size();
+        eprintln!(
+            "bb_size_state w={} h={}",
+            f32::from(size.width),
+            f32::from(size.height)
+        );
+    });
 }
 
 /// `crash:panic`: a real panic on the UI thread, as a bug would raise one.
@@ -115,24 +130,6 @@ fn tab_menu(view: &WeakEntity<ExplorerView>, cx: &mut AsyncWindowContext, n: usi
     );
 }
 
-fn ready(view: &ExplorerView) -> bool {
-    view.intel.status == LoadStatus::Ready
-}
-
-/// `wait:tests`: test discovery finished with specs listed (BB-GAT-003: a
-/// fixed sleep was too short on a loaded machine).
-fn tests_listed(view: &ExplorerView) -> bool {
-    let projects: Vec<&crate::tests_panel::model::ProjectTests> =
-        view.tests.model.projects().values().collect();
-    !projects.is_empty()
-        && projects
-            .iter()
-            .all(|project: &&crate::tests_panel::model::ProjectTests| !project.loading)
-        && projects
-            .iter()
-            .any(|project: &&crate::tests_panel::model::ProjectTests| !project.specs.is_empty())
-}
-
 /// `open:<path>`: open a file under the window's root, as a click does.
 fn open(view: &WeakEntity<ExplorerView>, cx: &mut AsyncWindowContext, relative: &str) {
     let _gone: gpui::Result<()> = view.update_in(
@@ -151,49 +148,6 @@ fn pixels(text: &str) -> f32 {
 
 fn number(text: &str) -> usize {
     text.parse::<usize>().unwrap_or(1).saturating_sub(1)
-}
-
-async fn pause(cx: &mut AsyncWindowContext, ms: u64) {
-    cx.background_executor()
-        .timer(Duration::from_millis(ms))
-        .await;
-}
-
-/// `wait:go`: until the file `$BB_KEYS_GO` exists, at most as long as any wait.
-async fn wait_go(cx: &mut AsyncWindowContext) {
-    let go: Option<std::path::PathBuf> =
-        std::env::var_os("BB_KEYS_GO").map(std::path::PathBuf::from);
-    let started: Instant = Instant::now();
-    while started.elapsed() < Duration::from_secs(180) {
-        if go
-            .as_ref()
-            .is_some_and(|file: &std::path::PathBuf| file.exists())
-        {
-            eprintln!("bb_go");
-            return;
-        }
-        pause(cx, 50).await;
-    }
-    eprintln!("bb_wait timeout");
-}
-
-async fn wait(
-    view: &WeakEntity<ExplorerView>,
-    cx: &mut AsyncWindowContext,
-    done: fn(&ExplorerView) -> bool,
-) {
-    let started: Instant = Instant::now();
-    while started.elapsed() < Duration::from_secs(180) {
-        let reached: bool = view
-            .read_with(cx, |v: &ExplorerView, _: &gpui::App| done(v))
-            .unwrap_or(true);
-        if reached {
-            eprintln!("bb_wait_ms={}", started.elapsed().as_millis());
-            return;
-        }
-        pause(cx, 50).await;
-    }
-    eprintln!("bb_wait timeout");
 }
 
 fn goto(view: &WeakEntity<ExplorerView>, cx: &mut AsyncWindowContext, (line, col): (usize, usize)) {
