@@ -2,7 +2,8 @@
 
 ## Supported versions
 
-backback is pre-release software. Only the latest `master` code is maintained.
+Security fixes target `master` and the latest published release. Older
+versions are not maintained.
 
 ## Report a vulnerability
 

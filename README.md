@@ -16,11 +16,10 @@ The [original mascot](docs/release/bb_assets/bb_mascot/bb_mascot.svg) ships as p
 
 ## Why
 
-- Visual Studio for Mac was retired on 2024-08-31; MonoDevelop has not been built
-  since January 2020. There is no open-source native C# IDE left.
-- VS Code is an Electron app with 20+ processes; Rider is heavy and paid.
-- Roslyn (`roslyn-language-server`, MIT, on NuGet) and `netcoredbg` (MIT) now make
-  a thin, fast, fully open-source shell possible.
+- A native macOS window keeps the C# workspace focused on editing, building,
+  testing, and debugging.
+- Roslyn provides C# semantics; `netcoredbg` handles debugging. The Rust shell
+  handles text, UI, search, and process plumbing.
 
 ## Design in one picture
 
