@@ -38,6 +38,9 @@ the real release identity and final archive.
 - The quiet v1 candidate bench is in `docs/plan/bench/bb_GENERAL/BBEOD07/V1.md`.
 - Full local gate was RED: 69 suites, 769 passed, 6 failed because the private
   Apex CLI is absent; one .NET list test was idle and stopped (BB-GAT-022).
+- After the BBEOD46 merge, the branch was rebased on `d80facb`. Its full gate
+  was RED: 70 suites, 780 passed, 9 failed. Every failure reported missing
+  private `apex.cli 0.8.2-pre`; the list test did not stall on this run.
 
 ## Release handoff once a real Developer ID is available
 
