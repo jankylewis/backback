@@ -13,3 +13,8 @@ though compilation had already succeeded. The shared embedded fixture keeps
 test setup independent of runtime access to that checkout. The original
 gate omitted the `read_dir` path, so a specific macOS privacy decision must
 not be inferred from its panic alone.
+
+A shared source test can be compiled into more than one package. The first
+follow-up gate showed that `CARGO_MANIFEST_DIR` pointed at testkit or CLI
+depending on the binary. Find the shared fixture from their common ancestor
+and exercise the guard through both packages before the full gate.
