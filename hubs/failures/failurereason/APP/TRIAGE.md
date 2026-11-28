@@ -45,3 +45,4 @@ One row per failure reason of this layer, by family and id; the entry point is
 | BB-UIX-024 | `cargo metadata exited with Some(101): error:` over many lines | FIXED | Does the panel show `summary()` and keep `to_string()` for the hover? |
 | BB-UIX-025 | `C# server:` with no C#; no `Project ·` for a crate; `Colours(CSharp)` on a `.rs`/new tab | FIXED | `grep -n "None =>\|unwrap_or(Lang::CSharp)\|csproj\|CSHARP"` on the path; does it use `server_of`/`of_project`/`file_mode`? |
 | BB-UIX-026 | a `langs` record the user never picked; Python ticked in a C# window | FIXED | Is the store v2 (`picked`)? Does the window's ticks come from a pick or `default_ticks`? |
+| BB-UIX-027 | Tests Filter query text extends beyond a right-docked panel; caret offscreen | OBSERVED | Measure `test-filter-text` and caret against the Tests panel. |
