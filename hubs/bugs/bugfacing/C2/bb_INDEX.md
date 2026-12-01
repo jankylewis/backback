@@ -49,3 +49,5 @@ Cabinet of drawers D5 to D8; the hub-level `bb_INDEX.md` has the full table.
 | BB-BUG-095 | A long Find title hid the close x and sideways scroll | OBSERVED | title overflow | yes | `D7/S24/BB_BUG_095_A_LONG_FIND_TITLE_HID_THE_CLOSE_X_AND_STOPPED_SIDEWAYS_SCROLL.md` |
 | BB-BUG-096 | Esc did not close Find results after terminal focus | OBSERVED | panel focus | yes | `D7/S24/BB_BUG_096_ESC_DID_NOT_CLOSE_FIND_RESULTS_AFTER_THE_TERMINAL_HAD_THE_KEYS.md` |
 | BB-BUG-097 | A long Tests filter hid its edit | OBSERVED | BB-UIX-027 | yes | `D7/S25/BB_BUG_097_A_LONG_TESTS_FILTER_HID_ITS_EDIT.md` |
+| BB-BUG-098 | An unrestored Apex CLI was called too old | FIXED | one hint for every failed Apex list | yes | `D7/S25/BB_BUG_098_AN_UNRESTORED_APEX_CLI_WAS_CALLED_TOO_OLD.md` |
+| BB-BUG-099 | A project never listed showed zero tests | FIXED | counts printed before a list | yes | `D7/S25/BB_BUG_099_A_PROJECT_NEVER_LISTED_SHOWED_ZERO_TESTS.md` |

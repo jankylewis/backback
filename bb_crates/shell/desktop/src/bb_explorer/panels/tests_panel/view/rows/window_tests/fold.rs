@@ -106,3 +106,21 @@ fn namespace_class_and_method_heads_fold_and_open(cx: &mut TestAppContext) {
     );
     assert!(shown(vcx, "test-spec-Sample.Auth.OutcomeSpec.Passes"));
 }
+
+/// BB-BUG-099: a project lists its tests on first open, so a row that was
+/// never listed shows no counts; `(0 / 0 / 0 / 0)` read as "no tests found".
+#[test]
+fn a_project_that_was_never_listed_shows_no_counts() {
+    use crate::tests_panel::model::TestModel;
+
+    let path: &Path = Path::new("/w/Tests.csproj");
+    let mut model: TestModel = TestModel::default();
+    model.add_project(path.to_path_buf());
+    let unlisted: String =
+        super::super::project_label("▸", "Tests", &model.projects()[path], model.counts(path));
+    assert_eq!(unlisted, "▸ Tests");
+    model.merge(path, super::listing(&NAMES));
+    let listed: String =
+        super::super::project_label("▸", "Tests", &model.projects()[path], model.counts(path));
+    assert_eq!(listed, "▸ Tests (0 / 0 / 0 / 4)");
+}

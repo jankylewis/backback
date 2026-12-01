@@ -48,3 +48,5 @@ Cabinet of drawers D5 to D8; the hub-level `bb_INDEX.md` has the full table.
 | BB-BUG-095 | Clip long Find title and keep close x in view | OBSERVED | red-first window test | `D7/S24/BB_BUG_095_A_LONG_FIND_TITLE_HID_THE_CLOSE_X_AND_STOPPED_SIDEWAYS_SCROLL.md` |
 | BB-BUG-096 | Panel mouse-down takes focus for Esc | OBSERVED | red-first window test | `D7/S24/BB_BUG_096_ESC_DID_NOT_CLOSE_FIND_RESULTS_AFTER_THE_TERMINAL_HAD_THE_KEYS.md` |
 | BB-BUG-097 | Bound and scroll Tests filter text | OBSERVED | red-first window test and scroll mutant | `D7/S25/BB_BUG_097_A_LONG_TESTS_FILTER_HID_ITS_EDIT.md` |
+| BB-BUG-098 | Failed Apex list picks its hint from the output: restore, else IDE mode | FIXED | testkit test, red first | `D7/S25/BB_BUG_098_AN_UNRESTORED_APEX_CLI_WAS_CALLED_TOO_OLD.md` |
+| BB-BUG-099 | Project row shows counts only when it holds listed tests | FIXED | unit test, red first | `D7/S25/BB_BUG_099_A_PROJECT_NEVER_LISTED_SHOWED_ZERO_TESTS.md` |

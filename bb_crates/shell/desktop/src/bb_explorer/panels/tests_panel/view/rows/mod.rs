@@ -15,6 +15,24 @@ pub(crate) use spec::open_spec;
 #[cfg(test)]
 mod window_tests;
 
+/// The text of a project row. Counts show only once the project has listed
+/// tests: tests list on first open, and `(0 / 0 / 0 / 0)` on a project that
+/// was never listed read as "no tests found" (BB-BUG-099).
+fn project_label(
+    marker: &str,
+    name: &str,
+    project: &ProjectTests,
+    counts: (usize, usize, usize, usize),
+) -> String {
+    if project.specs.is_empty() {
+        return format!("{marker} {name}");
+    }
+    format!(
+        "{marker} {name} ({} / {} / {} / {})",
+        counts.0, counts.1, counts.2, counts.3
+    )
+}
+
 pub(super) fn project_row(
     path: PathBuf,
     project: &ProjectTests,
@@ -37,10 +55,9 @@ pub(super) fn project_row(
             // One selector per row: every Cargo member's file is
             // `Cargo.toml`, and a shared one hits whichever row drew last.
             let selector: String = format!("test-project-{name}");
-            div().debug_selector(move || selector).child(format!(
-                "{marker} {name} ({} / {} / {} / {})",
-                counts.0, counts.1, counts.2, counts.3
-            ))
+            div()
+                .debug_selector(move || selector)
+                .child(project_label(marker, &name, project, counts))
         })
         .child(groups::run_or_stop(
             running,
