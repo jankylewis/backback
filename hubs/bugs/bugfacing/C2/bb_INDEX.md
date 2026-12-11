@@ -54,3 +54,4 @@ Cabinet of drawers D5 to D8; the hub-level `bb_INDEX.md` has the full table.
 | BB-BUG-100 | A right-click in an Apex spec opened no menu | FIXED | only `[Test]`/`[TestCase]` counted as tests | yes | `D7/S25/BB_BUG_100_A_RIGHT_CLICK_IN_AN_APEX_SPEC_OPENED_NO_MENU.md` |
 | BB-BUG-101 | A test case id in the Tests filter showed no test | FIXED | rows matched the full name only | yes | `D7/S26/BB_BUG_101_A_TEST_CASE_ID_IN_THE_TESTS_FILTER_SHOWED_NO_TEST.md` |
 | BB-BUG-102 | The Tests output box cut long lines and could not grow | FIXED | fixed-height box, vertical scroll only | yes | `D7/S26/BB_BUG_102_THE_TESTS_OUTPUT_BOX_CUT_LONG_LINES_AND_COULD_NOT_GROW.md` |
+| BB-BUG-103 | C# was off on the first launch after an install | FIXED | a walk cut by its deadline read as "no C#" | yes | `D7/S26/BB_BUG_103_C_SHARP_WAS_OFF_ON_THE_FIRST_LAUNCH_AFTER_AN_INSTALL.md` |
