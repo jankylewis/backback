@@ -1,6 +1,7 @@
 //! The title bar, drawn by backback as Rider's (BB-FEAT-090): after the
 //! window buttons, the folder's name, then ← Back and → Forward (Cmd+[ /
-//! Cmd+]), each grey when there is no place to go. A press then a move on
+//! Cmd+]), each grey when there is no place to go; at the right, the git
+//! branch in yellow (BB-FEAT-120). A press then a move on
 //! the bar moves the window; a double click zooms it once (BB-BUG-070).
 
 use bb_ui::bb_theme::Theme;
@@ -71,6 +72,14 @@ pub(crate) fn title_bar(
         )
         .child(arrow(("nav-back", "←"), back, theme, cx))
         .child(arrow(("nav-forward", "→"), forward, theme, cx))
+        .child(div().flex_1())
+        .children(view.branch.clone().map(|name: String| {
+            div()
+                .debug_selector(|| "title-branch".to_owned())
+                .pr_3()
+                .text_color(color(theme.warn))
+                .child(name)
+        }))
 }
 
 /// A press then a move drags the window; a double click zooms it once.

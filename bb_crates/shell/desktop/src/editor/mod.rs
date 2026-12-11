@@ -21,8 +21,8 @@ pub(crate) use prompt::{AfterClose, CloseWorkspace, Quit};
 pub(crate) use view::bb_scrollbar::{panel_bar, PanelBar};
 pub(crate) use view::wrap;
 pub(crate) use view::{
-    bottom_handle, build, editor_area, handle, layout_panes, panes, status_bar, title_bar, Columns,
-    Edge, Lines, TitleDrag, HANDLE_PX,
+    bottom_handle, build, current_branch, editor_area, handle, layout_panes, panes, status_bar,
+    title_bar, Columns, Edge, Lines, TitleDrag, HANDLE_PX,
 };
 
 /// The editor column: the panes, the bottom panel and terminal under them,

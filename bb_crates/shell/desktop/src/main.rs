@@ -72,6 +72,8 @@ struct ExplorerView {
     terminal: terminal::Terminal,
     file_menu: files::Menus,
     title_drag: editor::TitleDrag,
+    /// The workspace's git branch, read on open and on each activation.
+    branch: Option<String>,
 }
 impl ExplorerView {
     fn editor_key_down(

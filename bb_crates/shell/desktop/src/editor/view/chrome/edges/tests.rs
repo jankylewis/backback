@@ -112,3 +112,31 @@ fn a_double_click_zooms_once_and_only_a_moved_press_drags() {
     drag.press(3);
     assert!(!drag.release(3), "a triple click does not zoom again");
 }
+
+/// BB-FEAT-120: the git branch sits at the right of the title bar, in the
+/// warning yellow; no repository shows no branch.
+#[gpui::test]
+fn the_title_bar_shows_the_git_branch_at_its_right_end(cx: &mut TestAppContext) {
+    let (rig, vcx): (Rig, &mut VisualTestContext) = rig_with(cx, false, true, "class A {}\n");
+    vcx.run_until_parked();
+    assert!(vcx.debug_bounds("title-branch").is_none(), "no repository");
+    rig.view.update(
+        vcx,
+        |v: &mut ExplorerView, cx: &mut gpui::Context<ExplorerView>| {
+            v.branch = Some(String::from("feat/title-branch"));
+            cx.notify();
+        },
+    );
+    vcx.run_until_parked();
+    let bar: Bounds<Pixels> = vcx.debug_bounds("title-bar").unwrap();
+    let branch: Bounds<Pixels> = vcx.debug_bounds("title-branch").unwrap();
+    let forward: Bounds<Pixels> = vcx.debug_bounds("nav-forward-off").unwrap();
+    assert!(
+        branch.left() > forward.right(),
+        "{branch:?} after {forward:?}"
+    );
+    assert!(
+        bar.right() - branch.right() < gpui::px(40.0),
+        "{branch:?} at the right of {bar:?}"
+    );
+}
