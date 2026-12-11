@@ -25,7 +25,12 @@ impl Tab {
     /// An empty tab whose (not yet real) path is `dir/name`, shown in
     /// `mode`: the window's mode for a file of no language (BB-BUG-092).
     pub(crate) fn untitled(dir: &Path, name: &str, mode: FileMode) -> Result<Tab, TabError> {
-        let document: Document = Document::from_text("", None);
+        Self::untitled_with(dir, name, mode, "")
+    }
+
+    /// [`Tab::untitled`] holding `text`, unchanged (no save is asked).
+    fn untitled_with(dir: &Path, name: &str, mode: FileMode, text: &str) -> Result<Tab, TabError> {
+        let document: Document = Document::from_text(text, None);
         let mut syntax: Syntax = Syntax::new()?;
         let tree: Tree = syntax.parse_rope_in(document.rope(), None, None)?;
         Ok(Tab {
@@ -57,21 +62,42 @@ impl Tabs {
     /// Open a new file in `dir`, the active tab; the language server is not
     /// told of it until it is saved.
     pub(crate) fn new_file(&mut self, dir: &Path, mode: FileMode) -> Result<(), TabError> {
-        // One more name than open tabs: one of them is always free.
-        let name: String = (1..=self.items.len().saturating_add(1))
+        let name: String = self.free_name(NEW_FILE);
+        let tab: Tab = Tab::untitled(dir, &name, mode)?;
+        self.admit_untitled(tab);
+        Ok(())
+    }
+
+    /// Open `text` in a read-only tab named `base` (BB-BUG-102: a test's
+    /// output, to scroll, select, find and split as any file). Cmd+S can
+    /// still save it.
+    pub(crate) fn open_text(&mut self, dir: &Path, base: &str, text: &str) -> Result<(), TabError> {
+        let name: String = self.free_name(base);
+        let mut tab: Tab = Tab::untitled_with(dir, &name, FileMode::Plain, text)?;
+        tab.read_only = true;
+        self.admit_untitled(tab);
+        Ok(())
+    }
+
+    /// `base`, or `base 2`, `base 3`... the first no new tab uses. One more
+    /// name than open tabs: one of them is always free.
+    fn free_name(&self, base: &str) -> String {
+        (1..=self.items.len().saturating_add(1))
             .map(|n: usize| match n {
-                1 => NEW_FILE.to_owned(),
-                _ => format!("{NEW_FILE} {n}"),
+                1 => base.to_owned(),
+                _ => format!("{base} {n}"),
             })
             .find(|name: &String| !self.untitled_named(name))
-            .unwrap_or_else(|| NEW_FILE.to_owned());
-        let tab: Tab = Tab::untitled(dir, &name, mode)?;
+            .unwrap_or_else(|| base.to_owned())
+    }
+
+    /// Show the new `tab`; the language server is not told of it.
+    fn admit_untitled(&mut self, tab: Tab) {
         let path: PathBuf = tab.path.clone();
         let at: usize = self.admit(tab);
         self.events
             .retain(|event: &TabEvent| *event != TabEvent::Opened(path.clone()));
         self.switch(at);
-        Ok(())
     }
 
     /// Whether a new file named `name` is open.
