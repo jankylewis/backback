@@ -141,16 +141,19 @@ pub(crate) fn menus(workspace: bool) -> Vec<Menu> {
 
 /// Show a workspace window's menu bar now (its window opens in front) and
 /// each time its window comes to the front again (the start page shows its
-/// own).
+/// own). Coming to the front also reads the git branch again (a switch in
+/// a terminal shows on return).
 pub(crate) fn follow_menus(window: &mut Window, cx: &mut gpui::Context<crate::ExplorerView>) {
     cx.set_menus(menus(true));
     cx.observe_window_activation(
         window,
-        |_: &mut crate::ExplorerView,
+        |view: &mut crate::ExplorerView,
          window: &mut Window,
          cx: &mut gpui::Context<crate::ExplorerView>| {
             if window.is_window_active() {
                 cx.set_menus(menus(true));
+                view.branch = crate::editor::current_branch(&view.root);
+                cx.notify();
             }
         },
     )
