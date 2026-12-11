@@ -9,7 +9,7 @@ tool gaps: `../failures/TRIAGE.md`. Search every shelf with a phrase from your l
 | Shelf | Ids | Rows |
 |---|---|---|
 | [triage/C1.md](triage/C1.md) | BB-BUG-001 to 064 | 48 |
-| [triage/C2.md](triage/C2.md) | BB-BUG-065 to 128 | 32 |
+| [triage/C2.md](triage/C2.md) | BB-BUG-065 to 128 | 33 |
 
 A new row goes in its cabinet's shelf, by id; a new cabinet gets its file and
 a row here (`hubs/bb_SCHEMA.md`, Triage).

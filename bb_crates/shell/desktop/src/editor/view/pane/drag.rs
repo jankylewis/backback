@@ -19,6 +19,8 @@ pub(crate) enum Edge {
     Bottom,
     /// The top of the terminal: its height (BB-BUG-046).
     Terminal,
+    /// The top of the Tests panel's output box: its height (BB-BUG-102).
+    TestDetail,
 }
 
 /// A drag under way: the line, the press point (x or y), the size then,
@@ -45,6 +47,8 @@ pub(crate) struct Lines {
     pub(crate) bottom_px: f32,
     /// The height of the terminal.
     pub(crate) terminal_px: f32,
+    /// The height of the Tests panel's output box.
+    pub(crate) test_detail_px: f32,
     /// A scroll bar's thumb held (BB-BUG-051).
     pub(crate) bar: Option<super::super::bb_scrollbar::BarDrag>,
     /// The held press began on the editor's text: only then does a drag
@@ -61,6 +65,7 @@ impl Default for Lines {
             widths: [0.0; MAX_GROUPS],
             bottom_px: 200.0,
             terminal_px: 240.0,
+            test_detail_px: 160.0,
             text_press: false,
             bar: None,
         }
@@ -78,12 +83,13 @@ impl Lines {
         self.shares_for = count;
     }
 
-    /// The height a top edge sets: the terminal's or the bottom panel's.
+    /// The height a top edge sets: the terminal's, the Tests output's or
+    /// the bottom panel's.
     fn height_mut(&mut self, edge: Edge) -> &mut f32 {
-        if edge == Edge::Terminal {
-            &mut self.terminal_px
-        } else {
-            &mut self.bottom_px
+        match edge {
+            Edge::Terminal => &mut self.terminal_px,
+            Edge::TestDetail => &mut self.test_detail_px,
+            Edge::Panel | Edge::Split(_) | Edge::Bottom => &mut self.bottom_px,
         }
     }
 
@@ -105,7 +111,7 @@ pub(crate) fn handle(
     let line: gpui::Div = div().flex_shrink_0().bg(color(theme.border));
     let line: gpui::Div = match edge {
         Edge::Panel | Edge::Split(_) => line.h_full().cursor_col_resize(),
-        Edge::Bottom | Edge::Terminal => line.w_full().cursor_row_resize(),
+        Edge::Bottom | Edge::Terminal | Edge::TestDetail => line.w_full().cursor_row_resize(),
     };
     line.id(name)
         .debug_selector(move || name.to_owned())
@@ -128,6 +134,7 @@ pub(crate) fn handle(
                         ),
                         Edge::Bottom => (y, lines.bottom_px, 0.0),
                         Edge::Terminal => (y, lines.terminal_px, 0.0),
+                        Edge::TestDetail => (y, lines.test_detail_px, 0.0),
                     };
                     view.lines.dragging = Some(Drag {
                         edge,
@@ -185,7 +192,7 @@ impl ExplorerView {
                     *share = (pair - left) / room;
                 }
             }
-            Edge::Bottom | Edge::Terminal => {
+            Edge::Bottom | Edge::Terminal | Edge::TestDetail => {
                 let tallest: f32 = f32::from(window.viewport_size().height) * 0.8;
                 *self.lines.height_mut(edge) = (size + from - y).clamp(MIN_PX, tallest.max(MIN_PX));
             }

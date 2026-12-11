@@ -53,3 +53,4 @@ Cabinet of drawers D5 to D8; the hub-level `bb_INDEX.md` has the full table.
 | BB-BUG-099 | A project never listed showed zero tests | FIXED | counts printed before a list | yes | `D7/S25/BB_BUG_099_A_PROJECT_NEVER_LISTED_SHOWED_ZERO_TESTS.md` |
 | BB-BUG-100 | A right-click in an Apex spec opened no menu | FIXED | only `[Test]`/`[TestCase]` counted as tests | yes | `D7/S25/BB_BUG_100_A_RIGHT_CLICK_IN_AN_APEX_SPEC_OPENED_NO_MENU.md` |
 | BB-BUG-101 | A test case id in the Tests filter showed no test | FIXED | rows matched the full name only | yes | `D7/S26/BB_BUG_101_A_TEST_CASE_ID_IN_THE_TESTS_FILTER_SHOWED_NO_TEST.md` |
+| BB-BUG-102 | The Tests output box cut long lines and could not grow | FIXED | fixed-height box, vertical scroll only | yes | `D7/S26/BB_BUG_102_THE_TESTS_OUTPUT_BOX_CUT_LONG_LINES_AND_COULD_NOT_GROW.md` |

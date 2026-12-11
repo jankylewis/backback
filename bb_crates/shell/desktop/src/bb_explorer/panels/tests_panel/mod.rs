@@ -5,7 +5,7 @@ pub(crate) mod model;
 pub(crate) mod navigation;
 mod view;
 #[cfg(test)]
-#[path = "view/window_tests.rs"]
+#[path = "view/window_tests/mod.rs"]
 mod window_tests;
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -79,6 +79,8 @@ pub(crate) struct TestsState {
     pub(crate) menu: Option<TestMenu>,
     /// The rows scroll both ways (BB-FEAT-085).
     pub(crate) rows_scroll: gpui::ScrollHandle,
+    /// The output box's scroll, both ways (BB-BUG-102).
+    pub(crate) detail_scroll: gpui::ScrollHandle,
     pub(crate) filter_scroll: gpui::ScrollHandle,
 }
 
@@ -106,6 +108,7 @@ impl TestsState {
             search: find::Search::default(),
             menu: None,
             rows_scroll: gpui::ScrollHandle::new(),
+            detail_scroll: gpui::ScrollHandle::new(),
             filter_scroll: gpui::ScrollHandle::new(),
         }
     }
