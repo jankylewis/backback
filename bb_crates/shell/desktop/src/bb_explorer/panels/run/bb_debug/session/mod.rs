@@ -154,3 +154,11 @@ fn holds(info: &ProjectInfo, file: Option<&std::path::Path>) -> bool {
     let dir: Option<&std::path::Path> = info.path.as_path().parent();
     matches!((file, dir), (Some(file), Some(dir)) if file.starts_with(dir))
 }
+
+/// `--no-write` refuses Debug: a debug build writes bin/ and obj/.
+pub(super) fn refused(view: &mut crate::ExplorerView) -> bool {
+    if view.tabs.no_write() {
+        view.report(&"Debug refused: --no-write keeps the solution unchanged (a debug build writes bin/ and obj/)");
+    }
+    view.tabs.no_write()
+}

@@ -93,7 +93,7 @@ fn a_loading_file_shows_once_and_a_failed_load_clears_its_placeholder() {
     assert!(tabs.begin_open(&path).unwrap().is_none());
     assert_eq!(tabs.loading(), std::slice::from_ref(&file));
     let loaded: Result<super::Tab, super::TabError> =
-        super::Tab::load(file.clone(), super::tab::CSHARP);
+        super::Tab::load(file.clone(), super::tab::FileMode::CSharp);
     assert!(tabs.finish_open(&file, loaded).is_err());
     assert_eq!(tabs.loading().len(), 0);
     assert_eq!(tabs.len(), 0);

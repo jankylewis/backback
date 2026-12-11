@@ -13,66 +13,11 @@ use crate::intel::bb_worker::progress::ProgressLog;
 use crate::intel::bb_worker::protocol::Event;
 
 /// Start the session and report the load. `None` when it failed.
-pub(super) async fn load(boot: Boot, events: &UnboundedSender<Event>) -> Option<Session> {
-    match boot {
-        Boot::Roslyn(config, projects) => load_roslyn(&config, projects, events).await,
-        Boot::Rust(config, log_dir) => {
-            let log: std::fs::File = side_log(&log_dir, "backback-rust-analyzer.log", events)?;
-            side_started(Session::start_rust(&config, log).await, events)
-        }
-        Boot::Python(config, log_dir) => {
-            let log: std::fs::File = side_log(&log_dir, "backback-pyright.log", events)?;
-            side_started(Session::start_python(&config, log).await, events)
-        }
-    }
-}
-
-/// The run log of a side server, or `Failed` with why.
-fn side_log(
-    log_dir: &std::path::Path,
-    name: &str,
-    events: &UnboundedSender<Event>,
-) -> Option<std::fs::File> {
-    match std::fs::File::create(log_dir.join(name)) {
-        Ok(file) => Some(file),
-        Err(error) => {
-            send(events, Event::Failed(format!("run log: {error}")));
-            None
-        }
-    }
-}
-
-/// Report a side server's start (rust-analyzer, pyright): `Ready` once
-/// initialized, `Unavailable` with the install hint when it is not
-/// installed, else `Failed`.
-fn side_started(
-    started: Result<Session, IntelError>,
+pub(super) async fn load(
+    (config, projects): Boot,
     events: &UnboundedSender<Event>,
 ) -> Option<Session> {
-    match started {
-        Ok(session) => {
-            let took: Duration = session.loaded_in();
-            send(
-                events,
-                Event::Ready {
-                    took,
-                    failed: Vec::new(),
-                },
-            );
-            Some(session)
-        }
-        Err(
-            missing @ (IntelError::Cargo(bb_cargo::CargoError::AnalyzerMissing)
-            | IntelError::Python(bb_python::PythonError::PyrightMissing)),
-        ) => {
-            send(events, Event::Unavailable(missing.to_string()));
-            None
-        }
-        Err(error) => {
-            send(events, Event::Failed(error.to_string()));
-            None
-        }
-    }
+    load_roslyn(&config, projects, events).await
 }
 
 /// Start Roslyn and report the load: progress, then `Ready` with the

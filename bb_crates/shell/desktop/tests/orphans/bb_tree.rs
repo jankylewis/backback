@@ -1,4 +1,4 @@
-//! A real `backback` on a C# + Rust + Python folder, and the process tree it
+//! A real `backback` on a C# folder, and the process tree it
 //! grows, read with `ps` (BBEOD42).
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -8,10 +8,8 @@ use std::process::{Child, ChildStderr, Command, Stdio};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-/// The servers a window on the fixture starts, as `ps` names them.
+/// The server a window on the fixture starts, as `ps` names it.
 pub const ROSLYN: &str = "Microsoft.CodeAnalysis.LanguageServer";
-pub const RUST: &str = "rust-analyzer";
-pub const PYRIGHT: &str = "pyright-langserver";
 
 /// One `ps` row.
 #[derive(Clone, Debug)]
@@ -92,7 +90,7 @@ pub fn shown(rows: &BTreeMap<u32, Row>) -> Vec<String> {
         .collect()
 }
 
-/// The servers this machine has; all three when `BACKBACK_REQUIRE_TOOLS`.
+/// The servers this machine has; Roslyn always when `BACKBACK_REQUIRE_TOOLS`.
 pub fn wanted() -> Vec<&'static str> {
     let required: bool = std::env::var_os("BACKBACK_REQUIRE_TOOLS").is_some();
     let home: PathBuf = PathBuf::from(std::env::var_os("HOME").unwrap_or_default());
@@ -100,26 +98,13 @@ pub fn wanted() -> Vec<&'static str> {
     if required || home.join(".dotnet/tools/roslyn-language-server").is_file() {
         servers.push(ROSLYN);
     }
-    if required || on_path(RUST) {
-        servers.push(RUST);
-    }
-    if required || on_path(PYRIGHT) {
-        servers.push(PYRIGHT);
-    }
     servers
 }
 
-fn on_path(name: &str) -> bool {
-    std::env::var_os("PATH").is_some_and(|path: std::ffi::OsString| {
-        std::env::split_paths(&path).any(|dir: PathBuf| dir.join(name).is_file())
-    })
-}
-
-/// The folder (C#, Rust, Python at one root) and its state folder with
-/// all three languages picked; the file to open.
+/// The C# folder, its state folder, and the file to open.
 pub fn fixture(base: &Path) -> (PathBuf, PathBuf, PathBuf) {
     let root: PathBuf = base.join("app");
-    let files: [(&str, &str); 7] = [
+    let files: [(&str, &str); 3] = [
         ("App.slnx", "<Solution>\n  <Project Path=\"App.csproj\" />\n</Solution>\n"),
         (
             "App.csproj",
@@ -129,10 +114,6 @@ pub fn fixture(base: &Path) -> (PathBuf, PathBuf, PathBuf) {
             "Program.cs",
             "class Program { static void Main() { System.Threading.Thread.Sleep(-1); } }\n",
         ),
-        ("Cargo.toml", "[package]\nname = \"app\"\nversion = \"0.1.0\"\nedition = \"2021\"\n"),
-        ("src/main.rs", "fn main() {}\n"),
-        ("pyproject.toml", "[project]\nname = \"app\"\nversion = \"0.1.0\"\n"),
-        ("tool/main.py", "def main():\n    return 1\n"),
     ];
     for (file, text) in files {
         let path: PathBuf = root.join(file);
@@ -142,14 +123,6 @@ pub fn fixture(base: &Path) -> (PathBuf, PathBuf, PathBuf) {
     let root: PathBuf = root.canonicalize().unwrap();
     let state: PathBuf = base.join("state");
     std::fs::create_dir_all(&state).unwrap();
-    std::fs::write(
-        state.join("langs"),
-        format!(
-            "backback langs v2\npicked\tcsharp,rust,python\t{}\n",
-            root.display()
-        ),
-    )
-    .unwrap();
     (root.join("Program.cs"), root, state)
 }
 

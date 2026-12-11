@@ -1,5 +1,5 @@
-//! Local syntax via tree-sitter: C#, and colours for Rust and Python
-//! (BBEOD26); a plain-text file parses with no colours.
+//! Local syntax via tree-sitter: C#; a plain-text tab parses with no
+//! colours.
 //!
 //! Roslyn is the source of truth for semantics, but it is a separate process and
 //! can be seconds away on a big solution. tree-sitter parses incrementally in
@@ -9,9 +9,7 @@ mod bb_highlight;
 mod live;
 mod test_marks;
 
-use bb_highlight::grammar;
 pub use bb_highlight::{HighlightKind, HighlightSpan};
-use bb_lang::Lang;
 pub use live::{LiveTree, ParseJob, Parsed};
 pub use test_marks::{is_test_attribute, test_methods, TestMethod};
 pub use tree_sitter::Tree;
@@ -58,49 +56,51 @@ pub struct OutlineItem {
     pub depth: usize,
 }
 
-/// A parser for one language. Keep one per buffer and reuse it for
-/// incremental parses.
+/// A C# parser. Keep one per buffer and reuse it for incremental parses.
 pub struct Syntax {
     parser: Parser,
     /// None: plain text, no colours.
     query: Option<Query>,
-    lang: Option<Lang>,
 }
 
 impl Syntax {
-    /// Load the C# grammar.
+    /// Load the C# grammar and its colours.
     ///
     /// # Errors
-    /// [`SyntaxError::Language`] when the grammar ABI does not match the runtime.
+    /// [`SyntaxError::Language`] or [`SyntaxError::Query`] when the grammar
+    /// does not load.
     pub fn new() -> Result<Self, SyntaxError> {
-        Self::for_lang(Some(Lang::CSharp))
+        Self::with_colours(true)
     }
 
-    /// The grammar and colours of `lang`; None is plain text: a C# parse
-    /// (the editor's folding and line math need a tree) with no colours.
+    /// Plain text: a C# parse (the editor's folding and line math need a
+    /// tree) with no colours.
     ///
     /// # Errors
-    /// [`SyntaxError::Language`] or [`SyntaxError::Query`] when a grammar
-    /// does not load.
-    pub fn for_lang(lang: Option<Lang>) -> Result<Self, SyntaxError> {
-        let (language, highlights): (Language, &str) = grammar(lang.unwrap_or(Lang::CSharp));
+    /// [`SyntaxError::Language`] when the grammar does not load.
+    pub fn plain() -> Result<Self, SyntaxError> {
+        Self::with_colours(false)
+    }
+
+    fn with_colours(coloured: bool) -> Result<Self, SyntaxError> {
+        let language: Language = tree_sitter_c_sharp::LANGUAGE.into();
         let mut parser: Parser = Parser::new();
         parser.set_language(&language)?;
-        let query: Option<Query> = match lang {
-            Some(_) => Some(Query::new(&language, highlights)?),
-            None => None,
+        let query: Option<Query> = if coloured {
+            Some(Query::new(
+                &language,
+                tree_sitter_c_sharp::HIGHLIGHTS_QUERY,
+            )?)
+        } else {
+            None
         };
-        Ok(Self {
-            parser,
-            query,
-            lang,
-        })
+        Ok(Self { parser, query })
     }
 
-    /// The language it colours; None for plain text.
+    /// Whether it colours: false for plain text.
     #[must_use]
-    pub fn lang(&self) -> Option<Lang> {
-        self.lang
+    pub fn coloured(&self) -> bool {
+        self.query.is_some()
     }
 
     /// Parse `text`. Pass the previous tree for an incremental parse.

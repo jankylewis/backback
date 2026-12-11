@@ -12,7 +12,7 @@ pub(crate) use bar::{
 pub(crate) use bar::{bb_view, on_tab_actions, TabMenu};
 pub(crate) use model::bb_groups::{Group, MAX_GROUPS};
 pub(crate) use model::history::{go, go_back, go_forward, open_failed, GoBack, GoForward, History};
-pub(crate) use tab::{Tab, TabError, TabEvent};
+pub(crate) use tab::{FileMode, Tab, TabError, TabEvent};
 
 #[cfg(test)]
 pub(crate) use tab::LARGE_FILE_BYTES;
@@ -120,7 +120,7 @@ impl Tabs {
     #[cfg(test)]
     pub(crate) fn open(&mut self, path: &Path) -> Result<(), TabError> {
         match self.begin_open(path)? {
-            Some(file) => self.finish_open(&file.clone(), Tab::load(file, tab::CSHARP)),
+            Some(file) => self.finish_open(&file.clone(), Tab::load(file, tab::FileMode::CSharp)),
             None => Ok(()),
         }
     }

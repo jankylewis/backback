@@ -33,7 +33,7 @@ mod tests {
     use std::time::{Duration, Instant};
 
     const PROBE: &str = "BB_WATCHDOG_PROBE";
-    const NAME: &str = "launch::open::lang_tests::watchdog::tests::a_blocked_wait_ends_the_run_at_its_deadline_naming_what_it_waited_for";
+    const NAME: &str = "launch::open::watchdog::tests::a_blocked_wait_ends_the_run_at_its_deadline_naming_what_it_waited_for";
 
     fn blocked_probe() {
         let _armed: super::Watchdog = super::watchdog("the probe", Duration::from_secs(1));

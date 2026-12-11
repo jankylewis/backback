@@ -43,8 +43,8 @@ struct Staged {
     edits: Vec<CharEdit>,
 }
 
-/// A rename plan opens its preview; an empty one only says so (BBEOD29:
-/// pyright answers none while it indexes).
+/// A rename plan opens its preview; an empty one only says so (BBEOD29: a
+/// server answers none while it indexes).
 pub(super) fn rename_answer(view: &mut ExplorerView, changes: Vec<FileChange>) {
     if changes.is_empty() {
         view.intel.rename_asked = None;
@@ -137,12 +137,12 @@ fn stage(
     if preview.revisions.contains_key(&path) {
         return Err(RenameError::Stale(path));
     }
-    let mode: bb_lang::FileMode = view.langs.langs.file_mode(&path);
-    let tab: Tab =
-        Tab::load(path.clone(), mode).map_err(|e: crate::editor::TabError| RenameError::Open {
+    let tab: Tab = Tab::load(path.clone(), crate::editor::FileMode::CSharp).map_err(
+        |e: crate::editor::TabError| RenameError::Open {
             path: path.clone(),
             reason: e.to_string(),
-        })?;
+        },
+    )?;
     if tab.read_only || outside {
         return Err(RenameError::ReadOnly(path));
     }

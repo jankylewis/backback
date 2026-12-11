@@ -9,6 +9,7 @@ pub mod sdk;
 pub mod solution;
 pub mod testing;
 
+pub use bb_project::files::{is_csharp_source, is_project, is_project_file};
 pub use bb_project::{Capability, ProjectError, ProjectInfo};
 pub use sdk::bb_no_servers as no_servers;
 pub use sdk::{Sdk, SdkError};

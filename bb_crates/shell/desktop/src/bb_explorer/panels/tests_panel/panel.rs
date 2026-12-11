@@ -33,7 +33,6 @@ pub(crate) fn explorer_panel(
         .on_action(cx.listener(ExplorerView::move_right))
         .on_action(cx.listener(ExplorerView::open))
         .child(explorer_header(view.theme, cx))
-        .children(crate::rows::cargo::section(view, cx))
         .child(
             div()
                 .relative()
@@ -180,14 +179,12 @@ fn rows_in(
         .collect()
 }
 
-/// How the Explorer row at `index` draws: Python's project files get the
-/// build icon only while Python is active (BBEOD41).
+/// How the Explorer row at `index` draws.
 pub(crate) fn row_state(view: &ExplorerView, index: usize) -> RowState {
     RowState {
         selected: index == view.selected,
         panel_width: view.panel_width,
         theme: view.theme,
-        python: view.langs.langs.active().has(bb_lang::Lang::Python),
     }
 }
 

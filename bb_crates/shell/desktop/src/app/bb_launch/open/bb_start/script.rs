@@ -21,12 +21,11 @@ pub(crate) fn describe(cx: &App) -> String {
         .and_then(|page: WindowHandle<StartPage>| page.read(cx).ok());
     match page {
         Some(page) => format!(
-            "bb_start_state shown=true selected={} entries={:?} ticks={:?}",
+            "bb_start_state shown=true selected={} entries={:?}",
             page.selected(),
-            page.labels(),
-            page.ticks().names()
+            page.labels()
         ),
-        None => String::from("bb_start_state shown=false selected=0 entries=[] ticks=\"\""),
+        None => String::from("bb_start_state shown=false selected=0 entries=[]"),
     }
 }
 

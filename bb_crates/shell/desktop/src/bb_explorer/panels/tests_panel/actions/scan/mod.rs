@@ -1,10 +1,8 @@
 //! What the Tests panel knows before any list: the test projects and the
 //! run settings under the root, and the filter's search over their sources.
 
-pub(crate) mod cargo;
 #[path = "bb_search/mod.rs"]
 pub(crate) mod find;
-pub(crate) mod python;
 #[cfg(test)]
 mod tests;
 

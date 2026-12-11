@@ -65,10 +65,6 @@ struct ExplorerView {
     root: PathBuf,
     intel: intel::model::IntelModel,
     link: Option<intel::bb_worker::Link>,
-    /// rust-analyzer's link and status (BBEOD27).
-    rust: intel::model::RustIntel,
-    /// pyright's link and status (BBEOD28).
-    python: intel::model::PythonIntel,
     tests: tests_panel::TestsState,
     debug: run::bb_debug::DebugState,
     quick_open: Option<quick_open::QuickOpen>,
@@ -76,8 +72,6 @@ struct ExplorerView {
     terminal: terminal::Terminal,
     file_menu: files::Menus,
     title_drag: editor::TitleDrag,
-    /// The window's languages and the tools it started (BBEOD26).
-    langs: launch::WindowLangs,
 }
 impl ExplorerView {
     fn editor_key_down(
@@ -155,10 +149,9 @@ impl ExplorerView {
         match self.tabs.begin_open(path) {
             Ok(Some(file)) => {
                 let job: PathBuf = file.clone();
-                let mode: bb_lang::FileMode = self.langs.langs.file_mode(&file);
                 let load: gpui::Task<Result<Tab, TabError>> = cx
                     .background_executor()
-                    .spawn(async move { Tab::load(job, mode) });
+                    .spawn(async move { Tab::load(job, editor::FileMode::CSharp) });
                 cx.spawn_in(
                     window,
                     async move |view: WeakEntity<Self>, cx: &mut AsyncWindowContext| {
@@ -189,7 +182,6 @@ impl ExplorerView {
     ) {
         match self.tabs.finish_open(file, loaded) {
             Ok(()) => {
-                editor::recolour(self); // BB-PRF-009: begun before the languages
                 intel::glue::opened(self, file);
                 tests_panel::navigation::apply(self, cx);
                 window.focus(&self.editor_focus, cx);
@@ -209,7 +201,7 @@ impl Render for ExplorerView {
         intel::glue::flush(self);
         intel::view::note_frame(&mut self.intel);
         editor::layout_panes(self, window, cx);
-        let status: String = launch::langs::status_line(self);
+        let status: String = launch::status_line(self);
         let panel: Option<gpui::AnyElement> = intel::view::panels::bottom(self, cx);
         let shell: Option<gpui::AnyElement> = terminal::panel(self, window, cx);
         launch::window_actions(settings::root(cx))
@@ -224,7 +216,6 @@ impl Render for ExplorerView {
             .on_action(cx.listener(ExplorerView::quit))
             .on_action(cx.listener(ExplorerView::close_workspace))
             .on_action(cx.listener(ExplorerView::restart_server))
-            .on_action(cx.listener(launch::langs::change))
             .map(|root: gpui::Div| terminal::actions(root, cx))
             .map(|root: gpui::Div| run::root_actions(root, self, cx))
             .child(editor::title_bar(self, cx))

@@ -111,30 +111,25 @@ pub(super) fn file_name(path: &std::path::Path) -> String {
     )
 }
 
-/// The mark in front of a tab's name: its file's language (BBEOD33; was
-/// `C#` on every tab), none for a file of no language, and none while the
-/// tab is not coloured as that language: an unticked language shows
-/// nothing (BBEOD41, no PY mark without Python).
+/// The mark in front of a tab's name: `C#` on a C# file (BBEOD33), none
+/// on any other file or on a plain-text tab.
 fn lang_mark(
     index: usize,
     path: &std::path::Path,
-    mode: bb_lang::FileMode,
+    mode: crate::editor::FileMode,
     theme: Theme,
 ) -> Option<gpui::Div> {
-    let lang: bb_lang::Lang = bb_lang::Lang::of_source(path)?;
-    if mode != bb_lang::FileMode::Colours(lang) {
+    let csharp: bool = path
+        .extension()
+        .is_some_and(|ext: &std::ffi::OsStr| ext.eq_ignore_ascii_case("cs"));
+    if !csharp || mode != crate::editor::FileMode::CSharp {
         return None;
     }
-    let tint: bb_ui::Rgb = match lang {
-        bb_lang::Lang::CSharp => theme.icon_csharp,
-        bb_lang::Lang::Rust => theme.warn,
-        bb_lang::Lang::Python => theme.accent,
-    };
-    let mark: &'static str = lang.mark();
+    let mark: &'static str = "C#";
     Some(
         div()
             .debug_selector(move || format!("tab-mark-{index}-{mark}"))
-            .text_color(color(tint))
+            .text_color(color(theme.icon_csharp))
             .child(format!("{mark} ")),
     )
 }

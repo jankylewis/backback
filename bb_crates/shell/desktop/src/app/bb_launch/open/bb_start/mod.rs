@@ -14,11 +14,10 @@ use gpui::{
 mod bb_window;
 pub(super) mod entries;
 pub(super) mod script;
-mod ticks;
 
 #[cfg(test)]
 pub(crate) use bb_window::open;
-pub(crate) use bb_window::{reopen, show};
+pub(crate) use bb_window::show;
 
 use crate::editor::Quit;
 use crate::{color, ExplorerView};
@@ -28,12 +27,6 @@ pub(crate) struct StartPage {
     entries: Vec<StartEntry>,
     selected: usize,
     no_write: bool,
-    /// The language boxes (BBEOD26) and whether a click changed them.
-    ticks: bb_lang::LangSet,
-    touched: bool,
-    area: ticks::Area,
-    /// File > Languages...: the workspace window the next open replaces.
-    replace: Option<AnyWindowHandle>,
     home: Option<PathBuf>,
     /// The rows' scroll: Up/Down keep the selected row in sight (BBEOD33).
     scroll: ScrollHandle,
@@ -53,13 +46,9 @@ impl StartPage {
     ) -> Self {
         let entries: Vec<StartEntry> = entries(recent);
         Self {
-            ticks: ticks::ticks_for(entries.first()),
             entries,
             selected: 0,
             no_write,
-            touched: false,
-            area: ticks::Area::Rows,
-            replace: None,
             home: std::env::var_os("HOME").map(PathBuf::from),
             scroll: ScrollHandle::new(),
             focus: cx.focus_handle(),
@@ -71,7 +60,7 @@ impl StartPage {
                 window,
                 |_: &mut Self, window: &mut Window, cx: &mut Context<Self>| {
                     if window.is_window_active() {
-                        cx.set_menus(crate::launch::menus(bb_lang::LangSet::EMPTY));
+                        cx.set_menus(crate::launch::menus(false));
                     }
                 },
             ),
@@ -95,28 +84,15 @@ impl StartPage {
             self.selected.saturating_sub(1)
         };
         self.scroll.scroll_to_item(self.selected);
-        self.refresh_ticks();
     }
 
     /// Open entry `index`: a workspace in its own window (the page closes), or
     /// the open panel (the page closes once a pick opens).
-    /// Nothing opens while no language box is ticked (BBEOD26).
     fn choose(&mut self, index: usize, window: &mut Window, cx: &mut Context<Self>) {
-        if self.selected != index {
-            self.selected = index;
-            self.refresh_ticks();
-        }
-        if self.ticks.is_empty() {
-            cx.notify();
-            return;
-        }
+        self.selected = index;
         match self.entries.get(index).cloned() {
             Some(StartEntry::Recent(path)) => {
-                let mut start: crate::args::Start = crate::args::start_for(path, self.no_write);
-                start.ticked = self.chosen(false);
-                if let Some(old) = self.replace.take() {
-                    bb_window::close(old, cx);
-                }
+                let start: crate::args::Start = crate::args::start_for(path, self.no_write);
                 if crate::launch::open_workspace(&start, cx) {
                     window.remove_window();
                 }
@@ -129,17 +105,11 @@ impl StartPage {
 
     fn ask(&self, window: &Window, cx: &mut App) {
         let page: Option<AnyWindowHandle> = Some(window.window_handle());
-        super::ask(cx, (self.no_write, self.chosen(true)), page);
+        super::ask(cx, self.no_write, page);
     }
 
     fn key(&mut self, event: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
         let keys: &gpui::Keystroke = &event.keystroke;
-        let shift_only: bool = keys.modifiers == gpui::Modifiers::shift();
-        if self.tick_key(keys.key.as_str(), shift_only) {
-            cx.stop_propagation();
-            cx.notify();
-            return;
-        }
         if keys.modifiers.modified() {
             return;
         }
@@ -204,8 +174,6 @@ impl Render for StartPage {
             .bg(color(theme.bg))
             .text_color(color(theme.text))
             .child(header(theme))
-            .child(self.ticks_row(theme, cx))
-            .children(self.none_ticked_note(theme))
             .child(recent_heading(theme))
             .when(none, |page: gpui::Stateful<gpui::Div>| {
                 page.child(empty_note(theme))

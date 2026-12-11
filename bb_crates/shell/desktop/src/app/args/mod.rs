@@ -11,9 +11,6 @@ pub(crate) struct Start {
     pub(crate) root: PathBuf,
     pub(crate) file: Option<PathBuf>,
     pub(crate) no_write: bool,
-    /// The start page's language ticks; None: the saved choice, else what
-    /// the folder holds (BBEOD26).
-    pub(crate) ticked: Option<bb_lang::LangSet>,
 }
 
 /// What a launch opens: a workspace, or the start page (BBEOD23).
@@ -64,7 +61,6 @@ pub(crate) fn start_for(argument: PathBuf, no_write: bool) -> Start {
         root,
         file,
         no_write,
-        ticked: None,
     }
 }
 
@@ -87,8 +83,7 @@ fn split_argument(argument: PathBuf) -> (PathBuf, Option<PathBuf>) {
         return (folder, None);
     }
     let home: Option<PathBuf> = std::env::var_os("HOME").map(PathBuf::from);
-    let root: PathBuf =
-        bb_root::project_root(&file, home.as_deref(), &bb_root::cargo_root).unwrap_or(folder);
+    let root: PathBuf = bb_root::project_root(&file, home.as_deref()).unwrap_or(folder);
     (root, Some(argument))
 }
 
@@ -129,29 +124,5 @@ mod tests {
         assert_eq!(split_argument(file.clone()), (root.clone(), Some(file)));
         let solution: PathBuf = root.join("App.slnx");
         assert_eq!(split_argument(solution), (root, None));
-    }
-
-    /// BBEOD32 row 3: a Rust or Python file roots at its project, not at
-    /// its own folder, in every fixture that holds its language.
-    #[test]
-    fn a_rust_or_python_file_argument_roots_at_its_project() {
-        let base: tempfile::TempDir = tempfile::tempdir().unwrap();
-        let mut wrong: Vec<String> = Vec::new();
-        for fixture in &bb_lang::fixtures::FIXTURES {
-            let root: PathBuf = base.path().join(fixture.name);
-            let _written: PathBuf = fixture.write(base.path()).unwrap();
-            for (source, lang) in fixture.sources() {
-                let held: bool = fixture.langs.contains(&lang);
-                if !held || lang == bb_lang::Lang::CSharp {
-                    continue;
-                }
-                let file: PathBuf = root.join(source);
-                let got: (PathBuf, Option<PathBuf>) = split_argument(file.clone());
-                if got != (root.clone(), Some(file)) {
-                    wrong.push(format!("{} {source}: {got:?}", fixture.name));
-                }
-            }
-        }
-        assert!(wrong.is_empty(), "{wrong:#?}");
     }
 }

@@ -14,8 +14,7 @@ pub(crate) fn chevron(entry: &Entry) -> &'static str {
     }
 }
 
-/// `python`: Python is active, so its project files get the build icon.
-pub(crate) fn icon(entry: &Entry, tint: Rgba, python: bool) -> Svg {
+pub(crate) fn icon(entry: &Entry, tint: Rgba) -> Svg {
     let data: &'static [u8] = match entry.kind() {
         EntryKind::Folder if entry.expanded() => {
             include_bytes!("../../../bb_assets/bb_folders/open.svg")
@@ -25,7 +24,7 @@ pub(crate) fn icon(entry: &Entry, tint: Rgba, python: bool) -> Svg {
         EntryKind::Markdown => include_bytes!("../../../bb_assets/files/markdown.svg"),
         EntryKind::Project => include_bytes!("../../../bb_assets/files/project.svg"),
         EntryKind::Solution => include_bytes!("../../../bb_assets/files/solution.svg"),
-        EntryKind::Other => type_icon(file_type(entry.name(), python)),
+        EntryKind::Other => type_icon(file_type(entry.name())),
     };
     svg()
         .data(data)
@@ -34,7 +33,7 @@ pub(crate) fn icon(entry: &Entry, tint: Rgba, python: bool) -> Svg {
         .text_color(tint)
 }
 
-pub(crate) fn tint(entry: &Entry, theme: &Theme, python: bool) -> Rgb {
+pub(crate) fn tint(entry: &Entry, theme: &Theme) -> Rgb {
     if entry.ignored() {
         return theme.ignored;
     }
@@ -46,7 +45,7 @@ pub(crate) fn tint(entry: &Entry, theme: &Theme, python: bool) -> Rgb {
         EntryKind::CSharp => theme.icon_csharp,
         EntryKind::Markdown => theme.icon_markdown,
         EntryKind::Project | EntryKind::Solution => theme.icon_project,
-        EntryKind::Other => type_tint(file_type(entry.name(), python), theme),
+        EntryKind::Other => type_tint(file_type(entry.name()), theme),
     }
 }
 
@@ -72,9 +71,8 @@ pub(crate) enum FileType {
 }
 
 /// The type of a file from its name (case ignored): whole names first,
-/// then the extension. Python's project files are build files only while
-/// Python is active (`python`, BBEOD41).
-pub(crate) fn file_type(name: &str, python: bool) -> FileType {
+/// then the extension.
+pub(crate) fn file_type(name: &str) -> FileType {
     let lower: String = name.to_ascii_lowercase();
     if lower == "dockerfile"
         || lower.ends_with(".dockerfile")
@@ -87,13 +85,6 @@ pub(crate) fn file_type(name: &str, python: bool) -> FileType {
     }
     if matches!(lower.as_str(), "license" | "readme" | "authors" | "notice") {
         return FileType::Text;
-    }
-    // Python project files are marked like build files (BBEOD28).
-    if python
-        && bb_lang::Lang::of_project_file(std::path::Path::new(&lower))
-            == Some(bb_lang::Lang::Python)
-    {
-        return FileType::Build;
     }
     let ext: &str = lower
         .rsplit_once('.')
@@ -156,19 +147,6 @@ mod tests {
     use super::{file_type, FileType};
 
     #[test]
-    fn python_project_files_are_marked_and_other_python_files_are_not() {
-        let names: [&str; 3] = ["pyproject.toml", "Setup.py", "requirements-dev.txt"];
-        assert_eq!(
-            names.map(|n: &str| file_type(n, true)),
-            [FileType::Build; 3]
-        );
-        assert_eq!(
-            [file_type("notes.txt", true), file_type("Cargo.toml", true)],
-            [FileType::Text, FileType::Config]
-        );
-    }
-
-    #[test]
     fn well_known_files_get_their_own_type() {
         let cases: [(&str, FileType); 32] = [
             ("appsettings.json", FileType::Json),
@@ -205,7 +183,7 @@ mod tests {
             ("LICENSE", FileType::Text),
         ];
         for (name, want) in cases {
-            assert_eq!(file_type(name, true), want, "{name}");
+            assert_eq!(file_type(name), want, "{name}");
         }
     }
 
@@ -244,7 +222,7 @@ mod tests {
     #[test]
     fn unknown_names_stay_generic() {
         for name in ["data.bin", "Makefile.am", "noext", "archive.tar.gz"] {
-            assert_eq!(file_type(name, true), FileType::Generic, "{name}");
+            assert_eq!(file_type(name), FileType::Generic, "{name}");
         }
     }
 }

@@ -12,8 +12,6 @@ pub(crate) struct RowState {
     pub(crate) selected: bool,
     pub(crate) panel_width: f32,
     pub(crate) theme: Theme,
-    /// Python is active: its project files get the build icon (BBEOD41).
-    pub(crate) python: bool,
 }
 
 struct RowAction {
@@ -77,8 +75,8 @@ pub(crate) fn row(
 /// The row's icon; Python's project files get the build icon only while
 /// Python is active (BBEOD41).
 fn row_icon(entry: &Entry, state: RowState) -> gpui::Svg {
-    let tint: gpui::Rgba = color(icons::tint(entry, &state.theme, state.python));
-    icons::icon(entry, tint, state.python)
+    let tint: gpui::Rgba = color(icons::tint(entry, &state.theme));
+    icons::icon(entry, tint)
 }
 
 fn menu_on_right_click(

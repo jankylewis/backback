@@ -1,7 +1,6 @@
 //! The workspaces opened lately, newest first (BBEOD13). A small versioned
 //! text file in `$BACKBACK_STATE_DIR`, else `~/Library/Application
-//! Support/backback`: a header line, then one path per line. The language
-//! ticks of each workspace sit next to it, in `langs` (BBEOD26).
+//! Support/backback`: a header line, then one path per line.
 
 use std::path::{Path, PathBuf};
 
@@ -9,8 +8,6 @@ const HEADER: &str = "backback recent v1";
 /// As many as VS Code's File > Open Recent shows first.
 const KEEP: usize = 10;
 const FILE: &str = "recent";
-/// The ticks per workspace, next to the recent list (BBEOD26).
-const LANGS: &str = "langs";
 
 #[derive(Debug, thiserror::Error, PartialEq, Eq)]
 pub(crate) enum RecentError {
@@ -61,7 +58,7 @@ pub(crate) fn state_dir() -> Option<PathBuf> {
     Some(home.join("Library/Application Support/backback"))
 }
 
-/// The state folder of the recent list and the language ticks; unit tests
+/// The state folder of the recent list; unit tests
 /// never read or write the real one (the settings seam): only a folder a
 /// test sets with [`test_store`].
 fn store() -> Option<PathBuf> {
@@ -79,33 +76,6 @@ thread_local! {
 #[cfg(test)]
 pub(crate) fn test_store(dir: Option<PathBuf>) {
     TEST_STORE.with(|cell: &std::cell::RefCell<Option<PathBuf>>| cell.replace(dir));
-}
-
-/// The language ticks saved for `workspace` (BBEOD26).
-pub(crate) fn langs_of(workspace: &Path) -> Option<bb_lang::LangSet> {
-    let dir: PathBuf = store()?;
-    bb_lang::choice_for(&read_langs(&dir), workspace)
-}
-
-/// Save `ticks` for `workspace`; an empty set is never saved.
-pub(crate) fn save_langs(workspace: &Path, ticks: bb_lang::LangSet) {
-    let Some(dir): Option<PathBuf> = store() else {
-        return;
-    };
-    let choices: bb_lang::Choices = bb_lang::with_choice(read_langs(&dir), workspace, ticks);
-    if let Err(error) = write_atomic(&dir, LANGS, &bb_lang::encode(&choices)) {
-        eprintln!("backback: cannot save the languages: {error}");
-    }
-}
-
-fn read_langs(dir: &Path) -> bb_lang::Choices {
-    match std::fs::read_to_string(dir.join(LANGS)) {
-        Ok(text) => bb_lang::decode(&text).unwrap_or_else(|error: bb_lang::StoreError| {
-            eprintln!("backback: {error}");
-            Vec::new()
-        }),
-        Err(_) => Vec::new(),
-    }
 }
 
 fn write_atomic(dir: &Path, name: &str, text: &str) -> std::io::Result<()> {

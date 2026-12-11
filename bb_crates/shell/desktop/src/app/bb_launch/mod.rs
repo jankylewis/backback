@@ -12,10 +12,7 @@ use std::{path::PathBuf, time::Instant};
 mod bb_window;
 pub(crate) mod open;
 pub(crate) mod recent;
-pub(crate) use bb_window::{
-    languages_found, menus, on_view as window_actions, title as window_title,
-};
-pub(crate) use open::langs::{self, Resolved, WindowLangs};
+pub(crate) use bb_window::{menus, on_view as window_actions, status_line, title as window_title};
 pub(crate) use open::{show_start_page, start_state};
 
 pub(crate) fn launch() {
@@ -26,7 +23,6 @@ pub(crate) fn launch() {
     adopt_children();
     let wanted: Launch = crate::args::parse_args();
     if let Launch::Workspace(start) = &wanted {
-        langs::walk_early(&start.root, start.ticked);
         if let Err(error) = Explorer::open(&start.root) {
             eprintln!("{error}");
             std::process::exit(1);
@@ -48,7 +44,7 @@ pub(crate) fn launch() {
         open::register(cx, wanted.no_write());
         crate::settings::install(cx);
         crate::settings::register_zoom(cx);
-        cx.set_menus(menus(bb_lang::LangSet::EMPTY));
+        cx.set_menus(menus(false));
         // BB-FEAT-080: the pixel mascot in the Dock, with no macOS tile.
         if let Err(error) = bb_dock::set_icon(include_bytes!("../../../bb_assets/dock.png")) {
             eprintln!("bb: {error}");
@@ -123,22 +119,8 @@ fn build_window(
     view.update(
         cx,
         |state: &mut ExplorerView, cx: &mut gpui::Context<ExplorerView>| {
-            let later: Option<langs::Pending> = match langs::resolve(&wanted.root, wanted.ticked) {
-                Resolved::Now(found) => {
-                    state.langs = WindowLangs::new(found);
-                    None
-                }
-                Resolved::Later(pending) => {
-                    state.langs = WindowLangs::detecting();
-                    Some(pending)
-                }
-            };
-            bb_window::follow_languages(state, window, cx);
-            match later {
-                None => bb_window::start_tools(state, window, cx),
-                // BB-PRF-009: the window shows now; the rest follows the walk.
-                Some(pending) => langs::when_found(pending, window, cx),
-            }
+            bb_window::follow_menus(window, cx);
+            crate::intel::glue::connect(state, window, cx);
             crate::editor::watch_disk(window, cx);
             match &wanted.file {
                 Some(file) => state.open_file(file, window, cx),
@@ -196,8 +178,6 @@ pub(crate) fn fresh_view(
         root: root.clone(),
         intel: crate::intel::model::IntelModel::new(crate::intel::model::LoadStatus::NoSolution),
         link: None,
-        rust: crate::intel::model::RustIntel::off(),
-        python: crate::intel::model::PythonIntel::off(),
         tests: crate::tests_panel::TestsState::new(),
         debug: crate::run::bb_debug::DebugState::load(&root),
         quick_open: None,
@@ -205,7 +185,6 @@ pub(crate) fn fresh_view(
         file_menu: crate::files::Menus::default(),
         terminal: crate::terminal::Terminal::new(),
         title_drag: crate::editor::TitleDrag::default(),
-        langs: WindowLangs::new(bb_lang::Langs::csharp_only()),
     }
 }
 

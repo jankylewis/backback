@@ -215,7 +215,6 @@ impl super::StartPage {
         self.entries
             .retain(|entry: &StartEntry| *entry != StartEntry::Gone(path.clone()));
         self.selected = self.selected.min(self.entries.len().saturating_sub(1));
-        self.refresh_ticks();
     }
 }
 

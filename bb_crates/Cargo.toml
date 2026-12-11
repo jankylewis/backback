@@ -4,7 +4,6 @@ members = [
   "bb_core/bb_text",
   "bb_core/process",
   "bb_core/syntax",
-  "bb_core/lang",
   "bb_core/workspace/bb_explorer",
   "bb_core/workspace/search",
   "edge/bb_protocol/bb_lsp",
@@ -13,8 +12,6 @@ members = [
   "edge/dotnet/bb_sdk",
   "edge/dotnet/testkit",
   "edge/intel",
-  "edge/toolchains/bb_cargo",
-  "edge/toolchains/python",
   "shell/bb_cli",
   "shell/ui",
   "shell/ui/bb_dock",
@@ -38,7 +35,6 @@ description = "backback: a very lightweight, dark-by-default, open-source C# IDE
 bb-text = { path = "bb_core/bb_text", version = "1.0.0" }
 bb-process = { path = "bb_core/process", version = "1.0.0" }
 bb-syntax = { path = "bb_core/syntax", version = "1.0.0" }
-bb-lang = { path = "bb_core/lang", version = "1.0.0" }
 bb-explorer = { path = "bb_core/workspace/bb_explorer", version = "1.0.0" }
 bb-search = { path = "bb_core/workspace/search", version = "1.0.0" }
 bb-lsp = { path = "edge/bb_protocol/bb_lsp", version = "1.0.0" }
@@ -48,8 +44,6 @@ bb-dap = { path = "edge/dap", version = "1.0.0" }
 bb-dotnet = { path = "edge/dotnet/bb_sdk", version = "1.0.0" }
 bb-testkit = { path = "edge/dotnet/testkit", version = "1.0.0" }
 bb-intel = { path = "edge/intel", version = "1.0.0" }
-bb-cargo = { path = "edge/toolchains/bb_cargo", version = "1.0.0" }
-bb-python = { path = "edge/toolchains/python", version = "1.0.0" }
 bb-ui = { path = "shell/ui", version = "1.0.0" }
 # One Zed revision for the macOS desktop shell.
 gpui = { version = "0.2.2", git = "https://github.com/zed-industries/zed", rev = "ba63a022c9a22ca66d68ef2a8f0bb9b5b0a9984d", default-features = false }
@@ -61,9 +55,6 @@ ropey = "1.6"
 # syntax
 tree-sitter = "0.25"
 tree-sitter-c-sharp = "0.23"
-# BBEOD26: Rust and Python colours (MIT, same tree-sitter ABI range).
-tree-sitter-rust = "0.24"
-tree-sitter-python = "0.25"
 # protocols
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
