@@ -50,3 +50,5 @@ Cabinet of drawers D5 to D8; the hub-level `bb_INDEX.md` has the full table.
 | BB-BUG-097 | Bound and scroll Tests filter text | OBSERVED | red-first window test and scroll mutant | `D7/S25/BB_BUG_097_A_LONG_TESTS_FILTER_HID_ITS_EDIT.md` |
 | BB-BUG-098 | Failed Apex list picks its hint from the output: restore, else IDE mode | FIXED | testkit test, red first | `D7/S25/BB_BUG_098_AN_UNRESTORED_APEX_CLI_WAS_CALLED_TOO_OLD.md` |
 | BB-BUG-099 | Project row shows counts only when it holds listed tests | FIXED | unit test, red first | `D7/S25/BB_BUG_099_A_PROJECT_NEVER_LISTED_SHOWED_ZERO_TESTS.md` |
+| BB-BUG-100 | One test-attribute rule with `ApexTest`, xUnit and MSTest | FIXED | unit + window tests, red first | `D7/S25/BB_BUG_100_A_RIGHT_CLICK_IN_AN_APEX_SPEC_OPENED_NO_MENU.md` |
+| BB-BUG-101 | The filter's search names tests by their head | FIXED | unit + window tests | `D7/S26/BB_BUG_101_A_TEST_CASE_ID_IN_THE_TESTS_FILTER_SHOWED_NO_TEST.md` |

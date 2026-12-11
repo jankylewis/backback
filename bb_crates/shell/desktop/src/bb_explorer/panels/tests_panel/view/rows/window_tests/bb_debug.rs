@@ -105,6 +105,33 @@ fn a_right_click_outside_a_test_method_opens_no_test_menu(cx: &mut TestAppContex
     );
 }
 
+/// BB-BUG-100: an Apex spec (`[ApexTest]`, as every NMC spec) is a test in
+/// the editor too: a right-click in its body opens its Run / Debug menu.
+#[gpui::test]
+fn a_right_click_inside_an_apex_test_opens_its_menu(cx: &mut TestAppContext) {
+    let (dir, _project, view, vcx): Rig<'_> = tree_window(cx);
+    let file: std::path::PathBuf = dir.path().canonicalize().unwrap().join("OutcomeSpec.cs");
+    std::fs::write(&file, super::filter::APEX_SPEC).unwrap();
+    vcx.update(|window: &mut Window, cx: &mut gpui::App| {
+        view.update(
+            cx,
+            |v: &mut ExplorerView, cx: &mut gpui::Context<ExplorerView>| {
+                v.open_file(&file, window, cx);
+            },
+        );
+    });
+    assert!(parsed(&view, vcx), "both [ApexTest] methods are tests");
+    assert_eq!(
+        menu(&view, vcx, 14).as_deref(),
+        Some("Sample.Auth.OutcomeSpec.Fails")
+    );
+    assert_eq!(
+        menu(&view, vcx, 5).as_deref(),
+        Some("Sample.Auth.OutcomeSpec.Passes"),
+        "its [AdoCase] line"
+    );
+}
+
 /// Right-click line `line`; the test the menu opened for, closing it.
 fn menu(
     view: &gpui::Entity<ExplorerView>,

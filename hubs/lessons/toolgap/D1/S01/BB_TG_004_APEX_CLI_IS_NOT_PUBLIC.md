@@ -20,3 +20,11 @@ gate reported 9 failures from this absent package (70 suites, 785 passed,
 which was fixed before the final gate.
 
 Wanted: a public Apex CLI package, or a CI secret approved by the headmate.
+
+2026-12-11 (branch `fix/apextest-attr`): the local NuGet cache no longer held
+`apex.cli`; the gate (scope backback, bb, bb-syntax) reported 10 suites,
+449 passed, 3 failed: the 3 `bb_testing` tests above, at the package check
+before any backback code ran. Restoring needs the private feed.
+After the `Cargo.lock` update (BB-CIP-007) the whole-workspace gate reported
+70 suites, 798 passed, 9 failed: exactly the 9 tests CI skips, all at the
+same package check.

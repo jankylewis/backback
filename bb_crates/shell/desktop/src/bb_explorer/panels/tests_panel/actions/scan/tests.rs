@@ -50,19 +50,50 @@ fn only_projects_whose_own_sources_hold_the_word_are_found() {
     std::fs::write(root.join("Beta/notes.txt"), "Mst_InAlpha").unwrap();
     let all: Vec<PathBuf> = vec![alpha.clone(), inner.clone(), beta.clone()];
     assert_eq!(
-        holding(&all, &all, "MST_INALPHA"),
+        holding(&all, &all, "MST_INALPHA", "").0,
         std::slice::from_ref(&alpha)
     );
     assert_eq!(
-        holding(&all, &all, "Mst_InInner"),
+        holding(&all, &all, "Mst_InInner", "").0,
         std::slice::from_ref(&inner),
         "a project inside Alpha's folder keeps its own files"
     );
     assert_eq!(
-        holding(&[beta], &all, "NUnit"),
+        holding(&[beta], &all, "NUnit", "").0,
         [root.join("Beta/Beta.csproj")]
     );
-    assert_eq!(holding(&all, &all, "Mst_Nowhere"), Vec::<PathBuf>::new());
+    assert_eq!(
+        holding(&all, &all, "Mst_Nowhere", "").0,
+        Vec::<PathBuf>::new()
+    );
+}
+
+/// BB-BUG-101: the read also names the tests whose head (attributes through
+/// name) holds the filter, so an ADO case id finds its test.
+#[test]
+fn the_read_names_the_tests_whose_head_holds_the_filter() {
+    let dir: tempfile::TempDir = tempfile::tempdir().unwrap();
+    let root: PathBuf = dir.path().canonicalize().unwrap();
+    let alpha: PathBuf = project(&root, "Alpha", "Alpha");
+    std::fs::write(
+        root.join("Alpha/CaseSpec.cs"),
+        "public class Outer { public class CaseSpec {\n[ApexTest(DisplayName = \"[TC 60574] Smk\")]\n[AdoCase(60574)]\npublic async Task Smk_Green() { }\n[ApexTest] public void Other() { var id = 60574; }\n} }\n",
+    )
+    .unwrap();
+    let all: Vec<PathBuf> = vec![alpha.clone()];
+    let (projects, named): (Vec<PathBuf>, super::find::Named) =
+        holding(&all, &all, "60574", "[tc 60574]");
+    assert_eq!(projects, [alpha]);
+    let expected: super::find::Named =
+        [(String::from("Outer+CaseSpec"), String::from("Smk_Green"))].into();
+    assert_eq!(
+        named, expected,
+        "a body that holds the id does not name its test"
+    );
+    let case: bb_testkit::Fqn = bb_testkit::Fqn::new("Sample.Outer+CaseSpec.Smk_Green").unwrap();
+    let other: bb_testkit::Fqn = bb_testkit::Fqn::new("Sample.Outer+CaseSpec.Other").unwrap();
+    assert!(super::find::holds(&case, "60574", &named));
+    assert!(!super::find::holds(&other, "60574", &named));
 }
 
 fn click(vcx: &mut VisualTestContext, selector: &'static str) {

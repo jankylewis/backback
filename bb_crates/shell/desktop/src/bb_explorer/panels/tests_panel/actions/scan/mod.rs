@@ -2,7 +2,7 @@
 //! run settings under the root, and the filter's search over their sources.
 
 pub(crate) mod cargo;
-#[path = "bb_search.rs"]
+#[path = "bb_search/mod.rs"]
 pub(crate) mod find;
 pub(crate) mod python;
 #[cfg(test)]

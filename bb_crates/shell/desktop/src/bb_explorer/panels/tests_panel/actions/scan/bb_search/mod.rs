@@ -2,12 +2,16 @@
 //! opened must show too. Listed projects with a matching test open at once;
 //! the others are listed, one at a time, when their own `.cs` files hold the
 //! filter's longest word. Nothing is listed while the filter is only typed.
+//! The search also finds the tests whose head holds the filter (an ADO case
+//! id, a display name: BB-BUG-101); the rows show them while it stands.
+
+mod bb_sources;
 
 use std::collections::VecDeque;
-use std::path::{Path, PathBuf};
-use std::sync::atomic::AtomicBool;
+use std::path::PathBuf;
 
-use bb_search::{Filter, Query, SearchError};
+pub(crate) use bb_sources::holding;
+pub(crate) use bb_sources::Named;
 use bb_testkit::Fqn;
 use gpui::{AsyncWindowContext, Context, WeakEntity, Window};
 
@@ -29,6 +33,22 @@ pub(crate) struct Search {
     finding: bool,
     /// Projects still to list, in order.
     queue: VecDeque<PathBuf>,
+    /// The tests whose head holds the searched filter.
+    named: Named,
+}
+
+/// No test named: a filter typed but not searched yet.
+static NONE: Named = Named::new();
+
+impl Search {
+    /// The tests named by `filter`'s search; none until it is searched.
+    pub(crate) fn named(&self, filter: &str) -> &Named {
+        if self.text == filter.trim() {
+            &self.named
+        } else {
+            &NONE
+        }
+    }
 }
 
 /// `filter` as the rows compare it: trimmed, ASCII lower case.
@@ -36,9 +56,12 @@ pub(crate) fn lowered(filter: &str) -> String {
     filter.trim().to_ascii_lowercase()
 }
 
-/// Whether `fqn` shows under the [`lowered`] filter; an empty one shows all.
-pub(crate) fn holds(fqn: &Fqn, lowered: &str) -> bool {
-    lowered.is_empty() || fqn.as_str().to_ascii_lowercase().contains(lowered)
+/// Whether `fqn` shows under the [`lowered`] filter: an empty one shows all,
+/// else its full name holds it or its head does ([`Search::named`]).
+pub(crate) fn holds(fqn: &Fqn, lowered: &str, named: &Named) -> bool {
+    lowered.is_empty()
+        || fqn.as_str().to_ascii_lowercase().contains(lowered)
+        || bb_sources::names(named, fqn)
 }
 
 /// The word a filter is searched by in the sources: its longest run of
@@ -48,44 +71,6 @@ pub(crate) fn word(filter: &str) -> Option<&str> {
         .split(|c: char| !(c.is_alphanumeric() || c == '_'))
         .max_by_key(|part: &&str| part.chars().count())
         .filter(|part: &&str| part.chars().count() >= MIN_WORD)
-}
-
-/// The projects among `candidates` with a `.cs` file of their own that holds
-/// `word`, in any letter case. `all` is every project: a project's own files
-/// leave out the folders of the projects inside its folder.
-pub(crate) fn holding(candidates: &[PathBuf], all: &[PathBuf], word: &str) -> Vec<PathBuf> {
-    let Ok(query): Result<Query, SearchError> = Query::parse(&word.to_lowercase()) else {
-        return Vec::new();
-    };
-    let stop: AtomicBool = AtomicBool::new(false);
-    candidates
-        .iter()
-        .filter(|project: &&PathBuf| {
-            project.parent().is_some_and(|dir: &Path| {
-                let own: Filter = own_sources(dir, all);
-                !bb_search::search_in(dir, &own, &query, 1, &stop)
-                    .hits
-                    .is_empty()
-            })
-        })
-        .cloned()
-        .collect()
-}
-
-/// `*.cs` under `dir`, without the folders of other projects inside it.
-fn own_sources(dir: &Path, all: &[PathBuf]) -> Filter {
-    let mut globs: String = String::from("*.cs");
-    for inside in all
-        .iter()
-        .filter_map(|project: &PathBuf| project.parent()?.strip_prefix(dir).ok())
-        .filter(|inside: &&Path| !inside.as_os_str().is_empty())
-    {
-        globs.push_str(",!");
-        globs.push_str(&inside.to_string_lossy());
-    }
-    Filter::parse(&globs)
-        .or_else(|_: SearchError| Filter::parse("*.cs"))
-        .unwrap_or_default()
 }
 
 /// Enter or a paste in the filter. Before the projects are known nothing
@@ -99,25 +84,24 @@ pub(crate) fn search(view: &mut ExplorerView, window: &mut Window, cx: &mut Cont
     view.tests.search.text.clone_from(&text);
     view.tests.search.round = view.tests.search.round.wrapping_add(1);
     view.tests.search.finding = false;
+    view.tests.search.named.clear();
     view.tests.message = None;
     cx.notify();
     let Some(needle): Option<String> = word(&text).map(str::to_owned) else {
         return;
     };
     let all: Vec<PathBuf> = view.tests.model.projects().keys().cloned().collect();
-    let unlisted: Vec<PathBuf> = open_listed(view, &all, &lowered(&text));
-    if unlisted.is_empty() {
-        return;
-    }
+    let lower: String = lowered(&text);
+    open_listed(view, &all, &lower);
     view.tests.search.finding = true;
     let round: u64 = view.tests.search.round;
-    let job: gpui::Task<Vec<PathBuf>> = cx
+    let job: gpui::Task<(Vec<PathBuf>, Named)> = cx
         .background_executor()
-        .spawn(async move { holding(&unlisted, &all, &needle) });
+        .spawn(async move { holding(&all, &all, &needle, &lower) });
     cx.spawn_in(
         window,
         async move |view: WeakEntity<ExplorerView>, cx: &mut AsyncWindowContext| {
-            let found: Vec<PathBuf> = job.await;
+            let found: (Vec<PathBuf>, Named) = job.await;
             view.update_in(
                 cx,
                 |view: &mut ExplorerView, window: &mut Window, cx: &mut Context<ExplorerView>| {
@@ -130,27 +114,29 @@ pub(crate) fn search(view: &mut ExplorerView, window: &mut Window, cx: &mut Cont
     .detach();
 }
 
-/// Open each listed project that has a test under `lower`; the projects not
-/// listed yet.
-fn open_listed(view: &mut ExplorerView, all: &[PathBuf], lower: &str) -> Vec<PathBuf> {
-    let mut unlisted: Vec<PathBuf> = Vec::new();
+/// Open each listed project that has a test under `lower` and `named`.
+fn open_listed(view: &mut ExplorerView, all: &[PathBuf], lower: &str) {
+    let named: Named = std::mem::take(&mut view.tests.search.named);
     for path in all {
         let Some(project): Option<&mut ProjectTests> = view.tests.model.project_mut(path) else {
             continue;
         };
-        if project.specs.is_empty() {
-            unlisted.push(path.clone());
-        } else if project.specs.keys().any(|fqn: &Fqn| holds(fqn, lower)) {
+        if project
+            .specs
+            .keys()
+            .any(|fqn: &Fqn| holds(fqn, lower, &named))
+        {
             project.expanded = true;
         }
     }
-    unlisted
+    view.tests.search.named = named;
 }
 
-/// The sources were read for search `round`: list what was `found`.
+/// The sources were read for search `round`: open the listed projects with a
+/// named test, list the unlisted ones that hold the word.
 fn found_projects(
     view: &mut ExplorerView,
-    (round, found): (u64, Vec<PathBuf>),
+    (round, (holders, named)): (u64, (Vec<PathBuf>, Named)),
     window: &mut Window,
     cx: &mut Context<ExplorerView>,
 ) {
@@ -158,13 +144,31 @@ fn found_projects(
         return;
     }
     view.tests.search.finding = false;
+    view.tests.search.named = named;
     let lower: String = lowered(&view.tests.search.text);
+    open_listed(view, &holders, &lower);
+    let found: Vec<PathBuf> = holders
+        .into_iter()
+        .filter(|path: &PathBuf| {
+            view.tests
+                .model
+                .projects()
+                .get(path)
+                .is_some_and(|project: &ProjectTests| project.specs.is_empty())
+        })
+        .collect();
+    let named: &Named = &view.tests.search.named;
     let shown: bool = view
         .tests
         .model
         .projects()
         .values()
-        .any(|project: &ProjectTests| project.specs.keys().any(|fqn: &Fqn| holds(fqn, &lower)));
+        .any(|project: &ProjectTests| {
+            project
+                .specs
+                .keys()
+                .any(|fqn: &Fqn| holds(fqn, &lower, named))
+        });
     if found.is_empty() && !shown {
         view.tests.message = Some(format!(
             "No test source holds \"{}\"",
