@@ -1,7 +1,44 @@
 use gpui::{Modifiers, TestAppContext};
 
-use super::{click, filter_text, tree_window, Rig};
+use super::{click, filter_text, shown, tree_window, Rig};
 use crate::ExplorerView;
+
+/// The fixture's spec file as an Apex project writes it (every NMC spec):
+/// `[ApexTest]`, its ADO case id in `[AdoCase]` and the display name.
+pub(super) const APEX_SPEC: &str = "using ApexTest;\nnamespace Sample.Auth;\npublic class OutcomeSpec\n{\n    [ApexTest(DisplayName = \"[TC 60574] Smk passes\")]\n    [AdoCase(60574)]\n    public async Task Passes()\n    {\n        await Task.Yield();\n    }\n    [ApexTest(DisplayName = \"[TC 60575] Smk fails\")]\n    [AdoCase(60575)]\n    public async Task Fails()\n    {\n        await Task.Yield();\n    }\n}\n";
+
+/// BB-BUG-101: a test's ADO case id pasted in the filter shows that test; the
+/// id is in its attributes, never in its full name.
+#[gpui::test]
+fn a_pasted_case_id_shows_the_test_that_carries_it(cx: &mut TestAppContext) {
+    let (_dir, project, view, vcx): Rig<'_> = tree_window(cx);
+    std::fs::write(project.parent().unwrap().join("OutcomeSpec.cs"), APEX_SPEC).unwrap();
+    click(vcx, "test-filter");
+    vcx.write_to_clipboard(gpui::ClipboardItem::new_string("60575".to_owned()));
+    vcx.simulate_keystrokes("cmd-v");
+    for _ in 0..500 {
+        vcx.run_until_parked();
+        let done: bool = view.read_with(vcx, |state: &ExplorerView, _: &gpui::App| {
+            crate::tests_panel::find::hint(state).is_none()
+        });
+        if done {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(20));
+    }
+    assert!(
+        shown(vcx, "test-spec-Sample.Auth.OutcomeSpec.Fails"),
+        "TC 60575"
+    );
+    assert!(!shown(vcx, "test-spec-Sample.Auth.OutcomeSpec.Passes"));
+    assert!(!shown(vcx, "test-spec-Sample.Auth.OutcomeSpec.Counts(1)"));
+    vcx.simulate_keystrokes("backspace");
+    vcx.run_until_parked();
+    assert!(
+        !shown(vcx, "test-spec-Sample.Auth.OutcomeSpec.Fails"),
+        "a typed, unsearched 6057 names no test by its head"
+    );
+}
 
 #[gpui::test]
 fn a_long_right_docked_tests_filter_keeps_the_edit_visible(cx: &mut TestAppContext) {

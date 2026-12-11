@@ -13,7 +13,7 @@ use bb_highlight::grammar;
 pub use bb_highlight::{HighlightKind, HighlightSpan};
 use bb_lang::Lang;
 pub use live::{LiveTree, ParseJob, Parsed};
-pub use test_marks::{test_methods, TestMethod};
+pub use test_marks::{is_test_attribute, test_methods, TestMethod};
 pub use tree_sitter::Tree;
 use tree_sitter::{Language, Node, Parser, Query, TreeCursor};
 

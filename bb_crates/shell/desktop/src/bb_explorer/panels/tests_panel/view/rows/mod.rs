@@ -98,8 +98,9 @@ pub(super) fn spec_rows(
     let mut rows: Vec<AnyElement> = Vec::new();
     let mut last: Last = Last::default();
     let filter: String = crate::tests_panel::find::lowered(&view.tests.filter);
+    let named: &crate::tests_panel::find::Named = view.tests.search.named(&view.tests.filter);
     for (fqn, result) in &project.specs {
-        if !crate::tests_panel::find::holds(fqn, &filter) {
+        if !crate::tests_panel::find::holds(fqn, &filter, named) {
             continue;
         }
         if !heads(view, (path, fqn), &mut last, (theme, cx), &mut rows) {
