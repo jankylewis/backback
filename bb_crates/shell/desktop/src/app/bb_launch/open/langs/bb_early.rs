@@ -63,13 +63,12 @@ pub(crate) fn resolve(root: &Path, ticked: Option<LangSet>) -> Resolved {
 }
 
 /// The window's languages from a walk's answer: the known ticks, else the
-/// default ticks of what it found (unsaved, BBEOD41). Called on the UI
+/// default ticks of what it found (unsaved, BBEOD41). A walk cut short
+/// counts each ticked language present (BB-BUG-103). Called on the UI
 /// thread.
 fn finish(ticks: Option<LangSet>, found: Detection) -> Langs {
-    Langs::new(
-        ticks.unwrap_or_else(|| default_ticks(found.found)),
-        found.found,
-    )
+    let ticked: LangSet = ticks.unwrap_or_else(|| default_ticks(found.found));
+    Langs::new(ticked, found.present(ticked))
 }
 
 /// The walk [`resolve`] needs: up to the known ticks, else the whole folder.

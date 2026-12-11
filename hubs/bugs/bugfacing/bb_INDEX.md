@@ -1,6 +1,6 @@
 # Bugfacing index
 
-Bugs a user met in the app. Entries: 98 — FIXED 91, OBSERVED 7.
+Bugs a user met in the app. Entries: 99 — FIXED 92, OBSERVED 7.
 C2 entries: [cabinet index](C2/bb_INDEX.md).
 
 | Id | Bug | Status | Cause | Fix | Path |

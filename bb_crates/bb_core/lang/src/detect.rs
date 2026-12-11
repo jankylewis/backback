@@ -25,6 +25,22 @@ pub struct Detection {
     pub complete: bool,
 }
 
+impl Detection {
+    /// The languages a window counts as present: what the walk saw, plus
+    /// every `ticked` one when the walk was cut short, since a cut walk
+    /// proves nothing absent (BB-BUG-103: a cold disk after an install ran
+    /// out the budget before the first C# file).
+    #[must_use]
+    pub fn present(self, ticked: LangSet) -> LangSet {
+        if self.complete {
+            return self.found;
+        }
+        ticked
+            .langs()
+            .fold(self.found, |set: LangSet, lang: Lang| set.with(lang))
+    }
+}
+
 /// The languages `folder` holds, read for at most `budget`.
 #[must_use]
 pub fn detect(folder: &Path, budget: Duration) -> Detection {
