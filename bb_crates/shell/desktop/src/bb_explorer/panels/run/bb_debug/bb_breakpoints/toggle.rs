@@ -31,12 +31,10 @@ pub(crate) fn on_toggle(
 }
 
 /// Toggle `line` of `path` and say so in the status bar; only a C# file
-/// takes one (BBEOD26: Debug works only from C# targets).
+/// takes one.
 pub(crate) fn toggle_line(view: &mut ExplorerView, path: &std::path::Path, line: usize) {
-    if !view.langs.langs.can_debug_from(path) {
-        view.status = Some(String::from(
-            "Breakpoints are for C# files in a window with C# ticked",
-        ));
+    if !bb_dotnet::is_csharp_source(path) {
+        view.status = Some(String::from("Breakpoints are for C# files"));
         return;
     }
     let set: bool = view.debug.breakpoints.toggle(path, line);

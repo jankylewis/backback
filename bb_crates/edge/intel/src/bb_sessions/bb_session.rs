@@ -16,7 +16,7 @@ use tokio::sync::mpsc;
 use tokio::sync::watch;
 use tokio::sync::Notify;
 
-use super::{pump, Server};
+use super::pump;
 use crate::model::bb_doc::{DocVersion, OpenDoc};
 use crate::model::store::Store;
 use crate::model::DocPath;
@@ -49,13 +49,12 @@ pub struct Session {
     pub(crate) load: roslyn::Loaded,
     pub(crate) pump: tokio::task::JoinHandle<()>,
     pub(crate) refresh: Arc<Notify>,
-    pub(crate) server: Server,
 }
 
 /// How long the server's last log lines may take after `shutdown`.
 const DRAIN_TIMEOUT: Duration = Duration::from_secs(5);
 /// LSP `ContentModified`: the server dropped the request because its state
-/// changed meanwhile (rust-analyzer while it reloads its workspace).
+/// changed meanwhile (while it reloads its projects).
 const CONTENT_MODIFIED: i64 = -32801;
 /// The pause before asking again after [`CONTENT_MODIFIED`].
 const SETTLE: Duration = Duration::from_millis(200);
@@ -100,12 +99,8 @@ impl Session {
         .await?;
         let store: Store = Store::default();
         let refresh: Arc<Notify> = Arc::new(Notify::new());
-        let pump: tokio::task::JoinHandle<()> = tokio::spawn(pump(
-            incoming,
-            (store.clone(), Arc::clone(&refresh)),
-            Server::Roslyn,
-            log,
-        ));
+        let pump: tokio::task::JoinHandle<()> =
+            tokio::spawn(pump(incoming, (store.clone(), Arc::clone(&refresh)), log));
         Ok(Self {
             client,
             docs: HashMap::new(),
@@ -115,7 +110,6 @@ impl Session {
             load,
             pump,
             refresh,
-            server: Server::Roslyn,
         })
     }
 
@@ -144,12 +138,6 @@ impl Session {
     #[must_use]
     pub fn refresh_signal(&self) -> Arc<Notify> {
         Arc::clone(&self.refresh)
-    }
-
-    /// Which server this session runs.
-    #[must_use]
-    pub fn server(&self) -> Server {
-        self.server
     }
 
     /// Every open document.
@@ -214,8 +202,7 @@ impl Session {
     }
 
     /// Stop the server, wait (bounded) until its last log lines are
-    /// written, and remove the scratch folder (Roslyn's; rust-analyzer's
-    /// target folder is kept, so the next start does not rebuild it).
+    /// written, and remove Roslyn's scratch folder.
     ///
     /// # Errors
     /// The `exit` notification cannot be sent.
@@ -238,7 +225,3 @@ impl Session {
             .ok_or_else(|| IntelError::NotOpen(path.as_path().to_path_buf()))
     }
 }
-
-#[cfg(test)]
-#[path = "servers/server_tests/settle.rs"]
-mod settle_tests;

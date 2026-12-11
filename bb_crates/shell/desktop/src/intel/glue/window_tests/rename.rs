@@ -167,7 +167,7 @@ fn the_box_opens_with_the_old_name_selected_so_typing_replaces_it(cx: &mut TestA
     );
 }
 
-/// BBEOD29: pyright answers a rename with no edit while it still indexes;
+/// BBEOD29: a server answers a rename with no edit while it still indexes;
 /// the window opened an empty preview and Enter said `Renamed: 0 edits`.
 #[gpui::test]
 fn a_rename_with_no_edit_says_so_and_opens_no_preview(cx: &mut TestAppContext) {

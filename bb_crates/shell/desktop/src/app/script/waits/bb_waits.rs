@@ -2,29 +2,15 @@
 
 use std::time::{Duration, Instant};
 
-use bb_lang::Tool;
 use gpui::{AsyncWindowContext, WeakEntity};
 
-use crate::intel::model::{LoadStatus, ServerStatus};
+use crate::intel::model::LoadStatus;
 use crate::ExplorerView;
 
 use super::state;
 
 pub(super) fn ready(view: &ExplorerView) -> bool {
     view.intel.status == LoadStatus::Ready
-}
-
-pub(super) fn servers_ready(view: &ExplorerView) -> bool {
-    ready(view)
-        && side_ready(
-            view.langs.langs.allows(Tool::RustAnalyzer),
-            &view.rust.status,
-        )
-        && side_ready(view.langs.langs.allows(Tool::Pyright), &view.python.status)
-}
-
-pub(super) fn side_ready(active: bool, status: &ServerStatus) -> bool {
-    !active || matches!(status, ServerStatus::Ready | ServerStatus::Missing(_))
 }
 
 /// `wait:tests`: test discovery finished with specs listed (BB-GAT-003).

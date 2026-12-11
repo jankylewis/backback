@@ -11,11 +11,7 @@ use super::hang;
 
 const SERVERS_UP: Duration = Duration::from_secs(240);
 const LEFT_AFTER: Duration = Duration::from_secs(5);
-const SERVER_LOGS: [&str; 3] = [
-    "backback-roslyn.log",
-    "backback-rust-analyzer.log",
-    "backback-pyright.log",
-];
+const SERVER_LOGS: [&str; 1] = ["backback-roslyn.log"];
 
 fn setup_failed(lines: &[String]) -> bool {
     lines
@@ -84,24 +80,10 @@ fn setup_evidence_reads_the_owned_server_logs_before_cleanup() {
         .join("backback-intel-42-0/log/backback-roslyn.log");
     std::fs::create_dir_all(log.parent().unwrap()).unwrap();
     std::fs::write(&log, "MEF cache write failed").unwrap();
-    let rust_log: PathBuf = dir
-        .path()
-        .join("backback-intel-42-1/backback-rust-analyzer.log");
-    std::fs::create_dir_all(rust_log.parent().unwrap()).unwrap();
-    std::fs::write(rust_log, "analyzer stopped").unwrap();
-    let python_log: PathBuf = dir.path().join("backback-intel-42-2/backback-pyright.log");
-    std::fs::create_dir_all(python_log.parent().unwrap()).unwrap();
-    std::fs::write(python_log, "pyright stopped").unwrap();
     let logs: Vec<String> = server_logs(42, dir.path());
     assert!(logs
         .iter()
         .any(|line: &String| line.contains("MEF cache write failed")));
-    assert!(logs
-        .iter()
-        .any(|line: &String| line.contains("analyzer stopped")));
-    assert!(logs
-        .iter()
-        .any(|line: &String| line.contains("pyright stopped")));
 }
 
 pub struct Running {

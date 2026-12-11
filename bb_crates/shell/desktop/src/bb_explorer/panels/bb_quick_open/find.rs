@@ -58,17 +58,14 @@ fn open(
         .tabs
         .active_tab()
         .map(|tab: &crate::editor::Tab| tab.path.clone());
-    let langs: bb_lang::LangSet = view.langs.langs.active();
-    view.quick_open = Some(QuickOpen::find_box(&root, active.as_deref(), first, langs));
+    view.quick_open = Some(QuickOpen::find_box(&root, active.as_deref(), first));
     window.focus(&view.quick_focus, cx);
     cx.notify();
     let walk_root: PathBuf = root.clone();
     let walk: gpui::Task<Vec<PathBuf>> = cx.background_executor().spawn(async move {
         QuickOpen::list_files(&walk_root)
             .into_iter()
-            .filter(|file: &PathBuf| {
-                bb_lang::Lang::of_project(file).is_some_and(|lang: bb_lang::Lang| langs.has(lang))
-            })
+            .filter(|file: &PathBuf| bb_dotnet::is_project(file))
             .map(|file: PathBuf| walk_root.join(file))
             .collect()
     });

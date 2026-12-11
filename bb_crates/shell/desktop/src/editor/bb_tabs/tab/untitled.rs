@@ -4,7 +4,7 @@
 
 use std::path::{Path, PathBuf};
 
-use bb_lang::FileMode;
+use super::FileMode;
 use bb_syntax::{LiveTree, Syntax, Tree};
 use bb_text::Document;
 use gpui::{AsyncWindowContext, Context, WeakEntity, Window};
@@ -133,8 +133,7 @@ pub(crate) fn on_new_file(
         .active_tab()
         .and_then(|tab: &Tab| tab.path.parent().map(Path::to_path_buf))
         .unwrap_or_else(|| view.root.clone());
-    let mode: FileMode = view.langs.langs.file_mode(&dir.join(NEW_FILE));
-    if let Err(error) = view.tabs.new_file(&dir, mode) {
+    if let Err(error) = view.tabs.new_file(&dir, FileMode::CSharp) {
         view.report(&error);
     }
     window.focus(&view.editor_focus, cx);

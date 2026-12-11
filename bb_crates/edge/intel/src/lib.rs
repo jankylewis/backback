@@ -1,9 +1,6 @@
-//! Code intelligence for backback, behind a typed API: Roslyn for C#,
-//! rust-analyzer for Rust (BBEOD27), pyright for Python (BBEOD28), one
-//! [`Session`] type for all three.
+//! Code intelligence for backback, behind a typed API: Roslyn for C#.
 //!
-//! A [`Session`] starts `roslyn-language-server` and loads one solution (or
-//! starts rust-analyzer on a Cargo workspace) and
+//! A [`Session`] starts `roslyn-language-server`, loads one solution and
 //! keeps a mirror of every open document in a [`bb_text::Buffer`]. Edits go
 //! to the server as incremental `didChange` events computed from that mirror,
 //! with a version that only goes up. Every feature is one typed function with
@@ -22,9 +19,6 @@ pub use model::results::{
 };
 pub use model::{DocPath, DocUri, Location, Span};
 pub use session::bb_session::{Config, Session};
-pub use session::servers::python::PythonConfig;
-pub use session::servers::rust::RustConfig;
-pub use session::Server;
 
 use std::path::PathBuf;
 
@@ -34,12 +28,6 @@ pub enum IntelError {
     /// Starting, initializing or loading the server failed.
     #[error(transparent)]
     Roslyn(#[from] bb_lsp::roslyn::RoslynError),
-    /// rust-analyzer is missing, or cargo failed.
-    #[error(transparent)]
-    Cargo(#[from] bb_cargo::CargoError),
-    /// pyright is missing or does not run.
-    #[error(transparent)]
-    Python(#[from] bb_python::PythonError),
     /// A request failed (timeout, closed, server error, bad shape).
     #[error(transparent)]
     Lsp(#[from] bb_lsp::LspError),

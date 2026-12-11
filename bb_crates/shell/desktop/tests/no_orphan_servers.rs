@@ -1,7 +1,6 @@
-//! BBEOD42 (BB-PRC-009): a real `backback` on a C# + Rust + Python folder
-//! ends in every way a user or a test run can end it; no process it
-//! started (Roslyn and its `BuildHost` and MSBuild node, rust-analyzer,
-//! pyright) is left after a few seconds. And a launch ends only what a dead
+//! BBEOD42 (BB-PRC-009): a real `backback` on a C# folder ends in every
+//! way a user or a test run can end it; no process it started (Roslyn and
+//! its `BuildHost` and MSBuild node) is left after a few seconds. And a launch ends only what a dead
 //! backback left, never another program's process.
 
 #[cfg(test)]

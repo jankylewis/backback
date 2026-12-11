@@ -114,8 +114,12 @@ proptest! {
     }
 }
 
-fn kinds_of(lang: Option<Lang>, text: &str) -> Vec<(String, HighlightKind)> {
-    let mut syntax: Syntax = Syntax::for_lang(lang).unwrap();
+fn kinds_of(coloured: bool, text: &str) -> Vec<(String, HighlightKind)> {
+    let mut syntax: Syntax = if coloured {
+        Syntax::new().unwrap()
+    } else {
+        Syntax::plain().unwrap()
+    };
     let doc: Document = Document::from_text(text, None);
     let tree: Tree = syntax.parse_rope(doc.rope(), None).unwrap();
     syntax
@@ -136,35 +140,15 @@ fn has(spans: &[(String, HighlightKind)], word: &str, kind: HighlightKind) -> bo
         .any(|(text, found): &(String, HighlightKind)| text.contains(word) && *found == kind)
 }
 
-/// BBEOD26: Rust and Python files of an active language get their own
-/// grammar's colours; plain text gets none.
+/// C# gets keyword, string and comment colours; plain text gets none.
 #[test]
-fn rust_and_python_get_keyword_string_and_comment_colours_and_plain_gets_none() {
-    let cases: [(Lang, &str, &str); 2] = [
-        (Lang::Rust, "fn main() { let s = \"hi\"; } // note", "fn"),
-        (
-            Lang::Python,
-            "def main():\n    return \"hi\"  # note\n",
-            "def",
-        ),
-    ];
-    for (lang, text, keyword) in cases {
-        let spans: Vec<(String, HighlightKind)> = kinds_of(Some(lang), text);
-        assert!(
-            has(&spans, keyword, HighlightKind::Keyword),
-            "{lang:?} {spans:?}"
-        );
-        assert!(
-            has(&spans, "hi", HighlightKind::String),
-            "{lang:?} {spans:?}"
-        );
-        assert!(
-            has(&spans, "note", HighlightKind::Comment),
-            "{lang:?} {spans:?}"
-        );
-        assert_eq!(Syntax::for_lang(Some(lang)).unwrap().lang(), Some(lang));
-        assert!(kinds_of(None, text).is_empty(), "{lang:?} plain");
-    }
-    assert_eq!(kinds_of(None, "class A { string S = \"x\"; }").len(), 0);
-    assert_eq!(Syntax::new().unwrap().lang(), Some(Lang::CSharp));
+fn csharp_gets_keyword_string_and_comment_colours_and_plain_gets_none() {
+    let text: &str = "class A { string S = \"hi\"; } // note";
+    let spans: Vec<(String, HighlightKind)> = kinds_of(true, text);
+    assert!(has(&spans, "class", HighlightKind::Keyword), "{spans:?}");
+    assert!(has(&spans, "hi", HighlightKind::String), "{spans:?}");
+    assert!(has(&spans, "note", HighlightKind::Comment), "{spans:?}");
+    assert_eq!(kinds_of(false, text), Vec::new());
+    assert!(Syntax::new().unwrap().coloured());
+    assert!(!Syntax::plain().unwrap().coloured());
 }

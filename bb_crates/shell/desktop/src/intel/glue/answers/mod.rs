@@ -8,7 +8,7 @@ pub(crate) use bb_rename::apply_rename;
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
-use bb_intel::{CompletionEntry, DocUri, HoverInfo, Server};
+use bb_intel::{CompletionEntry, DocUri, HoverInfo};
 use bb_text::{CharIdx, LspPoint};
 use gpui::{Context, ScrollStrategy, Window};
 
@@ -18,11 +18,11 @@ use crate::intel::model::popups::{ActionsPopup, CompletionPopup, HoverPopup, Pic
 use crate::intel::model::{Jump, Pending, Undrawn};
 use crate::ExplorerView;
 
-/// Apply `answer` from `server`, which names a failure (BBEOD29).
+/// Apply `answer` from Roslyn.
 pub(super) fn apply(
     view: &mut ExplorerView,
     pending: &Pending,
-    (server, answer): (Server, Answer),
+    answer: Answer,
     stages: Stages,
     window: &mut Window,
     cx: &mut Context<ExplorerView>,
@@ -51,7 +51,7 @@ pub(super) fn apply(
                 pick: Pick::default(),
             });
         }
-        Answer::Failed(reason) => view.report(&format!("{}: {reason}", server.name())),
+        Answer::Failed(reason) => view.report(&format!("C# server: {reason}")),
     }
 }
 

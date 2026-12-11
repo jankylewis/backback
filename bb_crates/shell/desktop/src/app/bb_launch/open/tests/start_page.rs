@@ -42,13 +42,8 @@ fn the_recent_heading_sits_directly_above_its_list(cx: &mut TestAppContext) {
     let base: tempfile::TempDir = tempfile::tempdir().unwrap();
     let (_page, mut vcx): (WindowHandle<StartPage>, VisualTestContext) =
         page_for(cx, folders(base.path(), 2));
-    let languages: Bounds<Pixels> = bounds(&mut vcx, "start-languages");
     let heading: Bounds<Pixels> = bounds(&mut vcx, "start-recent-heading");
     let rows: Bounds<Pixels> = bounds(&mut vcx, "start-rows");
-    assert!(
-        languages.bottom() <= heading.top(),
-        "LANGUAGES {languages:?} above RECENT {heading:?}"
-    );
     assert!(
         heading.bottom() <= rows.top(),
         "RECENT {heading:?} above its rows {rows:?}"

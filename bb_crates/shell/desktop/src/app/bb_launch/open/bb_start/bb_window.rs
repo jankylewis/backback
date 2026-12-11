@@ -1,5 +1,4 @@
-//! Opening the start page: show one, a page for the recent list, and the
-//! page File > Languages... opens for its workspace (BBEOD26).
+//! Opening the start page: show one, or a page for the recent list.
 
 use std::path::PathBuf;
 
@@ -30,38 +29,6 @@ pub(crate) fn show(no_write: bool, cx: &mut App) {
     }
 }
 
-/// File > Languages... (BBEOD26): a page with `root` first and its boxes
-/// at `ticks`; its Open closes `replace` and reopens `root` with the boxes.
-pub(crate) fn reopen(
-    root: &std::path::Path,
-    ticks: bb_lang::LangSet,
-    replace: AnyWindowHandle,
-    cx: &mut App,
-) {
-    let mut recent: Vec<PathBuf> = crate::launch::recent::list();
-    recent.retain(|path: &PathBuf| path != root);
-    recent.insert(0, root.to_path_buf());
-    let Some(page): Option<WindowHandle<StartPage>> = open(recent, false, cx) else {
-        return;
-    };
-    let _gone: gpui::Result<()> = page.update(
-        cx,
-        |page: &mut StartPage, _: &mut Window, _: &mut Context<StartPage>| {
-            page.ticks = ticks;
-            page.replace = Some(replace);
-        },
-    );
-}
-
-/// Close `window` (File > Languages... reopens it); its own guard has
-/// already found no unsaved tab.
-pub(super) fn close(window: AnyWindowHandle, cx: &mut App) {
-    let _gone: gpui::Result<()> =
-        window.update(cx, |_: gpui::AnyView, window: &mut Window, _: &mut App| {
-            window.remove_window();
-        });
-}
-
 /// A page for `recent` in a new window, focused.
 pub(crate) fn open(
     recent: Vec<PathBuf>,
@@ -83,7 +50,7 @@ pub(crate) fn open(
                 cx.new(|cx: &mut Context<StartPage>| StartPage::new(recent, no_write, window, cx));
             let focus: FocusHandle = page.read(cx).focus.clone();
             window.focus(&focus, cx);
-            cx.set_menus(crate::launch::menus(bb_lang::LangSet::EMPTY));
+            cx.set_menus(crate::launch::menus(false));
             page
         },
     );

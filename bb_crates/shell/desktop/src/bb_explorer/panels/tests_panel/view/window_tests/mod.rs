@@ -1,6 +1,6 @@
 use std::path::{Path, PathBuf};
 
-use crate::launch::open::lang_tests::watchdog::{watchdog, Watchdog};
+use crate::launch::open::watchdog::{watchdog, Watchdog};
 use crate::ExplorerView;
 use bb_explorer::Explorer;
 use bb_testkit::Outcome;

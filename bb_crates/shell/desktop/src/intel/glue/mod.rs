@@ -19,7 +19,6 @@ use crate::intel::bb_worker::protocol::{Event, Request};
 use crate::intel::bb_worker::{self, Link};
 use crate::intel::model::{LoadStatus, Now, Pending};
 use crate::ExplorerView;
-use bb_intel::Server;
 use route::send;
 
 pub(crate) use answers::apply_rename;
@@ -27,18 +26,17 @@ pub(crate) use answers::{goto_point, jump, opened};
 pub(crate) use input::asks::{ask, ask_at_cursor, hover_ask, hover_move, word_start};
 pub(crate) use input::bb_keys;
 pub(crate) use input::bb_keys::RestartServer;
-pub(crate) use route::{connect_python, connect_rust, restart, resync_open};
+pub(crate) use route::restart;
 
-/// Start Roslyn for the workspace's solution while C# is active (BBEOD26;
-/// a window test spawns only through its test starter) and pump its events.
+/// Start Roslyn for the workspace's solution (a window test spawns only
+/// through its test starter) and pump its events.
 pub(crate) fn connect(
     view: &mut ExplorerView,
     window: &mut Window,
     cx: &mut Context<ExplorerView>,
 ) {
     let started: Option<(Link, UnboundedReceiver<Event>)> = bb_worker::find_solution(&view.root)
-        .filter(|_: &PathBuf| view.langs.start(bb_lang::Tool::Roslyn))
-        .and_then(|solution: PathBuf| bb_worker::spawn(Server::Roslyn, &solution));
+        .and_then(|solution: PathBuf| bb_worker::spawn(&solution));
     let Some((link, events)): Option<(Link, UnboundedReceiver<Event>)> = started else {
         view.intel.status = LoadStatus::NoSolution;
         return;
@@ -46,37 +44,20 @@ pub(crate) fn connect(
     attach(view, link, events, window, cx);
 }
 
-/// Use `link` for Roslyn's requests and deliver `events` to the window in order.
+/// Use `link` for Roslyn's requests and deliver `events` to the window in
+/// order.
 pub(crate) fn attach(
     view: &mut ExplorerView,
     link: Link,
-    events: UnboundedReceiver<Event>,
-    window: &mut Window,
-    cx: &mut Context<ExplorerView>,
-) {
-    attach_server(view, (Server::Roslyn, link), events, window, cx);
-}
-
-/// Use `link` for `server`'s requests and deliver `events` to the window
-/// in order, each tagged with the server it came from.
-pub(crate) fn attach_server(
-    view: &mut ExplorerView,
-    (server, link): (Server, Link),
     mut events: UnboundedReceiver<Event>,
     window: &mut Window,
     cx: &mut Context<ExplorerView>,
 ) {
-    match server {
-        Server::Roslyn => {
-            view.link = Some(link);
-            view.intel.status = LoadStatus::Loading {
-                loaded: 0,
-                total: 0,
-            };
-        }
-        Server::RustAnalyzer => view.rust.link = Some(link),
-        Server::Pyright => view.python.link = Some(link),
-    }
+    view.link = Some(link);
+    view.intel.status = LoadStatus::Loading {
+        loaded: 0,
+        total: 0,
+    };
     cx.spawn_in(
         window,
         async move |view: WeakEntity<ExplorerView>, cx: &mut AsyncWindowContext| {
@@ -86,7 +67,7 @@ pub(crate) fn attach_server(
                     |view: &mut ExplorerView,
                      window: &mut Window,
                      cx: &mut Context<ExplorerView>| {
-                        on_event(view, (server, event), window, cx);
+                        on_event(view, event, window, cx);
                     },
                 );
                 if delivered.is_err() {
@@ -143,17 +124,13 @@ fn to_intel(edit: CharEdit) -> bb_intel::Edit {
     }
 }
 
-/// Apply one event of `server`'s thread to the window.
+/// Apply one event of Roslyn's thread to the window.
 pub(crate) fn on_event(
     view: &mut ExplorerView,
-    (server, event): (Server, Event),
+    event: Event,
     window: &mut Window,
     cx: &mut Context<ExplorerView>,
 ) {
-    if route::side_lifecycle(view, server, &event) {
-        cx.notify();
-        return;
-    }
     match event {
         Event::Stopped => {
             view.link = None;
@@ -164,7 +141,7 @@ pub(crate) fn on_event(
             eprintln!("intel_ready_ms={}", took.as_millis());
             view.intel.ready(failed);
         }
-        Event::Failed(reason) | Event::Unavailable(reason) => {
+        Event::Failed(reason) => {
             view.link = None;
             view.intel.server_gone(LoadStatus::Failed(reason));
         }
@@ -185,9 +162,9 @@ pub(crate) fn on_event(
             let Some(pending): Option<Pending> = take_pending(view, ticket) else {
                 return;
             };
-            answers::apply(view, &pending, (server, answer), stages, window, cx);
+            answers::apply(view, &pending, answer, stages, window, cx);
         }
-        Event::SyncFailed(reason) => view.report(&format!("{}: {reason}", server.name())),
+        Event::SyncFailed(reason) => view.report(&format!("C# server: {reason}")),
     }
     cx.notify();
 }

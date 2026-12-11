@@ -3,6 +3,7 @@
 //! test platform, output kind, runsettings.
 
 mod bb_capability;
+pub mod files;
 mod runsettings;
 
 use std::path::{Path, PathBuf};

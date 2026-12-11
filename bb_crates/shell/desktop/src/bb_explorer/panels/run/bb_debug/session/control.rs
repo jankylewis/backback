@@ -65,7 +65,7 @@ pub(crate) fn start_or_continue(
         view.status = Some(format!("{} is already running", live.label));
         return;
     }
-    if !crate::launch::langs::may_debug(view) {
+    if super::refused(view) {
         return;
     }
     let Some((target, label)): Option<(PathBuf, String)> = startup_project(view) else {
@@ -89,7 +89,7 @@ pub(crate) fn debug_test(
         view.status = Some(format!("{} is already running", live.label));
         return;
     }
-    if !crate::launch::langs::may_debug(view) {
+    if super::refused(view) {
         return;
     }
     let label: String = fqn.method().to_owned();
@@ -106,9 +106,6 @@ fn begin(
     window: &mut Window,
     cx: &mut Context<ExplorerView>,
 ) {
-    if !view.langs.start(bb_lang::Tool::Netcoredbg) {
-        return;
-    }
     let (commands, notes): (UnboundedSender<Command>, UnboundedReceiver<Note>) = start(Start {
         target,
         test,

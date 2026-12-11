@@ -19,3 +19,6 @@ old rule) and `a_whole_walk_still_says_a_ticked_language_is_missing`
 ## Lesson
 
 A search cut short by a deadline answers "not found yet", never "absent".
+
+Superseded the same day by BB-FEAT-119 (C# only): the language walk is
+gone, so no walk can turn C# off.

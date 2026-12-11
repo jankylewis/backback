@@ -15,7 +15,7 @@
 - BBEOD37 (`chore/gat-shelves-and-size`): GAT in drawers, BB-GAT-017; size by crate (BB-PRF-008), dna-ax first open (BB-PRF-009).
 - BBEOD34 (`ci/real-tools`): CI runs real rust-analyzer, pyright, pytest (BB-GAT-016). BBEOD29 (`fix/real-tools`, 2026-11-19): real tools proven; BB-BUG-076..079, BB-LSP-012.
 - BBEOD27/28 (#116/#117): rust-analyzer, `bb-cargo` (BB-GAT-010..012); pyright, `bb-python`.
-- BBEOD26 (#115, `feat/lang-picker`): C#/Rust/Python ticks; active = ticked and present gates every tool, colour and Debug. ADR-11. BBEOD25: #114.
+- BBEOD26 (#115, `feat/lang-picker`): C#/Rust/Python ticks; active = ticked and present gates every tool, colour and Debug. ADR-11. BBEOD25: #114. BBEOD26/27/28/41 undone 2026-12-11: C# only again (BB-FEAT-119, ADR-12).
 - FIND-SCOPE (2026-11-07, `find-in-files-scope`): Find in Files gets
   Wu / VS Code / Rider fields. Tab moves text -> in -> files. "in" picks
   the workspace, the file's C# project or folder, or any project (typed

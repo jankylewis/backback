@@ -103,12 +103,10 @@ pub(crate) fn install_close_guard(
     });
 }
 
-/// The menu bar of the front window's `active` languages: the C#-only
-/// menus (Debug, C#) with C# (BBEOD33; they showed in every window before),
-/// Python Check with Python (BBEOD41).
-pub(crate) fn menus(active: bb_lang::LangSet) -> Vec<Menu> {
+/// The menu bar: a workspace window's (`workspace`) adds Debug and C#
+/// (Restart Server); the start page has neither.
+pub(crate) fn menus(workspace: bool) -> Vec<Menu> {
     use crate::theme::{FollowAppearance, ToggleTheme};
-    let csharp: bool = active.has(bb_lang::Lang::CSharp);
     let view: Menu = Menu::new("View").items(
         [
             MenuItem::action("Toggle Light/Dark Theme", ToggleTheme),
@@ -122,18 +120,10 @@ pub(crate) fn menus(active: bb_lang::LangSet) -> Vec<Menu> {
         .into_iter()
         .chain(crate::settings::zoom_menu_items()),
     );
-    let python: Option<MenuItem> = active
-        .has(bb_lang::Lang::Python)
-        .then(|| MenuItem::action("Python Check", crate::run::build::PythonCheck));
-    let build: Menu = Menu::new("Build").items(
-        [
-            MenuItem::action("Build Solution", crate::run::build::BuildSolution),
-            MenuItem::action("Cargo Build", crate::run::build::CargoBuild),
-            MenuItem::action("Cargo Check", crate::run::build::CargoCheck),
-        ]
-        .into_iter()
-        .chain(python),
-    );
+    let build: Menu = Menu::new("Build").items([MenuItem::action(
+        "Build Solution",
+        crate::run::build::BuildSolution,
+    )]);
     let quit: MenuItem = MenuItem::action("Quit Backback", crate::editor::Quit);
     let mut bar: Vec<Menu> = vec![
         Menu::new("Backback").items(app_items().into_iter().chain([quit])),
@@ -141,7 +131,7 @@ pub(crate) fn menus(active: bb_lang::LangSet) -> Vec<Menu> {
         view,
         build,
     ];
-    if csharp {
+    if workspace {
         bar.push(crate::run::bb_debug::debug_menu());
         bar.push(Menu::new("C#").items([MenuItem::action("Restart Server", crate::RestartServer)]));
     }
@@ -149,60 +139,30 @@ pub(crate) fn menus(active: bb_lang::LangSet) -> Vec<Menu> {
     bar
 }
 
-/// Show the menu bar of `view`'s languages now (its window opens in front)
-/// and each time its window comes to the front again.
-pub(crate) fn follow_languages(
-    view: &mut crate::ExplorerView,
-    window: &mut Window,
-    cx: &mut gpui::Context<crate::ExplorerView>,
-) {
-    cx.set_menus(menus(view.langs.langs.active()));
+/// Show a workspace window's menu bar now (its window opens in front) and
+/// each time its window comes to the front again (the start page shows its
+/// own).
+pub(crate) fn follow_menus(window: &mut Window, cx: &mut gpui::Context<crate::ExplorerView>) {
+    cx.set_menus(menus(true));
     cx.observe_window_activation(
         window,
-        |view: &mut crate::ExplorerView,
+        |_: &mut crate::ExplorerView,
          window: &mut Window,
          cx: &mut gpui::Context<crate::ExplorerView>| {
             if window.is_window_active() {
-                cx.set_menus(menus(view.langs.langs.active()));
+                cx.set_menus(menus(true));
             }
         },
     )
     .detach();
 }
 
-/// Start the tools the window's languages allow.
-pub(super) fn start_tools(
-    state: &mut crate::ExplorerView,
-    window: &mut Window,
-    cx: &mut gpui::Context<crate::ExplorerView>,
-) {
-    crate::intel::glue::connect(state, window, cx);
-    crate::intel::glue::connect_rust(state, window, cx);
-    crate::intel::glue::connect_python(state, window, cx);
-    crate::rows::cargo::load(state, window, cx);
-}
-
-/// BB-PRF-009: the launch's walk ended after the window showed. Its menus,
-/// tools and tab colours follow the languages; every open tab is sent to
-/// the servers that just started.
-pub(crate) fn languages_found(
-    state: &mut crate::ExplorerView,
-    window: &mut Window,
-    cx: &mut gpui::Context<crate::ExplorerView>,
-) {
-    if window.is_window_active() {
-        cx.set_menus(menus(state.langs.langs.active()));
+/// The status bar: `C#`, then the C# server's state.
+pub(crate) fn status_line(view: &crate::ExplorerView) -> String {
+    let label: String = view.intel.status_label();
+    if label.is_empty() {
+        String::from("C#")
+    } else {
+        format!("C# · {label}")
     }
-    crate::intel::glue::flush(state);
-    start_tools(state, window, cx);
-    crate::editor::recolour(state);
-    crate::intel::glue::resync_open(
-        state,
-        &[
-            bb_intel::Server::Roslyn,
-            bb_intel::Server::RustAnalyzer,
-            bb_intel::Server::Pyright,
-        ],
-    );
-    cx.notify();
 }

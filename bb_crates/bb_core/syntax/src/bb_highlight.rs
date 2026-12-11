@@ -6,8 +6,6 @@ use tree_sitter::{
     InputEdit, Node, Point, QueryCapture, QueryCursor, StreamingIterator, TextProvider, Tree,
 };
 
-use bb_lang::Lang;
-
 use crate::{Syntax, SyntaxError};
 
 /// Colour role for a syntax capture.
@@ -153,24 +151,6 @@ fn chunk_from(rope: &Rope, byte: usize) -> &[u8] {
             chunk.as_bytes().get(byte.checked_sub(start)?..)
         })
         .unwrap_or(&[])
-}
-
-/// A language's grammar and its highlight query.
-pub(crate) fn grammar(lang: Lang) -> (tree_sitter::Language, &'static str) {
-    match lang {
-        Lang::CSharp => (
-            tree_sitter_c_sharp::LANGUAGE.into(),
-            tree_sitter_c_sharp::HIGHLIGHTS_QUERY,
-        ),
-        Lang::Rust => (
-            tree_sitter_rust::LANGUAGE.into(),
-            tree_sitter_rust::HIGHLIGHTS_QUERY,
-        ),
-        Lang::Python => (
-            tree_sitter_python::LANGUAGE.into(),
-            tree_sitter_python::HIGHLIGHTS_QUERY,
-        ),
-    }
 }
 
 fn point(at: BytePoint) -> Point {

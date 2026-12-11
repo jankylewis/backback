@@ -21,12 +21,9 @@ mod state;
 mod test_steps;
 #[path = "waits/bb_waits.rs"]
 mod waits;
-#[cfg(test)]
-#[path = "waits/tests.rs"]
-mod waits_tests;
 
 use crate::ExplorerView;
-use waits::{pause, ready, servers_ready, tests_listed, wait, wait_go};
+use waits::{pause, ready, tests_listed, wait, wait_go};
 
 /// Run one step; `false` when it is not a script step.
 pub(crate) async fn run(
@@ -36,8 +33,8 @@ pub(crate) async fn run(
 ) -> bool {
     let parts: Vec<&str> = step.split(':').collect();
     match parts.as_slice() {
-        ["wait", "ready"] => wait(view, cx, ready, true).await,
-        ["wait", "servers"] => wait(view, cx, servers_ready, true).await,
+        // `wait:servers` is Roslyn alone now (C# only).
+        ["wait", "ready" | "servers"] => wait(view, cx, ready, true).await,
         ["wait", "tests"] => wait(view, cx, tests_listed, false).await,
         ["wait", "go"] => wait_go(cx).await,
         ["wait", "answer"] => {
