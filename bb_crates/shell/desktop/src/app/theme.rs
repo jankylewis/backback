@@ -1,7 +1,8 @@
-//! Light and dark: follow macOS, or a View menu choice.
+//! The theme: follow macOS light or dark, or the one picked in Settings or
+//! by the View menu's toggle; the pick is saved with the settings.
 
 use crate::ExplorerView;
-use bb_ui::bb_theme::{Theme, ThemeKind};
+use bb_ui::bb_theme::{Theme, ThemeId, ThemeKind};
 use gpui::{App, Window, WindowAppearance};
 
 #[derive(Clone, Debug, PartialEq, Default, gpui::Action)]
@@ -13,14 +14,34 @@ pub(crate) struct ToggleTheme;
 pub(crate) struct FollowAppearance;
 
 pub(crate) fn resolved_theme(
-    override_kind: Option<ThemeKind>,
+    picked: Option<ThemeId>,
     appearance: Option<WindowAppearance>,
 ) -> Theme {
+    if let Some(id) = picked {
+        return id.theme();
+    }
     let system_kind: Option<ThemeKind> = appearance.map(|value: WindowAppearance| match value {
         WindowAppearance::Light | WindowAppearance::VibrantLight => ThemeKind::Light,
         WindowAppearance::Dark | WindowAppearance::VibrantDark => ThemeKind::Dark,
     });
-    Theme::for_kind(override_kind.or(system_kind))
+    Theme::for_kind(system_kind)
+}
+
+/// The theme `window` draws with now: the saved pick, else macOS's.
+pub(crate) fn current(window: &Window, cx: &App) -> Theme {
+    resolved_theme(
+        crate::settings::typography(cx).theme,
+        Some(window.appearance()),
+    )
+}
+
+/// The app-wide macOS appearance for a pick (title bar, menus, popups):
+/// a light theme asks for light, a dark one for dark, none follows macOS.
+pub(crate) fn appearance_for(picked: Option<ThemeId>) -> Option<WindowAppearance> {
+    picked.map(|id: ThemeId| match id.theme().kind {
+        ThemeKind::Light => WindowAppearance::Light,
+        ThemeKind::Dark => WindowAppearance::Dark,
+    })
 }
 
 pub(crate) fn install_appearance_observer(
@@ -34,7 +55,7 @@ pub(crate) fn install_appearance_observer(
             weak.update(
                 cx,
                 |state: &mut ExplorerView, cx: &mut gpui::Context<ExplorerView>| {
-                    state.theme = resolved_theme(state.theme_override, Some(window.appearance()));
+                    state.theme = current(window, cx);
                     cx.notify();
                 },
             )
@@ -52,19 +73,15 @@ impl ExplorerView {
     pub(crate) fn toggle_theme(
         &mut self,
         _: &ToggleTheme,
-        _: &mut Window,
+        window: &mut Window,
         cx: &mut gpui::Context<Self>,
     ) {
         let next: ThemeKind = match self.theme.kind {
             ThemeKind::Dark => ThemeKind::Light,
             ThemeKind::Light => ThemeKind::Dark,
         };
-        self.theme_override = Some(next);
-        self.theme = Theme::for_kind(Some(next));
-        cx.set_window_appearance(Some(match next {
-            ThemeKind::Light => WindowAppearance::Light,
-            ThemeKind::Dark => WindowAppearance::Dark,
-        }));
+        crate::settings::pick_theme(cx, Some(ThemeId::own(next)));
+        self.theme = current(window, cx);
         cx.notify();
     }
 
@@ -74,9 +91,8 @@ impl ExplorerView {
         window: &mut Window,
         cx: &mut gpui::Context<Self>,
     ) {
-        self.theme_override = None;
-        cx.set_window_appearance(None);
-        self.theme = resolved_theme(None, Some(window.appearance()));
+        crate::settings::pick_theme(cx, None);
+        self.theme = current(window, cx);
         cx.notify();
     }
 }

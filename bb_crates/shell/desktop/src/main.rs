@@ -31,7 +31,7 @@ mod tests_panel;
 #[path = "app/theme.rs"]
 mod theme;
 use bb_explorer::{Entry, Explorer};
-use bb_ui::bb_theme::{Theme, ThemeKind};
+use bb_ui::bb_theme::Theme;
 use editor::{Tab, TabError, Tabs};
 use gpui::{
     div, prelude::*, AsyncWindowContext, Context, FocusHandle, IntoElement, MouseButton, Render,
@@ -56,7 +56,6 @@ struct ExplorerView {
     panel_width: f32,
     lines: editor::Lines,
     theme: Theme,
-    theme_override: Option<ThemeKind>,
     appearance_subscription: Option<gpui::Subscription>,
     status: Option<String>,
     explorer_scroll: UniformListScrollHandle,
@@ -206,6 +205,8 @@ impl Render for ExplorerView {
         let status: String = launch::status_line(self);
         let panel: Option<gpui::AnyElement> = intel::view::panels::bottom(self, cx);
         let shell: Option<gpui::AnyElement> = terminal::panel(self, window, cx);
+        // Every surface below reads `self.theme`: the saved pick wins.
+        self.theme = theme::current(window, cx);
         launch::window_actions(settings::root(cx))
             .size_full()
             .flex()

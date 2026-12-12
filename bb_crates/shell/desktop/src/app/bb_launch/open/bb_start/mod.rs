@@ -154,7 +154,7 @@ impl StartPage {
 
 impl Render for StartPage {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let theme: bb_ui::Theme = crate::theme::resolved_theme(None, Some(window.appearance()));
+        let theme: bb_ui::Theme = crate::theme::current(window, cx);
         let rows: Vec<gpui::Stateful<gpui::Div>> = (0..self.entries.len())
             .map(|index: usize| self.row(index, theme, cx))
             .collect();

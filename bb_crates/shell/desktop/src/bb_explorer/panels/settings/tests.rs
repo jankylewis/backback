@@ -92,3 +92,77 @@ fn the_settings_window_changes_size_family_and_side_live(cx: &mut gpui::TestAppC
     click(vcx, "reset");
     assert_eq!(fonts(vcx), bb_ui::Typography::default());
 }
+
+fn drawn_theme(
+    cx: &mut gpui::TestAppContext,
+    view: &gpui::Entity<crate::ExplorerView>,
+) -> bb_ui::Theme {
+    cx.run_until_parked();
+    view.read_with(cx, |v: &crate::ExplorerView, _: &gpui::App| v.theme)
+}
+
+/// Send `action` to the workspace window, focused as a real one is.
+fn send(
+    cx: &mut gpui::TestAppContext,
+    workspace: gpui::WindowHandle<crate::ExplorerView>,
+    action: Box<dyn gpui::Action>,
+) {
+    let sent: gpui::Result<()> = workspace.update(
+        cx,
+        |v: &mut crate::ExplorerView,
+         window: &mut gpui::Window,
+         cx: &mut gpui::Context<crate::ExplorerView>| {
+            window.focus(&v.focus, cx);
+            window.dispatch_action(action, cx);
+        },
+    );
+    sent.unwrap();
+}
+
+/// BB-FEAT-121: a theme picked in Settings is saved and every open window
+/// redraws with it; the View menu's toggle and Follow macOS save theirs.
+#[gpui::test]
+fn a_theme_picked_in_settings_redraws_every_window(cx: &mut gpui::TestAppContext) {
+    let dir: tempfile::TempDir = tempfile::tempdir().unwrap();
+    let root: std::path::PathBuf = dir.path().canonicalize().unwrap();
+    let tree: bb_explorer::Explorer = bb_explorer::Explorer::open(&root).unwrap();
+    let workspace: gpui::WindowHandle<crate::ExplorerView> = cx.add_window(
+        |_: &mut gpui::Window, cx: &mut gpui::Context<crate::ExplorerView>| {
+            crate::launch::fresh_view(tree, (root, true), gpui::WindowAppearance::Dark, cx)
+        },
+    );
+    let view: gpui::Entity<crate::ExplorerView> = workspace.root(cx).unwrap();
+    let before: bb_ui::Theme = drawn_theme(cx, &view);
+    assert!(
+        before.name.starts_with("backback"),
+        "no pick follows macOS: {}",
+        before.name
+    );
+    let (_settings, vcx): (
+        gpui::Entity<super::view::SettingsWindow>,
+        &mut gpui::VisualTestContext,
+    ) = cx.add_window_view(
+        |_: &mut gpui::Window, _: &mut gpui::Context<super::view::SettingsWindow>| {
+            super::view::SettingsWindow::with_families(vec!["Menlo".into()])
+        },
+    );
+    vcx.run_until_parked();
+    for id in bb_ui::ThemeId::ALL {
+        click(vcx, format!("theme-{}", id.key()).leak());
+        assert_eq!(fonts(vcx).theme, Some(id));
+    }
+    click(vcx, "theme-dracula");
+    assert_eq!(drawn_theme(cx, &view).name, "Dracula");
+    send(cx, workspace, Box::new(crate::theme::ToggleTheme));
+    assert_eq!(
+        drawn_theme(cx, &view),
+        bb_ui::bb_theme::LIGHT,
+        "a dark pick toggles to light"
+    );
+    assert_eq!(
+        super::typography(&cx.app.borrow()).theme,
+        Some(bb_ui::ThemeId::BackbackLight)
+    );
+    send(cx, workspace, Box::new(crate::theme::FollowAppearance));
+    assert_eq!(super::typography(&cx.app.borrow()).theme, None);
+}

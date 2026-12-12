@@ -7,7 +7,7 @@
 pub mod bb_theme;
 pub mod typography;
 
-pub use bb_theme::{Rgb, Theme, ThemeKind};
+pub use bb_theme::{Rgb, Theme, ThemeId, ThemeKind};
 pub use typography::{SettingsError, Typography};
 
 /// Frontend errors.

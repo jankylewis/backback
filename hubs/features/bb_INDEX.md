@@ -1,7 +1,7 @@
 # Features hub
 
 Every feature backback ships has one row here, in the same PR that ships it
-(law: `bb_SCHEMA.md`). Entries: 120. Bugs a user met are in `bugs/`; this hub
+(law: `bb_SCHEMA.md`). Entries: 121. Bugs a user met are in `bugs/`; this hub
 lists what the app can do and when it came.
 
 | Shelf | Ids |
@@ -9,6 +9,7 @@ lists what the app can do and when it came.
 | `S01.md` | BB-FEAT-001 to 040 |
 | `S02.md` | BB-FEAT-041 to 080 |
 | `S03.md` | BB-FEAT-081 to 120 |
+| `S04.md` | BB-FEAT-121 to 160 |
 
 ## How to add a feature
 
