@@ -1,5 +1,5 @@
 use super::*;
-use bb_ui::bb_theme::ThemeKind;
+use bb_ui::bb_theme::{ThemeId, ThemeKind};
 use gpui::{Menu, MenuItem};
 
 #[test]
@@ -13,10 +13,13 @@ fn absent_preference_is_dark_and_system_light_is_live_source() {
         resolved_theme(None, Some(WindowAppearance::Dark)).kind,
         ThemeKind::Dark
     );
-    assert_eq!(
-        resolved_theme(Some(ThemeKind::Dark), Some(WindowAppearance::Light)).kind,
-        ThemeKind::Dark
-    );
+    // BB-FEAT-121: a picked theme wins over macOS's appearance.
+    for id in ThemeId::ALL {
+        assert_eq!(
+            resolved_theme(Some(id), Some(WindowAppearance::Light)),
+            id.theme()
+        );
+    }
 }
 
 #[test]

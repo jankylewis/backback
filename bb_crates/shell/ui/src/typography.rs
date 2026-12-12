@@ -1,6 +1,9 @@
 //! One font and one size for every surface (BBEOD08), and zoom (BBEOD14).
 //! The size a surface uses is `base + zoom`; Cmd+0 clears only the zoom.
-//! Saved as a small versioned text file by the desktop app.
+//! Saved as a small versioned text file by the desktop app, with the
+//! theme picked in Settings (BB-FEAT-121).
+
+use crate::ThemeId;
 
 /// The default family: the same font everywhere.
 pub const DEFAULT_FAMILY: &str = "Menlo";
@@ -11,6 +14,8 @@ pub const MIN_SIZE: f32 = 8.0;
 /// See [`MIN_SIZE`].
 pub const MAX_SIZE: f32 = 32.0;
 const HEADER: &str = "backback settings v1";
+/// The `theme` value that follows macOS.
+const SYSTEM: &str = "system";
 
 /// The font settings.
 #[derive(Debug, Clone, PartialEq)]
@@ -25,6 +30,8 @@ pub struct Typography {
     pub panel_right: bool,
     /// Long lines wrap onto more rows to fit the pane (off by default).
     pub wrap: bool,
+    /// The theme picked in Settings; `None` follows macOS light or dark.
+    pub theme: Option<ThemeId>,
 }
 
 /// A settings file this version cannot read.
@@ -46,6 +53,7 @@ impl Default for Typography {
             zoom: 0,
             panel_right: false,
             wrap: false,
+            theme: None,
         }
     }
 }
@@ -112,12 +120,13 @@ impl Typography {
     #[must_use]
     pub fn encode(&self) -> String {
         format!(
-            "{HEADER}\nfont={}\nsize={}\nzoom={}\nside={}\nwrap={}\n",
+            "{HEADER}\nfont={}\nsize={}\nzoom={}\nside={}\nwrap={}\ntheme={}\n",
             self.family,
             self.base,
             self.zoom,
             if self.panel_right { "right" } else { "left" },
-            if self.wrap { "on" } else { "off" }
+            if self.wrap { "on" } else { "off" },
+            self.theme.map_or(SYSTEM, ThemeId::key)
         )
     }
 
@@ -150,6 +159,8 @@ impl Typography {
                 }
                 "side" if value == "left" || value == "right" => out.panel_right = value == "right",
                 "wrap" if value == "on" || value == "off" => out.wrap = value == "on",
+                "theme" if value == SYSTEM => out.theme = None,
+                "theme" => out.theme = Some(ThemeId::from_key(value).ok_or_else(|| bad(line))?),
                 _ => return Err(bad(line)),
             }
         }
@@ -206,10 +217,13 @@ mod tests {
             zoom: -2,
             panel_right: true,
             wrap: true,
+            theme: None,
         };
-        assert_eq!(Typography::decode(&t.encode()), Ok(t));
+        assert_eq!(Typography::decode(&t.encode()), Ok(t.clone()));
         let old: Typography = Typography::decode("backback settings v1\nside=left\n").unwrap();
         assert!(!old.wrap, "a file from before word wrap keeps it off");
+        assert_eq!(old.theme, None, "a file from before themes follows macOS");
+
         assert!(matches!(
             Typography::decode("backback settings v1\nwrap=maybe\n"),
             Err(SettingsError::BadLine(_))

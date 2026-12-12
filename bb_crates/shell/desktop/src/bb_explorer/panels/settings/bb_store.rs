@@ -26,7 +26,14 @@ pub(crate) fn root(cx: &App) -> gpui::Div {
 
 /// Load the saved settings (defaults when none or unreadable).
 pub(crate) fn install(cx: &mut App) {
-    cx.set_global(Fonts(load()));
+    let saved: Typography = load();
+    cx.set_window_appearance(crate::theme::appearance_for(saved.theme));
+    cx.set_global(Fonts(saved));
+}
+
+/// Use and save a theme pick (`None` follows macOS) in every window.
+pub(crate) fn pick_theme(cx: &mut App, picked: Option<bb_ui::ThemeId>) {
+    update_with(cx, |fonts: &mut Typography| fonts.theme = picked);
 }
 
 /// Change the settings, save them and redraw every window.
@@ -44,6 +51,9 @@ pub(crate) fn update_with(cx: &mut App, change: impl FnOnce(&mut Typography)) {
 
 /// Use `fonts` everywhere now (no save): every window redraws with them.
 pub(crate) fn apply(cx: &mut App, fonts: Typography) {
+    if fonts.theme != typography(cx).theme {
+        cx.set_window_appearance(crate::theme::appearance_for(fonts.theme));
+    }
     cx.set_global(Fonts(fonts));
     cx.refresh_windows();
 }
