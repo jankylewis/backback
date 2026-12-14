@@ -1,4 +1,5 @@
-use crate::ExplorerView;
+use crate::{color, ExplorerView};
+use bb_ui::bb_theme::Theme;
 use gpui::{div, prelude::*, px, Context, IntoElement, KeyDownEvent, Window};
 
 pub(super) fn filter_query(view: &ExplorerView) -> impl IntoElement {
@@ -10,7 +11,6 @@ pub(super) fn filter_query(view: &ExplorerView) -> impl IntoElement {
     div()
         .debug_selector(|| String::from("test-filter-text"))
         .id("test-filter-scroll")
-        .flex_1()
         .min_w(px(0.0))
         .overflow_x_scroll()
         .track_scroll(&view.tests.filter_scroll)
@@ -23,6 +23,34 @@ pub(super) fn filter_query(view: &ExplorerView) -> impl IntoElement {
                 .debug_selector(|| String::from("test-filter-caret"))
                 .child(caret),
         )
+}
+
+/// The filter's search icon: a click searches every project, as Enter does
+/// (BB-BUG-104). Bright while the filter holds a word to search.
+pub(super) fn search_icon(
+    view: &ExplorerView,
+    theme: Theme,
+    cx: &mut Context<ExplorerView>,
+) -> impl IntoElement {
+    let ready: bool = super::super::find::word(view.tests.filter.trim()).is_some();
+    div()
+        .id("test-filter-search")
+        .debug_selector(|| String::from("test-filter-search"))
+        .flex_none()
+        .cursor_pointer()
+        .text_color(color(if ready { theme.accent } else { theme.text_dim }))
+        .child("⌕")
+        .on_click(cx.listener(
+            |view: &mut ExplorerView,
+             _: &gpui::ClickEvent,
+             window: &mut Window,
+             cx: &mut Context<ExplorerView>| {
+                cx.stop_propagation();
+                view.tests.input = super::super::Input::None;
+                super::super::find::search(view, window, cx);
+                cx.notify();
+            },
+        ))
 }
 
 /// Keys of the filter and the category boxes. In the filter, Enter and a

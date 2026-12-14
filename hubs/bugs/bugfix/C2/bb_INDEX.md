@@ -54,3 +54,4 @@ Cabinet of drawers D5 to D8; the hub-level `bb_INDEX.md` has the full table.
 | BB-BUG-101 | The filter's search names tests by their head | FIXED | unit + window tests | `D7/S26/BB_BUG_101_A_TEST_CASE_ID_IN_THE_TESTS_FILTER_SHOWED_NO_TEST.md` |
 | BB-BUG-102 | Drag handle, sideways scroll, Open in tab | FIXED | window tests, red first | `D7/S26/BB_BUG_102_THE_TESTS_OUTPUT_BOX_CUT_LONG_LINES_AND_COULD_NOT_GROW.md` |
 | BB-BUG-103 | A cut walk counts ticked languages present | FIXED | unit test, red first | `D7/S26/BB_BUG_103_C_SHARP_WAS_OFF_ON_THE_FIRST_LAUNCH_AFTER_AN_INSTALL.md` |
+| BB-BUG-104 | Text keeps its width, search icon, no-match row | FIXED | window test, red first, 3 mutations | `D7/S26/BB_BUG_104_A_TYPED_FILTER_HID_ITS_TEXT_AND_THE_OPEN_PROJECT_SHOWED_NOTHING.md` |

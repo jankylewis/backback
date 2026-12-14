@@ -10,7 +10,7 @@ use rows::{any_running, project_row, spec_rows};
 pub(crate) use rows::{open_spec, test_menu, TestMenu};
 mod detail;
 use controls::filter_key;
-use detail::{detail, label};
+use detail::{detail, label, no_match};
 
 pub(crate) fn panel(view: &ExplorerView, cx: &mut Context<ExplorerView>) -> impl IntoElement {
     let theme: Theme = view.theme;
@@ -67,7 +67,11 @@ fn project_rows(
                         .into_any_element(),
                 );
             } else {
-                rows.extend(spec_rows(view, path, project, theme, cx));
+                let specs: Vec<AnyElement> = spec_rows(view, path, project, theme, cx);
+                if specs.is_empty() {
+                    rows.extend(no_match(view, path, theme));
+                }
+                rows.extend(specs);
             }
         }
     }
@@ -89,11 +93,17 @@ fn filter(view: &ExplorerView, theme: Theme, cx: &mut Context<ExplorerView>) -> 
         .child(div().flex_none().child("Filter:"))
         .child(controls::filter_query(view))
         .children(super::find::hint(view).map(|text: &str| {
+            // BB-BUG-104: the hint gives up its room first, never the text.
             div()
                 .debug_selector(|| String::from("test-filter-hint"))
+                .flex_1()
+                .min_w(px(0.0))
+                .overflow_hidden()
+                .whitespace_nowrap()
                 .text_color(color(theme.text_dim))
                 .child(text)
         }))
+        .child(controls::search_icon(view, theme, cx))
         .on_click(cx.listener(
             |view: &mut ExplorerView,
              _: &gpui::ClickEvent,
