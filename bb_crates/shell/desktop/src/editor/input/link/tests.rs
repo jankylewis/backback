@@ -171,3 +171,69 @@ fn pressing_cmd_without_moving_lights_the_word_under_the_mouse(cx: &mut TestAppC
         assert_eq!(v.intel.link, None);
     });
 }
+
+fn hovers(rig: &mut Rig) -> Vec<LspPoint> {
+    rig.drain()
+        .into_iter()
+        .filter_map(|r: Request| {
+            if let Request::Ask {
+                ask: Ask::Hover(p), ..
+            } = r
+            {
+                Some(p)
+            } else {
+                None
+            }
+        })
+        .collect()
+}
+
+/// BB-BUG-106 (headmate 2026-12-14): the hover opens only on a word of
+/// code: a space, a symbol, the room past a line's end, a string or a
+/// comment ask nothing.
+#[gpui::test]
+fn the_hover_asks_only_on_a_word_of_code(cx: &mut TestAppContext) {
+    let text: &str = "class A {\n  string s = \"there\"; // Helper\n  void M() { Helper(); }\n}\n";
+    let (mut rig, vcx): (Rig, &mut VisualTestContext) = rig_with(cx, false, true, text);
+    rig.drain();
+    for (line, column) in [(2, 6), (2, 9), (2, 60), (1, 15), (1, 26)] {
+        hover(vcx, line, column, Modifiers::default());
+        vcx.executor()
+            .advance_clock(std::time::Duration::from_millis(400));
+        vcx.run_until_parked();
+    }
+    assert_eq!(
+        hovers(&mut rig),
+        Vec::<LspPoint>::new(),
+        "space, symbol, past the end, string, comment"
+    );
+    hover(vcx, 2, 15, Modifiers::default());
+    vcx.executor()
+        .advance_clock(std::time::Duration::from_millis(400));
+    vcx.run_until_parked();
+
+    let (ticket, ask): (crate::intel::bb_worker::protocol::Ticket, Ask) = rig.last_ask();
+    assert_eq!(
+        ask,
+        Ask::Hover(LspPoint {
+            line: 2,
+            character: 15
+        }),
+        "on Helper"
+    );
+    let info: bb_intel::HoverInfo = bb_intel::HoverInfo {
+        text: String::from("void A.Helper()"),
+        span: None,
+    };
+    rig.reply(vcx, ticket, Answer::Hover(Some(info)));
+    assert!(hover_shown(&rig, vcx), "the hover opens on Helper");
+    hover(vcx, 2, 60, Modifiers::default());
+    vcx.run_until_parked();
+    assert!(!hover_shown(&rig, vcx), "past the line's end it closes");
+}
+
+fn hover_shown(rig: &Rig, vcx: &mut VisualTestContext) -> bool {
+    rig.view.read_with(vcx, |v: &ExplorerView, _: &gpui::App| {
+        v.intel.hover.is_some()
+    })
+}

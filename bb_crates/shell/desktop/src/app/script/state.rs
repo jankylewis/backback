@@ -115,7 +115,14 @@ fn tests_line(v: &ExplorerView) {
         .values()
         .map(std::collections::BTreeSet::len)
         .sum();
-    eprintln!("bb_tests_state projects={} discovered={discovered} loading={loading} busy={} running={running} message={:?}",
+    let stale: usize = v
+        .tests
+        .model
+        .projects()
+        .values()
+        .filter(|project: &&crate::tests_panel::model::ProjectTests| project.stale)
+        .count();
+    eprintln!("bb_tests_state projects={} discovered={discovered} loading={loading} stale={stale} busy={} running={running} message={:?}",
         v.tests.model.projects().len(), v.tests.busy.is_some(), v.tests.message);
 }
 

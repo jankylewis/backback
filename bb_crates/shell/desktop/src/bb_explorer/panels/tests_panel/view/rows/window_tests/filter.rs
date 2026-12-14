@@ -139,3 +139,74 @@ fn a_typed_case_id_stays_visible_and_the_search_icon_finds_it(cx: &mut TestAppCo
     );
     assert!(!shown(vcx, "test-project-nomatch-Tests"));
 }
+
+/// BB-BUG-105: a spec added after the last build (a branch switch) is in the
+/// sources but not in the rows. The search says so instead of "no test
+/// source holds", and the project row is marked out of date with a Build.
+#[gpui::test]
+fn a_test_missing_from_the_last_build_is_named_and_offers_a_build(cx: &mut TestAppContext) {
+    let (_dir, project, view, vcx): Rig<'_> = tree_window(cx);
+    let root: std::path::PathBuf = project.parent().unwrap().to_path_buf();
+    let added: String = APEX_SPEC
+        .replace("Fails()", "Added()")
+        .replace("60575", "70001");
+    std::fs::write(root.join("OutcomeSpec.cs"), added).unwrap();
+    list_from_an_old_build(&view, vcx, &project);
+    click(vcx, "test-filter");
+    vcx.simulate_keystrokes("7 0 0 0 1 enter");
+    for _ in 0..500 {
+        vcx.run_until_parked();
+        let done: bool = view.read_with(vcx, |state: &ExplorerView, _: &gpui::App| {
+            !state.tests.search.finding() && state.tests.model.projects()[&project].stale
+        });
+        if done {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(20));
+    }
+    let said: String = view.read_with(vcx, |state: &ExplorerView, _: &gpui::App| {
+        state.tests.message.clone().unwrap_or_default()
+    });
+    assert!(said.contains("OutcomeSpec.Added"), "names the test: {said}");
+    assert!(said.contains("last build"), "says why: {said}");
+    assert!(shown(vcx, "test-project-nomatch-Tests"));
+    assert!(shown(vcx, "test-build-Tests"), "out of date: Build");
+    view.update(
+        vcx,
+        |state: &mut ExplorerView, _: &mut gpui::Context<ExplorerView>| {
+            state.tabs.set_no_write();
+        },
+    );
+    click(vcx, "test-build-Tests");
+    let refused: String = view.read_with(vcx, |state: &ExplorerView, _: &gpui::App| {
+        state.tests.message.clone().unwrap_or_default()
+    });
+    assert!(refused.starts_with("Build refused"), "{refused}");
+}
+
+/// List `project` from a `Tests.dll` written an hour ago.
+fn list_from_an_old_build(
+    view: &gpui::Entity<ExplorerView>,
+    vcx: &mut gpui::VisualTestContext,
+    project: &std::path::Path,
+) {
+    let dll: std::path::PathBuf = project.parent().unwrap().join("Tests.dll");
+    std::fs::write(&dll, "").unwrap();
+    let old: std::time::SystemTime =
+        std::time::SystemTime::now() - std::time::Duration::from_secs(3600);
+    std::fs::File::options()
+        .write(true)
+        .open(&dll)
+        .unwrap()
+        .set_modified(old)
+        .unwrap();
+    view.update(
+        vcx,
+        |state: &mut ExplorerView, cx: &mut gpui::Context<ExplorerView>| {
+            let mut list: bb_testkit::SpecList = super::listing(&super::NAMES);
+            list.assembly = dll.clone();
+            state.tests.model.merge(project, list);
+            cx.notify();
+        },
+    );
+}

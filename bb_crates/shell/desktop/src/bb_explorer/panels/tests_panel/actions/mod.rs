@@ -2,6 +2,7 @@ use std::path::PathBuf;
 use std::time::Duration;
 #[path = "bb_backend.rs"]
 mod backend;
+use backend::ListError;
 pub(crate) use backend::{debug_host, DEBUG_TRX};
 mod runner;
 mod scan;
@@ -22,26 +23,10 @@ type ListResult = Result<SpecList, String>;
 /// Each `dotnet` call of a build before a list (BBEOD20).
 const BUILD: Duration = Duration::from_secs(180);
 
-/// Why a list did not come back.
-enum ListError {
-    /// The test assembly is missing: `--no-build` cannot list it.
-    NotBuilt(PathBuf),
-    Other(String),
-}
-
-impl ListError {
-    fn of(error: bb_testkit::TestkitError) -> Self {
-        if let bb_testkit::TestkitError::NotBuilt(assembly) = error {
-            Self::NotBuilt(assembly)
-        } else {
-            Self::Other(error.to_string())
-        }
-    }
-}
-
 pub(crate) fn open(view: &mut ExplorerView, window: &mut Window, cx: &mut Context<ExplorerView>) {
     view.tests.side = super::Side::Tests;
     if view.tests.scan != super::Scan::NotStarted {
+        scan::stale::check(view, window, cx);
         cx.notify();
         return;
     }
@@ -89,18 +74,41 @@ pub(crate) fn toggle_project(
         None => return,
     };
     project.expanded = !project.expanded;
-    if !project.expanded || !project.specs.is_empty() || project.loading {
+    if !project.expanded || project.loading {
         cx.notify();
         return;
     }
-    start_list(view, path, window, cx);
+    if !project.specs.is_empty() {
+        scan::stale::check(view, window, cx);
+        cx.notify();
+        return;
+    }
+    start_list(view, (path, false), window, cx);
 }
 
-/// List `path`'s tests in the background; when the list ends, the filter's
-/// search lists its next project.
-fn start_list(
+/// Build `path` and list it again: its sources changed since the build the
+/// rows came from (BB-BUG-105). `--no-write` refuses: a build writes bin/.
+pub(crate) fn rebuild(
     view: &mut ExplorerView,
     path: PathBuf,
+    window: &mut Window,
+    cx: &mut Context<ExplorerView>,
+) {
+    if view.tabs.no_write() {
+        view.tests.message = Some(String::from(
+            "Build refused: --no-write keeps bin/ and obj/ unchanged",
+        ));
+        cx.notify();
+        return;
+    }
+    start_list(view, (path, true), window, cx);
+}
+
+/// List `path`'s tests in the background, built first when `build`; when
+/// the list ends, the filter's search lists its next project.
+fn start_list(
+    view: &mut ExplorerView,
+    (path, build): (PathBuf, bool),
     window: &mut Window,
     cx: &mut Context<ExplorerView>,
 ) {
@@ -109,7 +117,7 @@ fn start_list(
     }
     let root: PathBuf = view.root.clone();
     let request: PathBuf = path.clone();
-    let may_build: bool = !view.tabs.no_write();
+    let may_build: (bool, bool) = (!view.tabs.no_write(), build);
     #[cfg(test)]
     let job: gpui::Task<ListResult> = cx
         .background_executor()
@@ -133,6 +141,7 @@ fn start_list(
                 cx,
                 |view: &mut ExplorerView, window: &mut Window, cx: &mut Context<ExplorerView>| {
                     apply_list(view, &path, result, cx);
+                    scan::stale::check(view, window, cx);
                     find::list_next(view, window, cx);
                 },
             )
@@ -165,7 +174,7 @@ fn apply_list(
 fn list_in_thread(
     root: PathBuf,
     request: PathBuf,
-    may_build: bool,
+    may_build: (bool, bool),
 ) -> tokio::sync::oneshot::Receiver<ListResult> {
     let (send, receive): (
         tokio::sync::oneshot::Sender<ListResult>,
@@ -186,11 +195,15 @@ fn runtime() -> Result<tokio::runtime::Runtime, String> {
 }
 
 /// List the project's tests. A never-built project is built once first
-/// (BBEOD20, as VS Code and Rider do), unless `may_build` is false:
-/// `--no-write` keeps the solution unchanged, and a build writes bin/ and
-/// obj/.
-fn list(root: PathBuf, path: &std::path::Path, may_build: bool) -> ListResult {
+/// (BBEOD20, as VS Code and Rider do), and every project when `force` (Build,
+/// BB-BUG-105), unless `may_build` is false: `--no-write` keeps the solution
+/// unchanged, and a build writes bin/ and obj/.
+fn list(root: PathBuf, path: &std::path::Path, (may_build, force): (bool, bool)) -> ListResult {
     let rt: tokio::runtime::Runtime = runtime()?;
+    if may_build && force {
+        rt.block_on(bb_dap::target::resolve(path, BUILD))
+            .map_err(|error: bb_dap::target::TargetError| error.to_string())?;
+    }
     match list_once(&rt, root.clone(), path) {
         Ok(list) => Ok(list),
         Err(ListError::NotBuilt(_)) if may_build => {

@@ -6,11 +6,11 @@ use crate::{color, ExplorerView};
 #[path = "bb_controls.rs"]
 mod controls;
 mod rows;
-use rows::{any_running, project_row, spec_rows};
+use rows::{any_running, project_row};
 pub(crate) use rows::{open_spec, test_menu, TestMenu};
 mod detail;
 use controls::filter_key;
-use detail::{detail, label, no_match};
+use detail::{detail, label, open_rows};
 
 pub(crate) fn panel(view: &ExplorerView, cx: &mut Context<ExplorerView>) -> impl IntoElement {
     let theme: Theme = view.theme;
@@ -54,25 +54,11 @@ fn project_rows(
             (theme, running),
             cx,
         ));
+        if project.stale {
+            rows.push(rows::stale_row(path.clone(), theme, cx));
+        }
         if project.expanded {
-            if project.loading {
-                rows.push(label("  Discovering tests…", theme));
-            } else if let Some(error) = &project.error {
-                // A list error (a missing pytest's install hint) is read by tests.
-                let selector: String = format!("test-project-error-{}", rows::project_name(path));
-                rows.push(
-                    div()
-                        .debug_selector(move || selector)
-                        .child(label(format!("  {error}"), theme))
-                        .into_any_element(),
-                );
-            } else {
-                let specs: Vec<AnyElement> = spec_rows(view, path, project, theme, cx);
-                if specs.is_empty() {
-                    rows.extend(no_match(view, path, theme));
-                }
-                rows.extend(specs);
-            }
+            rows.extend(open_rows(view, (path, project), theme, cx));
         }
     }
     rows

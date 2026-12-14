@@ -56,3 +56,5 @@ Cabinet of drawers D5 to D8; the hub-level `bb_INDEX.md` has the full table.
 | BB-BUG-102 | The Tests output box cut long lines and could not grow | FIXED | fixed-height box, vertical scroll only | yes | `D7/S26/BB_BUG_102_THE_TESTS_OUTPUT_BOX_CUT_LONG_LINES_AND_COULD_NOT_GROW.md` |
 | BB-BUG-103 | C# was off on the first launch after an install | FIXED | a walk cut by its deadline read as "no C#" | yes | `D7/S26/BB_BUG_103_C_SHARP_WAS_OFF_ON_THE_FIRST_LAUNCH_AFTER_AN_INSTALL.md` |
 | BB-BUG-104 | A typed filter hid its text and the open project showed nothing | FIXED | text box flex_1 beside a full-width hint; no no-match row | yes | `D7/S26/BB_BUG_104_A_TYPED_FILTER_HID_ITS_TEXT_AND_THE_OPEN_PROJECT_SHOWED_NOTHING.md` |
+| BB-BUG-105 | A test added after the last build could not be found or run | FIXED | rows, filter and menu read a list from an older build | yes | `D7/S27/BB_BUG_105_A_TEST_ADDED_AFTER_THE_LAST_BUILD_COULD_NOT_BE_FOUND_OR_RUN.md` |
+| BB-BUG-106 | The hover opened on spaces, strings and empty room | FIXED | hover asked at the nearest column, strings included | yes | `D7/S27/BB_BUG_106_THE_HOVER_OPENED_ON_SPACES_STRINGS_AND_EMPTY_ROOM.md` |

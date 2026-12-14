@@ -239,8 +239,12 @@ fn mouse_move(
     let x: f32 = f32::from(event.position.x);
     let fonts: bb_ui::Typography = crate::settings::typography(cx);
     let at: Option<bb_text::CharIdx> =
-        super::super::input::char_at(view, index, x, (window, &fonts));
+        super::super::input::char_at(view, index, x, (window, &fonts), false);
     let position: (f32, f32) = (x, f32::from(event.position.y));
     crate::editor::link::link_move(view, at, event.modifiers.platform);
-    crate::intel::glue::hover_move(view, at, position, window, cx);
+    // BB-BUG-106: the hover opens only on a word the mouse is on.
+    let under: Option<bb_text::CharIdx> =
+        super::super::input::char_at(view, index, x, (window, &fonts), true);
+    let word: Option<bb_text::CharIdx> = crate::editor::link::on_word(view, under);
+    crate::intel::glue::hover_move(view, word, position, window, cx);
 }

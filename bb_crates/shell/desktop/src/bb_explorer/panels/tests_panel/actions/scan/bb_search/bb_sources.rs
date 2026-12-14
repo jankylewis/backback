@@ -93,3 +93,29 @@ fn own_sources(dir: &Path, all: &[PathBuf]) -> Filter {
         .or_else(|_: SearchError| Filter::parse("*.cs"))
         .unwrap_or_default()
 }
+
+/// Why no row shows for the search: no source holds its word; a test's
+/// head holds it but the last build has no such test (BB-BUG-105); or the
+/// word is in the sources but in no test's name or attributes.
+pub(super) fn not_shown(search: &super::Search, held: bool) -> String {
+    let text: &str = super::word(&search.text).unwrap_or_default();
+    if let Some((class, method)) = search.named.first() {
+        return format!(
+            "\"{}\" is in {class}.{method}, but the last build has no such test: Build the project to list it",
+            search.text
+        );
+    }
+    if held {
+        format!("No test's name or attributes hold \"{}\"", search.text)
+    } else {
+        format!("No test source holds \"{text}\"")
+    }
+}
+
+/// The test the search named first, if any.
+pub(crate) fn first_named(search: &super::Search, filter: &str) -> Option<String> {
+    search
+        .named(filter)
+        .first()
+        .map(|(class, method): &(String, String)| format!("{class}.{method}"))
+}

@@ -60,6 +60,20 @@ impl Columns {
         f32::from(self.line.x_for_index(byte))
     }
 
+    /// The column of the char drawn under `x`; none left of the text or past
+    /// its end (BB-BUG-106: hover only on what the mouse is on).
+    pub(crate) fn char_under(&self, x: f32) -> Option<usize> {
+        if x < 0.0 || x >= f32::from(self.line.width) {
+            return None;
+        }
+        let column: usize = self.column_at(x);
+        Some(if self.x_of(column) > x {
+            column.saturating_sub(1)
+        } else {
+            column
+        })
+    }
+
     /// The column whose boundary is nearest to `x` (from the text's left edge).
     pub(crate) fn column_at(&self, x: f32) -> usize {
         let mut byte: usize = self.line.closest_index_for_x(px(x.max(0.0)));

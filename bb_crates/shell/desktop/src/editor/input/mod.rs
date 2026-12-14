@@ -16,6 +16,7 @@ pub(crate) fn char_at(
     row: usize,
     window_x: f32,
     (window, fonts): (&Window, &bb_ui::Typography),
+    under: bool,
 ) -> Option<bb_text::CharIdx> {
     let left: f32 = view.editor_left(fonts) + fonts.gutter_width();
     let tab: &crate::editor::Tab = view.tabs.active_tab()?;
@@ -23,7 +24,12 @@ pub(crate) fn char_at(
     let start: usize = tab.document.line_start(part.line)?.raw();
     let visible: String = crate::editor::wrap::part_text(tab, &part);
     let x: f32 = window_x - left + tab.scroll_x - part.indent;
-    let mut column: usize = crate::editor::Columns::shape(window, &visible, fonts).column_at(x);
+    let columns: crate::editor::Columns = crate::editor::Columns::shape(window, &visible, fonts);
+    let mut column: usize = if under {
+        columns.char_under(x)?
+    } else {
+        columns.column_at(x)
+    };
     if !part.last {
         column = column.min(visible.chars().count().saturating_sub(1));
     }
@@ -40,7 +46,7 @@ pub(crate) fn pointer_at(
     cx: &mut Context<ExplorerView>,
 ) {
     let fonts: bb_ui::Typography = crate::settings::typography(cx);
-    let target: Option<bb_text::CharIdx> = char_at(view, row, window_x, (window, &fonts));
+    let target: Option<bb_text::CharIdx> = char_at(view, row, window_x, (window, &fonts), false);
     view.intel.dismiss();
     if let (Some(document), Some(target)) = (view.tabs.active_mut(), target) {
         if let Err(error) = document.move_to(target, extend) {
