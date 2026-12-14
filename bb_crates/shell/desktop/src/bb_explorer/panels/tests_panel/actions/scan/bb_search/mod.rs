@@ -49,6 +49,16 @@ impl Search {
             &NONE
         }
     }
+
+    /// Whether `filter` is the text searched last (BB-BUG-104).
+    pub(crate) fn searched(&self, filter: &str) -> bool {
+        self.text == filter.trim()
+    }
+
+    /// Whether the sources are being read.
+    pub(crate) fn finding(&self) -> bool {
+        self.finding
+    }
 }
 
 /// `filter` as the rows compare it: trimmed, ASCII lower case.

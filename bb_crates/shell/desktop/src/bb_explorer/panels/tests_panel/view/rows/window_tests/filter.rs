@@ -91,3 +91,51 @@ fn a_long_right_docked_tests_filter_keeps_the_edit_visible(cx: &mut TestAppConte
         "caret {caret:?} within {viewport:?}"
     );
 }
+
+/// BB-BUG-104: a typed case id, with a project still unlisted, kept its text
+/// hidden behind the search hint, and the open project showed no row at all.
+/// The text keeps its room, a search icon searches as Enter does, and an open
+/// project with no match says so.
+#[gpui::test]
+fn a_typed_case_id_stays_visible_and_the_search_icon_finds_it(cx: &mut TestAppContext) {
+    let (_dir, project, view, vcx): Rig<'_> = tree_window(cx);
+    let root: std::path::PathBuf = project.parent().unwrap().to_path_buf();
+    std::fs::write(root.join("OutcomeSpec.cs"), APEX_SPEC).unwrap();
+    std::fs::create_dir(root.join("other")).unwrap();
+    let other: std::path::PathBuf = root.join("other").join("Other.csproj");
+    view.update(
+        vcx,
+        |state: &mut ExplorerView, cx: &mut gpui::Context<ExplorerView>| {
+            state.tests.model.add_project(other.clone());
+            cx.notify();
+        },
+    );
+    click(vcx, "test-filter");
+    vcx.simulate_keystrokes("6 0 5 7 5");
+    vcx.run_until_parked();
+    assert!(shown(vcx, "test-filter-hint"), "Enter would search");
+    let text: gpui::Bounds<gpui::Pixels> = vcx.debug_bounds("test-filter-text").unwrap();
+    assert!(
+        text.size.width >= gpui::px(40.0),
+        "the typed 60575 keeps its room: {text:?}"
+    );
+    assert!(shown(vcx, "test-filter-search"), "a search icon");
+    assert!(shown(vcx, "test-project-nomatch-Tests"), "no match, said");
+    assert!(!shown(vcx, "test-spec-Sample.Auth.OutcomeSpec.Fails"));
+    click(vcx, "test-filter-search");
+    for _ in 0..500 {
+        vcx.run_until_parked();
+        let done: bool = view.read_with(vcx, |state: &ExplorerView, _: &gpui::App| {
+            crate::tests_panel::find::hint(state).is_none()
+        });
+        if done {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(20));
+    }
+    assert!(
+        shown(vcx, "test-spec-Sample.Auth.OutcomeSpec.Fails"),
+        "the icon searched the sources: TC 60575"
+    );
+    assert!(!shown(vcx, "test-project-nomatch-Tests"));
+}

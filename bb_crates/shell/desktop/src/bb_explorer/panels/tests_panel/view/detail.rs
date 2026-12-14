@@ -2,6 +2,7 @@ use bb_ui::bb_theme::Theme;
 use gpui::{div, prelude::*, px, AnyElement, Context, IntoElement, Window};
 
 use crate::{color, ExplorerView};
+use std::path::Path;
 
 pub(super) fn label(text: impl Into<String>, theme: Theme) -> AnyElement {
     div()
@@ -10,6 +11,29 @@ pub(super) fn label(text: impl Into<String>, theme: Theme) -> AnyElement {
         .text_color(color(theme.text_dim))
         .child(text.into())
         .into_any_element()
+}
+
+/// The row under an open project that shows no test for the filter: a typed
+/// filter matches test names only until it is searched (BB-BUG-104).
+pub(super) fn no_match(view: &ExplorerView, path: &Path, theme: Theme) -> Option<AnyElement> {
+    let text: &str = view.tests.filter.trim();
+    if text.is_empty() {
+        return None;
+    }
+    let said: String = if !view.tests.search.searched(text) {
+        format!("  No test name holds \"{text}\". Press Enter or ⌕ to search the sources")
+    } else if view.tests.search.finding() {
+        String::from("  Searching the sources…")
+    } else {
+        format!("  No test holds \"{text}\"")
+    };
+    let selector: String = format!("test-project-nomatch-{}", super::rows::project_name(path));
+    Some(
+        div()
+            .debug_selector(move || selector)
+            .child(label(said, theme))
+            .into_any_element(),
+    )
 }
 
 /// The text the output box shows: the run's output when Output is open,
