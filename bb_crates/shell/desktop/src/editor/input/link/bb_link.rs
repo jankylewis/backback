@@ -11,6 +11,14 @@ use crate::intel::model::popups::LinkTarget;
 use crate::intel::model::Pending;
 use crate::ExplorerView;
 
+/// `at` when the active tab has a word of code (letters, digits, `_`)
+/// there: the hover never opens on a space, a symbol, past a line's end, or
+/// in a string or a comment (BB-BUG-106; Roslyn says System.String there).
+pub(crate) fn on_word(view: &ExplorerView, at: Option<CharIdx>) -> Option<CharIdx> {
+    let tab: &crate::editor::Tab = view.tabs.active_tab()?;
+    at.filter(|at: &CharIdx| word_at(&tab.document, *at).is_some() && !in_text(tab, *at))
+}
+
 /// The identifier (letters, digits, `_`) that holds the char at `at`.
 pub(crate) fn word_at(document: &Document, at: CharIdx) -> Option<(CharIdx, CharIdx)> {
     if !is_word(document, at.raw()) {

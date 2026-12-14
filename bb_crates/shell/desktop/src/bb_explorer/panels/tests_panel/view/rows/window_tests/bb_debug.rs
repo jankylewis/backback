@@ -172,3 +172,31 @@ fn parsed(view: &gpui::Entity<ExplorerView>, vcx: &mut gpui::VisualTestContext) 
     }
     false
 }
+
+/// BB-BUG-105: a test written after the last build (a branch switch) has no
+/// Run / Debug yet; the right-click says why instead of opening the panel
+/// with nothing said.
+#[gpui::test]
+fn a_right_click_on_a_test_missing_from_the_build_says_why(cx: &mut TestAppContext) {
+    let (dir, _project, view, vcx): Rig<'_> = tree_window(cx);
+    let file: std::path::PathBuf = dir.path().canonicalize().unwrap().join("OutcomeSpec.cs");
+    let added: String = super::filter::APEX_SPEC.replace("Fails()", "Added()");
+    std::fs::write(&file, added).unwrap();
+    vcx.update(|window: &mut Window, cx: &mut gpui::App| {
+        view.update(
+            cx,
+            |v: &mut ExplorerView, cx: &mut gpui::Context<ExplorerView>| {
+                v.open_file(&file, window, cx);
+            },
+        );
+    });
+    assert!(parsed(&view, vcx));
+    assert_eq!(menu(&view, vcx, 14), None, "Added is not in the list");
+    let said: String = view.read_with(vcx, |v: &ExplorerView, _: &gpui::App| {
+        v.status.clone().unwrap_or_default()
+    });
+    assert!(
+        said.starts_with("Added is not in the last build of Tests"),
+        "{said}"
+    );
+}

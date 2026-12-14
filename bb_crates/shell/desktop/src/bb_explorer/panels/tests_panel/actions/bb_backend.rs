@@ -125,3 +125,20 @@ pub(crate) async fn debug_host(
     };
     Ok((host, folder))
 }
+
+/// Why a list did not come back.
+pub(super) enum ListError {
+    /// The test assembly is missing: `--no-build` cannot list it.
+    NotBuilt(PathBuf),
+    Other(String),
+}
+
+impl ListError {
+    pub(super) fn of(error: bb_testkit::TestkitError) -> Self {
+        if let bb_testkit::TestkitError::NotBuilt(assembly) = error {
+            Self::NotBuilt(assembly)
+        } else {
+            Self::Other(error.to_string())
+        }
+    }
+}

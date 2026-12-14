@@ -10,7 +10,9 @@ mod bb_sources;
 use std::collections::VecDeque;
 use std::path::PathBuf;
 
+pub(crate) use bb_sources::first_named;
 pub(crate) use bb_sources::holding;
+use bb_sources::not_shown;
 pub(crate) use bb_sources::Named;
 use bb_testkit::Fqn;
 use gpui::{AsyncWindowContext, Context, WeakEntity, Window};
@@ -100,6 +102,7 @@ pub(crate) fn search(view: &mut ExplorerView, window: &mut Window, cx: &mut Cont
     let Some(needle): Option<String> = word(&text).map(str::to_owned) else {
         return;
     };
+    super::stale::check(view, window, cx);
     let all: Vec<PathBuf> = view.tests.model.projects().keys().cloned().collect();
     let lower: String = lowered(&text);
     open_listed(view, &all, &lower);
@@ -155,6 +158,7 @@ fn found_projects(
     }
     view.tests.search.finding = false;
     view.tests.search.named = named;
+    let held: bool = !holders.is_empty();
     let lower: String = lowered(&view.tests.search.text);
     open_listed(view, &holders, &lower);
     let found: Vec<PathBuf> = holders
@@ -180,10 +184,7 @@ fn found_projects(
                 .any(|fqn: &Fqn| holds(fqn, &lower, named))
         });
     if found.is_empty() && !shown {
-        view.tests.message = Some(format!(
-            "No test source holds \"{}\"",
-            word(&view.tests.search.text).unwrap_or_default()
-        ));
+        view.tests.message = Some(not_shown(&view.tests.search, held));
     }
     view.tests.search.queue = found.into();
     list_next(view, window, cx);
@@ -216,7 +217,7 @@ pub(crate) fn list_next(
         };
         project.expanded = true;
         if project.specs.is_empty() {
-            super::super::start_list(view, path, window, cx);
+            super::super::start_list(view, (path, false), window, cx);
             return;
         }
     }

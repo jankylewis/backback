@@ -5,7 +5,7 @@
 mod bb_link;
 mod clicks;
 
-pub(crate) use bb_link::{link_answer, link_move, on_editor, shown};
+pub(crate) use bb_link::{link_answer, link_move, on_editor, on_word, shown};
 pub(crate) use clicks::press;
 
 #[cfg(test)]

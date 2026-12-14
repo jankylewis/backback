@@ -68,18 +68,46 @@ pub(crate) fn on_right_click(
                     return;
                 };
                 cx.stop_propagation();
-                match target(view, tab, declared) {
-                    Some((path, fqn)) => {
-                        view.tests.menu = Some(crate::tests_panel::TestMenu {
-                            path,
-                            fqn,
-                            at: event.position,
-                        });
-                        cx.notify();
+                if let Some((path, fqn)) = target(view, tab, declared) {
+                    view.tests.menu = Some(crate::tests_panel::TestMenu {
+                        path,
+                        fqn,
+                        at: event.position,
+                    });
+                    cx.notify();
+                } else {
+                    let missing: Option<String> = missing(view, tab, declared);
+                    crate::tests_panel::open(view, window, cx);
+                    if missing.is_some() {
+                        view.status = missing;
                     }
-                    None => crate::tests_panel::open(view, window, cx),
                 }
             },
         ),
     )
+}
+
+/// The status for a test method in the source that a listed project's last
+/// build does not have (BB-BUG-105): no Run / Debug until it is built.
+fn missing(view: &ExplorerView, tab: &Tab, line: usize) -> Option<String> {
+    let name: &str = tab
+        .test_methods
+        .iter()
+        .find(|method: &&bb_syntax::TestMethod| method.line == line)?
+        .name
+        .as_str();
+    let project: &PathBuf = view.tests.model.projects().iter().find_map(
+        |(path, project): (&PathBuf, &crate::tests_panel::model::ProjectTests)| {
+            let dir: &std::path::Path = path.parent()?;
+            (tab.path.starts_with(dir) && !project.specs.is_empty()).then_some(path)
+        },
+    )?;
+    let stem: std::borrow::Cow<'_, str> = project
+        .file_stem()
+        .map_or_else(Default::default, |stem: &std::ffi::OsStr| {
+            stem.to_string_lossy()
+        });
+    Some(format!(
+        "{name} is not in the last build of {stem}: Build it in the Tests panel to run or debug it"
+    ))
 }

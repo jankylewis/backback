@@ -205,3 +205,43 @@ fn enter_in_the_filter_lists_only_the_project_whose_sources_hold_the_name(cx: &m
         Some("No test source holds \"Mst_Nowhere\"")
     );
 }
+
+/// BB-BUG-105: a source written after the build marks the project out of
+/// date; bin/, obj/ and the folders of projects inside it do not, and a
+/// project never built is not.
+#[test]
+fn sources_newer_than_the_build_mark_the_project_out_of_date() {
+    use super::stale::stale;
+    use std::time::{Duration, SystemTime};
+    let dir: tempfile::TempDir = tempfile::tempdir().unwrap();
+    let root: &Path = dir.path();
+    let dll: PathBuf = root.join("bin").join("Tests.dll");
+    let inner: PathBuf = root.join("Inner");
+    for folder in [root.join("bin"), inner.clone()] {
+        std::fs::create_dir_all(folder).unwrap();
+    }
+    let now: SystemTime = SystemTime::now();
+    touch(&dll, now - Duration::from_secs(1800));
+    touch(&root.join("Spec.cs"), now - Duration::from_secs(3600));
+    touch(&inner.join("Other.cs"), now);
+    touch(&root.join("bin").join("Gen.cs"), now);
+    assert!(
+        !stale(root, &dll, std::slice::from_ref(&inner)),
+        "older sources"
+    );
+    touch(&root.join("Spec.cs"), now);
+    assert!(
+        stale(root, &dll, &[inner]),
+        "a spec written after the build"
+    );
+    assert!(
+        !stale(root, &root.join("bin").join("None.dll"), &[]),
+        "never built"
+    );
+}
+
+fn touch(path: &Path, at: std::time::SystemTime) {
+    std::fs::write(path, "class C {}").unwrap();
+    let file: std::fs::File = std::fs::File::options().write(true).open(path).unwrap();
+    file.set_modified(at).unwrap();
+}

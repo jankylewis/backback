@@ -16,6 +16,10 @@ pub(crate) struct ProjectTests {
     pub(crate) expanded: bool,
     pub(crate) loading: bool,
     pub(crate) error: Option<String>,
+    /// The assembly the last list read.
+    pub(crate) assembly: Option<PathBuf>,
+    /// Sources changed since that assembly was built (BB-BUG-105).
+    pub(crate) stale: bool,
 }
 
 impl TestModel {
@@ -34,6 +38,7 @@ impl TestModel {
     pub(crate) fn merge(&mut self, path: &Path, list: SpecList) {
         let project: &mut ProjectTests = self.projects.entry(path.to_path_buf()).or_default();
         let mut previous: BTreeMap<Fqn, Option<SpecResult>> = std::mem::take(&mut project.specs);
+        project.assembly = Some(list.assembly);
         project.specs = list
             .specs
             .into_iter()

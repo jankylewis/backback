@@ -3,6 +3,7 @@
 
 #[path = "bb_search/mod.rs"]
 pub(crate) mod find;
+pub(crate) mod stale;
 #[cfg(test)]
 mod tests;
 

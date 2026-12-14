@@ -55,3 +55,5 @@ Cabinet of drawers D5 to D8; the hub-level `bb_INDEX.md` has the full table.
 | BB-BUG-102 | Drag handle, sideways scroll, Open in tab | FIXED | window tests, red first | `D7/S26/BB_BUG_102_THE_TESTS_OUTPUT_BOX_CUT_LONG_LINES_AND_COULD_NOT_GROW.md` |
 | BB-BUG-103 | A cut walk counts ticked languages present | FIXED | unit test, red first | `D7/S26/BB_BUG_103_C_SHARP_WAS_OFF_ON_THE_FIRST_LAUNCH_AFTER_AN_INSTALL.md` |
 | BB-BUG-104 | Text keeps its width, search icon, no-match row | FIXED | window test, red first, 3 mutations | `D7/S26/BB_BUG_104_A_TYPED_FILTER_HID_ITS_TEXT_AND_THE_OPEN_PROJECT_SHOWED_NOTHING.md` |
+| BB-BUG-105 | Out-of-date row with Build, named search message, right-click status | FIXED | unit + 2 window tests, red first | `D7/S27/BB_BUG_105_A_TEST_ADDED_AFTER_THE_LAST_BUILD_COULD_NOT_BE_FOUND_OR_RUN.md` |
+| BB-BUG-106 | Hover only on a word of code under the mouse | FIXED | window test, 2 mutations | `D7/S27/BB_BUG_106_THE_HOVER_OPENED_ON_SPACES_STRINGS_AND_EMPTY_ROOM.md` |

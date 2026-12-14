@@ -134,3 +134,43 @@ pub(super) fn run_or_stop(
     )
     .into_any_element()
 }
+
+/// The row under a project whose sources are newer than the build its rows
+/// came from (BB-BUG-105), on its own line so a long project row never
+/// hides it; Build builds, then lists again.
+pub(crate) fn stale_row(path: PathBuf, theme: Theme, cx: &mut Context<ExplorerView>) -> AnyElement {
+    let name: String = super::project_name(&path);
+    let selector: String = format!("test-build-{name}");
+    div()
+        .min_h(px(24.0))
+        .px_2()
+        .pl_6()
+        .flex()
+        .gap_2()
+        .overflow_hidden()
+        .child(
+            div()
+                .flex_none()
+                .debug_selector(move || selector)
+                .child(button(
+                    "Build",
+                    theme,
+                    cx,
+                    move |view: &mut ExplorerView,
+                          _: &gpui::ClickEvent,
+                          window: &mut Window,
+                          cx: &mut Context<ExplorerView>| {
+                        crate::tests_panel::rebuild(view, path.clone(), window, cx);
+                    },
+                )),
+        )
+        .child(
+            div()
+                .min_w(px(0.0))
+                .overflow_hidden()
+                .whitespace_nowrap()
+                .text_color(color(theme.keyword))
+                .child("sources changed since the last build"),
+        )
+        .into_any_element()
+}
