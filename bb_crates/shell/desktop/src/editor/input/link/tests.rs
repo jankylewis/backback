@@ -211,12 +211,29 @@ fn the_hover_asks_only_on_a_word_of_code(cx: &mut TestAppContext) {
     vcx.executor()
         .advance_clock(std::time::Duration::from_millis(400));
     vcx.run_until_parked();
+
+    let (ticket, ask): (crate::intel::bb_worker::protocol::Ticket, Ask) = rig.last_ask();
     assert_eq!(
-        hovers(&mut rig),
-        vec![LspPoint {
+        ask,
+        Ask::Hover(LspPoint {
             line: 2,
             character: 15
-        }],
+        }),
         "on Helper"
     );
+    let info: bb_intel::HoverInfo = bb_intel::HoverInfo {
+        text: String::from("void A.Helper()"),
+        span: None,
+    };
+    rig.reply(vcx, ticket, Answer::Hover(Some(info)));
+    assert!(hover_shown(&rig, vcx), "the hover opens on Helper");
+    hover(vcx, 2, 60, Modifiers::default());
+    vcx.run_until_parked();
+    assert!(!hover_shown(&rig, vcx), "past the line's end it closes");
+}
+
+fn hover_shown(rig: &Rig, vcx: &mut VisualTestContext) -> bool {
+    rig.view.read_with(vcx, |v: &ExplorerView, _: &gpui::App| {
+        v.intel.hover.is_some()
+    })
 }

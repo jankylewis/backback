@@ -172,6 +172,10 @@ pub(crate) fn hover_move(
 ) {
     let path: Option<PathBuf> = view.tabs.active_tab().map(|tab: &Tab| tab.path.clone());
     let (Some(path), Some(at)): (Option<PathBuf>, Option<CharIdx>) = (path, at) else {
+        // Off a word: the hover closes (BB-BUG-106, headmate 2026-12-14).
+        if view.intel.hover.take().is_some() {
+            cx.notify();
+        }
         view.intel.hover_target = None;
         return;
     };

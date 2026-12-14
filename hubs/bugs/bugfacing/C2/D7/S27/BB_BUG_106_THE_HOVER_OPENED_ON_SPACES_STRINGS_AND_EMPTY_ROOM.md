@@ -13,4 +13,6 @@ links: fix=yes lesson=yes evidence=no toolgap=none
 ## Steps and limit
 
 Rest the mouse past a line's end, on a space, or in a string: a hover opens.
-Not checked: the installed app after the fix.
+Readback 2026-12-14 (release build, real Roslyn on a scratch MbTx copy, short
+lines): on `Count` -> `int Probe.Count()`; past the line's end -> closed; indent,
+string, `(` -> none; on `Probe` -> `class Probe`.

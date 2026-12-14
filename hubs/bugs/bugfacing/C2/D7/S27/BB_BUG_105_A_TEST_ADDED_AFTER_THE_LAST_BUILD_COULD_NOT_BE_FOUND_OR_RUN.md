@@ -14,4 +14,7 @@ links: fix=yes lesson=yes evidence=no toolgap=none
 
 Switch to a branch that adds a spec, do not build, search its case id or
 name in the Tests panel, or right-click in it. Blocked the headmate's work
-(moved to Rider). Not checked: the installed app on MbTx after the fix.
+(moved to Rider). Readback 2026-12-14 (release build, `--no-write`, scratch copy of MbTx, a spec
+touched and renamed after the build): `bb_tests_state stale=1`; filter 66855 +
+Enter: `"66855" is in InPdfSearchPrecomputedSpec.Regr_..._New, but the last build has
+no such test`. On the real MbTx (rebuilt by Rider 11:43): `stale=0`, correct.
