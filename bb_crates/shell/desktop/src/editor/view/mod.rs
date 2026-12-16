@@ -179,6 +179,7 @@ fn test_gutter(view: &ExplorerView, tab: &Tab, line: usize) -> Option<TestGutter
         .any(|method: &bb_syntax::TestMethod| method.line == line)
         .then(|| TestGutter {
             target: test_marks::target(view, tab, line),
+            line,
         })
 }
 

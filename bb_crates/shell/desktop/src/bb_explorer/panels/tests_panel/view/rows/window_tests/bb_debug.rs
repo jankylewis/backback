@@ -173,12 +173,13 @@ fn parsed(view: &gpui::Entity<ExplorerView>, vcx: &mut gpui::VisualTestContext) 
     false
 }
 
-/// BB-BUG-105: a test written after the last build (a branch switch) has no
-/// Run / Debug yet; the right-click says why instead of opening the panel
-/// with nothing said.
+/// BB-BUG-108 (headmate 2026-12-16): a right-click in a test opens Run /
+/// Debug even before its project is listed, or when its last build lacks it
+/// (Run builds first); the Explorer stays where it was.
 #[gpui::test]
-fn a_right_click_on_a_test_missing_from_the_build_says_why(cx: &mut TestAppContext) {
-    let (dir, _project, view, vcx): Rig<'_> = tree_window(cx);
+fn a_right_click_opens_run_and_debug_on_an_unlisted_test(cx: &mut TestAppContext) {
+    let (dir, project, view, vcx): Rig<'_> = tree_window(cx);
+    std::fs::write(&project, "<Project />").unwrap();
     let file: std::path::PathBuf = dir.path().canonicalize().unwrap().join("OutcomeSpec.cs");
     let added: String = super::filter::APEX_SPEC.replace("Fails()", "Added()");
     std::fs::write(&file, added).unwrap();
@@ -186,17 +187,29 @@ fn a_right_click_on_a_test_missing_from_the_build_says_why(cx: &mut TestAppConte
         view.update(
             cx,
             |v: &mut ExplorerView, cx: &mut gpui::Context<ExplorerView>| {
+                v.tests.side = crate::tests_panel::Side::Files;
                 v.open_file(&file, window, cx);
             },
         );
     });
     assert!(parsed(&view, vcx));
-    assert_eq!(menu(&view, vcx, 14), None, "Added is not in the list");
-    let said: String = view.read_with(vcx, |v: &ExplorerView, _: &gpui::App| {
-        v.status.clone().unwrap_or_default()
-    });
-    assert!(
-        said.starts_with("Added is not in the last build of Tests"),
-        "{said}"
+    assert_eq!(
+        menu(&view, vcx, 14).as_deref(),
+        Some("Sample.Auth.OutcomeSpec.Added"),
+        "not in the last build: named from the source"
     );
+    view.update(
+        vcx,
+        |v: &mut ExplorerView, _: &mut gpui::Context<ExplorerView>| {
+            v.tests = crate::tests_panel::TestsState::new();
+        },
+    );
+    assert_eq!(
+        menu(&view, vcx, 5).as_deref(),
+        Some("Sample.Auth.OutcomeSpec.Passes"),
+        "project never listed"
+    );
+    let side: crate::tests_panel::Side =
+        view.read_with(vcx, |v: &ExplorerView, _: &gpui::App| v.tests.side);
+    assert_eq!(side, crate::tests_panel::Side::Files, "EXPLORER stays");
 }
