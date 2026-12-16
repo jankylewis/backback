@@ -185,6 +185,8 @@ pub(crate) fn fresh_view(
         terminal: crate::terminal::Terminal::new(),
         title_drag: crate::editor::TitleDrag::default(),
         branch: crate::editor::current_branch(&root),
+        name_search: crate::files::names::NameSearch::default(),
+        git_head: crate::editor::head_state(&root),
     }
 }
 

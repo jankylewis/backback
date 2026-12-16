@@ -185,3 +185,57 @@ fn open_terminal_here_starts_the_shell_there_then_cds_it(cx: &mut TestAppContext
     type_in(&rig, vcx, "echo bb_now_$(basename \"$PWD\")\r");
     assert!(wait(|| shell_has(&rig, vcx, "bb_now_Sub")));
 }
+
+fn rows(rig: &Rig, vcx: &mut VisualTestContext) -> Vec<String> {
+    rig.view.read_with(vcx, |v: &ExplorerView, _: &gpui::App| {
+        v.tree
+            .visible()
+            .iter()
+            .map(|(_, entry): &(usize, &bb_explorer::Entry)| entry.name().to_owned())
+            .collect()
+    })
+}
+
+/// BB-FEAT-123: names are searched on Enter or ⌕ only, never while typing.
+#[gpui::test]
+fn the_explorer_filter_finds_names_on_enter_and_gives_the_tree_back(cx: &mut TestAppContext) {
+    let (rig, vcx): (Rig, &mut VisualTestContext) = rig_with(cx, true, true, "class A {}\n");
+    for (folder, file) in [("src/Auth", "LoginSpec.cs"), ("docs", "Login.md")] {
+        std::fs::create_dir_all(rig.root.join(folder)).unwrap();
+        std::fs::write(rig.root.join(folder).join(file), "x").unwrap();
+    }
+    let whole: Vec<String> = rows(&rig, vcx);
+    click(vcx, "explorer-filter");
+    vcx.simulate_keystrokes("l o g i n");
+    assert!(
+        vcx.debug_bounds("explorer-filter-hint").is_some(),
+        "Enter would search"
+    );
+    assert_eq!(rows(&rig, vcx), whole, "typing searches nothing");
+    vcx.simulate_keystrokes("enter");
+    vcx.run_until_parked();
+    assert_eq!(
+        &rows(&rig, vcx)[1..],
+        ["docs", "Login.md", "src", "Auth", "LoginSpec.cs"]
+    );
+    click(vcx, "explorer-filter");
+    vcx.simulate_keystrokes("cmd-backspace");
+    assert_eq!(
+        &rows(&rig, vcx)[1..],
+        ["docs", "src", "A.cs"],
+        "the tree as it was, folders shut, with what came on disk"
+    );
+    vcx.simulate_keystrokes("z z z");
+    click(vcx, "explorer-filter-search");
+    vcx.run_until_parked();
+    assert!(
+        vcx.debug_bounds("explorer-filter-said").is_some(),
+        "⌕ searched: none found"
+    );
+    assert_eq!(rows(&rig, vcx).len(), 1, "only the root");
+    click(vcx, "explorer-filter");
+    click(vcx, "explorer-row-0");
+    assert!(!rig
+        .view
+        .read_with(vcx, |v: &ExplorerView, _: &gpui::App| v.name_search.typing));
+}

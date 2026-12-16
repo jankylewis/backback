@@ -13,6 +13,7 @@ mod jobs;
 #[cfg(test)]
 mod tests;
 mod view;
+pub(crate) use jobs::names;
 pub(crate) use view::menu;
 
 use crate::ExplorerView;

@@ -16,3 +16,4 @@ Grep the signature in your log.
 | BB-TG-023 | a gate takes many minutes for a small change | FIXED | `gate.sh --plan`: is the scope right? `--full` only when unsure |
 | BB-TG-024 | `could not create image from window` | OBSERVED | Did Screen Recording allow the process, and was the window still alive? |
 | BB-TG-025 | `refused: archive does not contain backback.app` on a valid ZIP | OBSERVED | Does the `unzip | grep -q` pipeline trip `pipefail` after an early match? |
+| BB-TG-026 | `hover:` or `click:` lands on the wrong char with word wrap on | FIXED | Is the binary older than BB-TG-026? |

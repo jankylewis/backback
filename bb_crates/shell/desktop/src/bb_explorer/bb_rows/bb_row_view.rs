@@ -125,6 +125,8 @@ fn activate(
     cx: &mut Context<ExplorerView>,
 ) {
     view.selected = action.index;
+    // A row click ends typing in the filter; the arrows move again.
+    view.name_search.typing = false;
     if action.expandable {
         if let Err(error) = view.tree.toggle(&action.path) {
             view.report(&error);

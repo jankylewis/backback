@@ -73,6 +73,10 @@ struct ExplorerView {
     title_drag: editor::TitleDrag,
     /// The workspace's git branch, read on open and on each activation.
     branch: Option<String>,
+    /// Git's `HEAD` at the last look; a change reloads (BB-BUG-107).
+    git_head: Option<String>,
+    /// The Explorer's name filter (BB-FEAT-123).
+    name_search: files::names::NameSearch,
 }
 impl ExplorerView {
     fn editor_key_down(
@@ -219,6 +223,7 @@ impl Render for ExplorerView {
             .on_action(cx.listener(ExplorerView::quit))
             .on_action(cx.listener(ExplorerView::close_workspace))
             .on_action(cx.listener(ExplorerView::restart_server))
+            .on_action(cx.listener(ExplorerView::reload_project))
             .map(|root: gpui::Div| terminal::actions(root, cx))
             .map(|root: gpui::Div| run::root_actions(root, self, cx))
             .child(editor::title_bar(self, cx))
