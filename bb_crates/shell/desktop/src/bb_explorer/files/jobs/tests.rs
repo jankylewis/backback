@@ -218,13 +218,13 @@ fn the_explorer_filter_finds_names_on_enter_and_gives_the_tree_back(cx: &mut Tes
         &rows(&rig, vcx)[1..],
         ["docs", "Login.md", "src", "Auth", "LoginSpec.cs"]
     );
-    click(vcx, "explorer-filter");
-    vcx.simulate_keystrokes("cmd-backspace");
+    vcx.simulate_keystrokes("escape");
     assert_eq!(
         &rows(&rig, vcx)[1..],
         ["docs", "src", "A.cs"],
         "the tree as it was, folders shut, with what came on disk"
     );
+    click(vcx, "explorer-filter");
     vcx.simulate_keystrokes("z z z");
     click(vcx, "explorer-filter-search");
     vcx.run_until_parked();
@@ -233,6 +233,13 @@ fn the_explorer_filter_finds_names_on_enter_and_gives_the_tree_back(cx: &mut Tes
         "⌕ searched: none found"
     );
     assert_eq!(rows(&rig, vcx).len(), 1, "only the root");
+    click(vcx, "explorer-filter");
+    vcx.simulate_keystrokes("cmd-backspace");
+    assert_eq!(
+        rows(&rig, vcx).len(),
+        4,
+        "Cmd+Backspace gives the tree back"
+    );
     click(vcx, "explorer-filter");
     click(vcx, "explorer-row-0");
     assert!(!rig

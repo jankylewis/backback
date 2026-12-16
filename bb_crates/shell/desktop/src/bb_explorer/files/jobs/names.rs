@@ -1,7 +1,5 @@
-//! The Explorer's name search (BB-FEAT-123): a filter row over the tree.
-//! Enter or ⌕ searches the files and folders under the root for names that
-//! hold it (headmate 2026-12-16: on Enter only, as the TESTS filter); Esc or
-//! Cmd+Backspace gives the tree back as the user had it.
+//! The Explorer's name search (BB-FEAT-123): Enter or ⌕ searches file and
+//! folder names, never typing (headmate 2026-12-16); Esc gives the tree back.
 
 use std::path::PathBuf;
 
@@ -102,8 +100,7 @@ pub(crate) fn clear(view: &mut ExplorerView, cx: &mut Context<ExplorerView>) {
     cx.notify();
 }
 
-/// Keys while the filter takes them: Enter searches, Esc and Cmd+Backspace
-/// give the tree back, a paste searches as Enter does.
+/// Filter keys: Enter searches; Esc or Cmd+Backspace clears; a paste searches.
 pub(crate) fn key(
     view: &mut ExplorerView,
     event: &KeyDownEvent,
@@ -111,6 +108,11 @@ pub(crate) fn key(
     cx: &mut Context<ExplorerView>,
 ) {
     if !view.name_search.typing {
+        // Esc gives the tree back after a search too, not only while typing.
+        if event.keystroke.key == "escape" && view.tree.filtered() {
+            clear(view, cx);
+            cx.stop_propagation();
+        }
         return;
     }
     let mods: gpui::Modifiers = event.keystroke.modifiers;
