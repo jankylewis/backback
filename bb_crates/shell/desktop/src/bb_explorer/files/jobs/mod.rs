@@ -2,6 +2,7 @@
 
 #[path = "bb_paste.rs"]
 mod bb_paste;
+pub(crate) mod names;
 mod trash;
 
 use super::{bb_ops, file_name, release, show};

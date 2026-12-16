@@ -25,14 +25,22 @@ pub(crate) fn explorer_panel(
         .flex()
         .flex_col()
         .bg(color(view.theme.surface))
-        .key_context("Explorer")
+        // While the filter takes keys, Enter and the arrows are its own.
+        .key_context(if view.name_search.typing {
+            "ExplorerFilter"
+        } else {
+            "Explorer"
+        })
         .track_focus(&view.focus)
+        .on_key_down(cx.listener(crate::files::names::key))
         .on_action(cx.listener(ExplorerView::move_up))
         .on_action(cx.listener(ExplorerView::move_down))
         .on_action(cx.listener(ExplorerView::move_left))
         .on_action(cx.listener(ExplorerView::move_right))
         .on_action(cx.listener(ExplorerView::open))
         .child(explorer_header(view.theme, cx))
+        .child(crate::files::names::row(view, cx))
+        .children(crate::files::names::said(view))
         .child(
             div()
                 .relative()

@@ -8,4 +8,4 @@ pub(crate) mod status;
 mod tests;
 
 pub(crate) use bb_title::{title_bar, TitleDrag};
-pub(crate) use branch::current_branch;
+pub(crate) use branch::{current_branch, head_state};

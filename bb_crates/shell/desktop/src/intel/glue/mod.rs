@@ -54,6 +54,8 @@ pub(crate) fn attach(
     cx: &mut Context<ExplorerView>,
 ) {
     view.link = Some(link);
+    view.intel.server = view.intel.server.wrapping_add(1);
+    let server: u64 = view.intel.server;
     view.intel.status = LoadStatus::Loading {
         loaded: 0,
         total: 0,
@@ -67,7 +69,10 @@ pub(crate) fn attach(
                     |view: &mut ExplorerView,
                      window: &mut Window,
                      cx: &mut Context<ExplorerView>| {
-                        on_event(view, event, window, cx);
+                        // A server stopped by a reload (BB-BUG-107) says nothing more.
+                        if view.intel.server == server {
+                            on_event(view, event, window, cx);
+                        }
                     },
                 );
                 if delivered.is_err() {

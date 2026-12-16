@@ -5,6 +5,7 @@
 use gpui::{AnyView, AnyWindowHandle, App, KeyBinding, Menu, MenuItem, PathPromptOptions, Window};
 
 mod bb_start;
+pub(crate) mod reload;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]

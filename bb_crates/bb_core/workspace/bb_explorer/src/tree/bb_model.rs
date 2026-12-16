@@ -49,8 +49,10 @@ pub(crate) enum Source {
 /// A lazy tree rooted at a folder or `.slnx`.
 #[derive(Debug, Clone)]
 pub struct Explorer {
-    root: Entry,
-    source: Source,
+    pub(crate) root: Entry,
+    pub(crate) source: Source,
+    /// The name search standing, if any (BB-FEAT-123).
+    pub(crate) filter: Option<crate::names::Filter>,
 }
 
 /// The root entry with the ignore rules above it and its git state.
@@ -110,6 +112,7 @@ impl Explorer {
         let mut tree: Self = Self {
             root: root_entry(absolute, kind, &source)?,
             source,
+            filter: None,
         };
         let children: Vec<Entry> = tree.read_children(&tree.root)?;
         tree.root.children = Some(children);
@@ -152,6 +155,9 @@ impl Explorer {
     pub fn visible(&self) -> Vec<(usize, &Entry)> {
         let mut rows: Vec<(usize, &Entry)> = Vec::new();
         collect_visible(&self.root, 0, &mut rows);
+        if let Some(filter) = &self.filter {
+            rows.retain(|(_, entry): &(usize, &Entry)| filter.shows(&entry.path));
+        }
         rows
     }
 
@@ -162,33 +168,8 @@ impl Explorer {
     /// # Errors
     /// A folder on the way cannot be read.
     pub fn reveal(&mut self, path: &Path) -> Result<Option<usize>, ExplorerError> {
-        let mut at: PathBuf = self.root.path.clone();
-        while at != path {
-            let entry: &Entry =
-                find(&self.root, &at).ok_or_else(|| ExplorerError::NotFound(at.clone()))?;
-            if !entry.expandable() {
-                return Ok(None);
-            }
-            let children: Option<Vec<Entry>> = if entry.children.is_none() {
-                Some(self.read_children(entry)?)
-            } else {
-                None
-            };
-            let target: &mut Entry =
-                find_mut(&mut self.root, &at).ok_or_else(|| ExplorerError::NotFound(at.clone()))?;
-            if let Some(children) = children {
-                target.children = Some(children);
-            }
-            target.expanded = true;
-            let Some(next): Option<PathBuf> = target
-                .children()
-                .iter()
-                .find(|child: &&Entry| leads_to(child, path))
-                .map(|child: &Entry| child.path.clone())
-            else {
-                return Ok(None);
-            };
-            at = next;
+        if self.open_to(path)?.is_none() {
+            return Ok(None);
         }
         Ok(self
             .visible()
@@ -213,14 +194,14 @@ impl Explorer {
         Ok(expand_entry(&self.source, &mut self.root)?.saturating_sub(1))
     }
 
-    fn read_children(&self, parent: &Entry) -> Result<Vec<Entry>, ExplorerError> {
+    pub(crate) fn read_children(&self, parent: &Entry) -> Result<Vec<Entry>, ExplorerError> {
         read_children_from(&self.source, parent)
     }
 }
 
 /// Whether `path` lies under `child`: inside its folder, or, for a project
 /// of a solution, inside the project's folder.
-fn leads_to(child: &Entry, path: &Path) -> bool {
+pub(crate) fn leads_to(child: &Entry, path: &Path) -> bool {
     path.starts_with(&child.path)
         || (child.kind == EntryKind::Project
             && child

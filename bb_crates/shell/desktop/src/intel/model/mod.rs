@@ -61,6 +61,8 @@ pub(crate) struct Undrawn {
 pub(crate) struct IntelModel {
     /// The load.
     pub(crate) status: LoadStatus,
+    /// Counts started servers; a stopped one's late events are dropped.
+    pub(crate) server: u64,
     /// Projects Roslyn reported it could not load.
     pub(crate) failed_projects: Vec<PathBuf>,
     /// Questions in flight.
@@ -106,6 +108,7 @@ impl IntelModel {
     pub(crate) fn new(status: LoadStatus) -> Self {
         Self {
             status,
+            server: 0,
             failed_projects: Vec::new(),
             in_flight: InFlight::default(),
             diagnostics: Diags::default(),

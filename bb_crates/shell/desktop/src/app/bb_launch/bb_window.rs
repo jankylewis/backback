@@ -133,7 +133,10 @@ pub(crate) fn menus(workspace: bool) -> Vec<Menu> {
     ];
     if workspace {
         bar.push(crate::run::bb_debug::debug_menu());
-        bar.push(Menu::new("C#").items([MenuItem::action("Restart Server", crate::RestartServer)]));
+        bar.push(Menu::new("C#").items([
+            MenuItem::action("Restart Server", crate::RestartServer),
+            MenuItem::action("Reload Project", super::open::reload::ReloadProject),
+        ]));
     }
     bar.push(window_menu());
     bar

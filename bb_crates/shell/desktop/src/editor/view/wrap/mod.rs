@@ -168,6 +168,16 @@ pub(crate) fn reveal(tabs: &Tabs, line: usize, strategy: gpui::ScrollStrategy) {
     tabs.scroll().scroll_to_item(row, strategy);
 }
 
+/// The screen row that shows char `column` of `line`, and what it shows:
+/// with word wrap on, a later row of a long line (BB-TG readback pointer).
+pub(crate) fn spot(tab: &Tab, line: usize, column: usize) -> (usize, Part) {
+    let index: usize = tab
+        .wrap
+        .as_ref()
+        .map_or(line, |w: &Wrapped| w.rows.row_of(line, column));
+    (index, part(tab, index))
+}
+
 /// What screen row `index` of `tab` shows: a whole line, or a wrapped part.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct Part {
@@ -178,24 +188,28 @@ pub(crate) struct Part {
     pub(crate) last: bool,
 }
 
-/// Row `index` of `tab`: its wrapped part, or line `index` whole.
-pub(crate) fn part(tab: &Tab, index: usize) -> Part {
-    row(tab, index).map_or(
-        Part {
-            line: index,
+impl Part {
+    /// Line `line` on one row.
+    pub(crate) fn whole(line: usize) -> Self {
+        Self {
+            line,
             columns: 0..usize::MAX,
             indent: 0.0,
             first: true,
             last: true,
-        },
-        |r: Row| Part {
-            line: r.line,
-            columns: r.start..r.end,
-            indent: r.indent,
-            first: r.first,
-            last: r.last,
-        },
-    )
+        }
+    }
+}
+
+/// Row `index` of `tab`: its wrapped part, or line `index` whole.
+pub(crate) fn part(tab: &Tab, index: usize) -> Part {
+    row(tab, index).map_or(Part::whole(index), |r: Row| Part {
+        line: r.line,
+        columns: r.start..r.end,
+        indent: r.indent,
+        first: r.first,
+        last: r.last,
+    })
 }
 
 /// The chars `part` shows (no line break).

@@ -5,3 +5,4 @@ Index of this shelf; the hub-level `bb_INDEX.md` has the full table.
 | Entry | What |
 |---|---|
 | `BB_TG_025_CASK_REJECTED_A_VALID_LARGE_ZIP.md` | BB-TG-025 — Cask rejected a valid large ZIP |
+| `BB_TG_026_THE_READBACK_POINTER_MISSED_WRAPPED_ROWS.md` | BB-TG-026 — The readback pointer missed wrapped rows |
