@@ -30,3 +30,4 @@ Triage rows (signature and first check): `TRIAGE.md`.
 | BB-TG-024 | Screenshot of a visible bundle window failed | OBSERVED | none | Check Screen Recording permission and window lifetime; keep visual content unverified | `D2/S06/BB_TG_024_SCREENSHOT_OF_BUNDLE_WINDOW_FAILED.md` |
 | BB-TG-025 | Cask generator rejected a valid large ZIP | OBSERVED | none | Use `grep` without `-q` under `pipefail`; large-ZIP test reaches the signing check | `D2/S07/BB_TG_025_CASK_REJECTED_A_VALID_LARGE_ZIP.md` |
 | BB-TG-026 | Readback pointer aimed at a wrapped line's first row | FIXED | none | Fixed; before: test hover on short lines | `D2/S07/BB_TG_026_THE_READBACK_POINTER_MISSED_WRAPPED_ROWS.md` |
+| BB-TG-027 | Readback pointer misses right after `open:` | OBSERVED | none | `goto:` the line first | `D2/S07/BB_TG_027_THE_READBACK_POINTER_MISSES_UNTIL_A_GOTO.md` |

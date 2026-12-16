@@ -51,12 +51,14 @@ impl TestModel {
         project.error = None;
     }
 
-    pub(crate) fn record(&mut self, path: &Path, result: SpecResult) {
-        if let Some(project) = self.projects.get_mut(path) {
-            if let Some(slot) = project.specs.get_mut(&result.fqn) {
-                *slot = Some(result);
-            }
-        }
+    /// Keep `result`; `false` when its project never listed it (a run
+    /// from the source, BB-BUG-108): the caller lists the project, and the
+    /// result stays for the list's merge.
+    pub(crate) fn record(&mut self, path: &Path, result: SpecResult) -> bool {
+        let project: &mut ProjectTests = self.projects.entry(path.to_path_buf()).or_default();
+        let known: bool = project.assembly.is_some() && project.specs.contains_key(&result.fqn);
+        project.specs.insert(result.fqn.clone(), Some(result));
+        known
     }
 
     #[cfg(test)]
@@ -102,6 +104,21 @@ mod tests {
         assert_eq!(model.outcome(&project, "N.C.B"), None);
         assert_eq!(model.outcome(&project, "N.C.C"), None);
         assert_eq!(model.counts(&project), (0, 1, 0, 1));
+    }
+
+    /// BB-BUG-108: a test run by its source name before its project was
+    /// listed keeps its result; the caller lists, and the list keeps it.
+    #[test]
+    fn a_result_of_an_unlisted_test_is_kept_and_asks_for_a_list() {
+        let mut model: TestModel = TestModel::default();
+        let project: PathBuf = PathBuf::from("Fixture.csproj");
+        assert!(!model.record(&project, result("N.C.New", Outcome::Passed)));
+        model.merge(&project, listing(&["N.C.A", "N.C.New"]));
+        assert_eq!(model.outcome(&project, "N.C.New"), Some(Outcome::Passed));
+        assert!(
+            model.record(&project, result("N.C.A", Outcome::Failed)),
+            "listed"
+        );
     }
 
     fn listing(names: &[&str]) -> SpecList {

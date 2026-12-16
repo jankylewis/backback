@@ -179,8 +179,8 @@ fn run_batch(
                     });
             view.update_in(
                 cx,
-                |view: &mut ExplorerView, _: &mut Window, cx: &mut Context<ExplorerView>| {
-                    apply_reports(view, reports, cx);
+                |view: &mut ExplorerView, window: &mut Window, cx: &mut Context<ExplorerView>| {
+                    apply_reports(view, reports, window, cx);
                 },
             )
             .ok();
@@ -193,6 +193,7 @@ fn run_batch(
 fn apply_reports(
     view: &mut ExplorerView,
     reports: Vec<(PathBuf, Result<RunReport, String>)>,
+    window: &mut Window,
     cx: &mut Context<ExplorerView>,
 ) {
     view.tests.busy = None;
@@ -200,14 +201,21 @@ fn apply_reports(
     view.tests.running_specs.clear();
     for (path, result) in reports {
         match result {
-            Ok(report) => record_report(view, &path, report),
+            Ok(report) => {
+                // Run by its source name (BB-BUG-108): list it, result kept.
+                if !record_report(view, &path, report) {
+                    super::start_list(view, (path, false), window, cx);
+                }
+            }
             Err(error) => view.tests.message = Some(error),
         }
     }
     cx.notify();
 }
 
-fn record_report(view: &mut ExplorerView, path: &Path, report: RunReport) {
+/// Record `report`; `false` when a result was for a test its project never
+/// listed.
+fn record_report(view: &mut ExplorerView, path: &Path, report: RunReport) -> bool {
     let counts: (usize, usize, usize, usize) = report.counts();
     let written: std::fmt::Result = write!(
         view.tests.output,
@@ -223,12 +231,14 @@ fn record_report(view: &mut ExplorerView, path: &Path, report: RunReport) {
     }
     view.tests.output.push_str(&report.stdout);
     view.tests.output.push_str(&report.stderr);
+    let mut known: bool = true;
     for leaf in report.leaves {
         match leaf {
-            Leaf::Ran(result) => view.tests.model.record(path, result),
+            Leaf::Ran(result) => known &= view.tests.model.record(path, result),
             Leaf::Missing(name) => view.tests.message = Some(format!("Missing result: {name}")),
         }
     }
+    known
 }
 
 pub(crate) fn stop(view: &mut ExplorerView, cx: &mut Context<ExplorerView>) {

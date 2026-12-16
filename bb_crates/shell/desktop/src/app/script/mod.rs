@@ -52,6 +52,7 @@ pub(crate) async fn run(
         ["click", line, col] => bb_pointer::click(view, cx, (number(line), number(col)), false),
         ["cmdhover", line, col] => bb_pointer::hover(view, cx, (number(line), number(col)), true),
         ["cmdclick", line, col] => bb_pointer::click(view, cx, (number(line), number(col)), true),
+        ["rclick", line, col] => bb_pointer::right_click(view, cx, (number(line), number(col))),
         ["clickpast", line] => bb_pointer::click_past(view, cx, number(line)),
         ["pressat", x, y] => bb_pointer::press_at(cx, (pixels(x), pixels(y))),
         ["size"] => size(cx),

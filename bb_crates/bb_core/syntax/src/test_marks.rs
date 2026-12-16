@@ -13,6 +13,9 @@ pub struct TestMethod {
     /// The classes around it, outermost first, joined by `+` as a test's
     /// full name has them: `Outer+Inner`.
     pub class: String,
+    /// The namespace around it (block or file-scoped), empty when none: a
+    /// test's full name is `namespace.class.name` (BB-BUG-108).
+    pub namespace: String,
     /// Its source from the first attribute through its name: what the Tests
     /// filter also searches, so an ADO case id or a display name finds it.
     pub head: String,
@@ -72,6 +75,7 @@ fn test_method(node: Node<'_>, source: &Rope) -> Option<TestMethod> {
         end_line: node.end_position().row,
         name: node_text(name_node, source)?,
         class: classes(node, source),
+        namespace: namespace(node, source),
         head: head?,
     })
 }
@@ -96,6 +100,34 @@ fn classes(node: Node<'_>, source: &Rope) -> String {
     }
     names.reverse();
     names.join("+")
+}
+
+/// The namespaces around `node`, outermost first, joined by `.`; a
+/// file-scoped `namespace N;` is a sibling before the type, not a parent.
+fn namespace(node: Node<'_>, source: &Rope) -> String {
+    let mut names: Vec<String> = Vec::new();
+    let mut at: Option<Node<'_>> = node.parent();
+    while let Some(parent) = at {
+        if parent.kind() == "namespace_declaration" {
+            names.extend(
+                parent
+                    .child_by_field_name("name")
+                    .and_then(|n: Node<'_>| node_text(n, source)),
+            );
+        }
+        if parent.kind() == "compilation_unit" {
+            let mut cursor: TreeCursor<'_> = parent.walk();
+            let scoped: Option<String> = parent
+                .named_children(&mut cursor)
+                .find(|child: &Node<'_>| child.kind() == "file_scoped_namespace_declaration")
+                .and_then(|decl: Node<'_>| decl.child_by_field_name("name"))
+                .and_then(|n: Node<'_>| node_text(n, source));
+            names.extend(scoped);
+        }
+        at = parent.parent();
+    }
+    names.reverse();
+    names.join(".")
 }
 
 fn has_test_attribute(node: Node<'_>, source: &Rope) -> bool {
@@ -140,6 +172,7 @@ mod tests {
                     end_line: 1,
                     name: String::from("Pass"),
                     class: String::from("C"),
+                    namespace: String::new(),
                     head: String::from("[Test] void Pass"),
                 },
                 TestMethod {
@@ -147,6 +180,7 @@ mod tests {
                     end_line: 2,
                     name: String::from("Case"),
                     class: String::from("C"),
+                    namespace: String::new(),
                     head: String::from("[TestCase(1)] void Case"),
                 },
             ]
@@ -180,6 +214,11 @@ mod tests {
         assert_eq!((found[0].line, found[0].end_line), (5, 9));
         assert_eq!(found[0].name, "Smk_Green");
         assert_eq!(found[0].class, "Outer+Spec");
+        assert_eq!(found[0].namespace, "N", "file-scoped");
+        let block: &str = "namespace A { namespace B.C { class K { [Test] void T() {} } } }";
+        let tree: Tree = syntax.parse(block, None).unwrap();
+        let found_block: Vec<TestMethod> = test_methods(&tree, &Rope::from_str(block));
+        assert_eq!(found_block[0].namespace, "A.B.C");
         assert!(
             found[0].head.contains("[AdoCase(60574)]"),
             "{}",

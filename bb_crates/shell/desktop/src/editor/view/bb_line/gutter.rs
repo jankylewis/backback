@@ -7,6 +7,8 @@ use std::path::PathBuf;
 
 pub(crate) struct TestGutter {
     pub(crate) target: Option<(PathBuf, Fqn)>,
+    /// The test's declaration line: named from the source when unlisted.
+    pub(crate) line: usize,
 }
 
 /// The line number (on a red tag when the line has a breakpoint; a click
@@ -45,14 +47,14 @@ pub(super) fn gutter_cell(
                               window: &mut Window,
                               cx: &mut Context<ExplorerView>| {
                             cx.stop_propagation();
-                            if let Some((project, fqn)) = &test.target {
-                                crate::tests_panel::run_spec(
-                                    view,
-                                    project.clone(),
-                                    fqn.clone(),
-                                    window,
-                                    cx,
-                                );
+                            // BB-BUG-108: an unlisted test runs by its source name.
+                            let found: Option<(PathBuf, Fqn)> = test.target.clone().or_else(|| {
+                                view.tabs.active_tab().and_then(|tab: &crate::editor::Tab| {
+                                    super::super::chrome::test_marks::from_source(tab, test.line)
+                                })
+                            });
+                            if let Some((project, fqn)) = found {
+                                crate::tests_panel::run_spec(view, project, fqn, window, cx);
                             } else {
                                 crate::tests_panel::open(view, window, cx);
                             }

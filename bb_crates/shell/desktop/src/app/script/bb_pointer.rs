@@ -53,6 +53,28 @@ pub(super) fn click(
     });
 }
 
+/// A real right press on char `col` of `line`, as a person opens a menu.
+pub(super) fn right_click(
+    view: &WeakEntity<ExplorerView>,
+    cx: &mut AsyncWindowContext,
+    at: (usize, usize),
+) {
+    let _gone: gpui::Result<()> = cx.update(|window: &mut Window, cx: &mut gpui::App| {
+        if let Some(position) = pointer(view, window, cx, at, true) {
+            window.dispatch_event(
+                PlatformInput::MouseDown(gpui::MouseDownEvent {
+                    button: gpui::MouseButton::Right,
+                    position,
+                    modifiers: keys(false),
+                    click_count: 1,
+                    first_mouse: false,
+                }),
+                cx,
+            );
+        }
+    });
+}
+
 /// A real left press at window point (`x`, `y`): anywhere, such as the
 /// Explorer or a pane outside a popup (BB-TG-019).
 pub(super) fn press_at(cx: &mut AsyncWindowContext, (x, y): (f32, f32)) {
