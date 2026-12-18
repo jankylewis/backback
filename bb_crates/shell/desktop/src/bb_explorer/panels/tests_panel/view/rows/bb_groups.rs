@@ -138,6 +138,27 @@ pub(super) fn run_or_stop(
 /// The row under a project whose sources are newer than the build its rows
 /// came from (BB-BUG-105), on its own line so a long project row never
 /// hides it; Build builds, then lists again.
+/// While its Build runs (BB-FEAT-124): `⟳ Building <project>… <n>s`.
+pub(crate) fn building_row(
+    path: &std::path::Path,
+    started: std::time::Instant,
+    theme: Theme,
+) -> AnyElement {
+    let name: String = super::project_name(path);
+    let selector: String = format!("test-building-{name}");
+    let seconds: u64 = crate::tests_panel::build_seconds(started);
+    div()
+        .debug_selector(move || selector)
+        .min_h(px(24.0))
+        .px_2()
+        .pl_6()
+        .overflow_hidden()
+        .whitespace_nowrap()
+        .text_color(color(theme.accent))
+        .child(format!("⟳ Building {name}… {seconds}s"))
+        .into_any_element()
+}
+
 pub(crate) fn stale_row(path: PathBuf, theme: Theme, cx: &mut Context<ExplorerView>) -> AnyElement {
     let name: String = super::project_name(&path);
     let selector: String = format!("test-build-{name}");

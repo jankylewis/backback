@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 mod groups;
 mod menu;
 mod spec;
-pub(super) use groups::stale_row;
+pub(super) use groups::{building_row, stale_row};
 pub(crate) use menu::{menu as test_menu, TestMenu};
 pub(crate) use spec::open_spec;
 #[cfg(test)]

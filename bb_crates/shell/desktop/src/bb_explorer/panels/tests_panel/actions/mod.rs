@@ -7,6 +7,9 @@ pub(crate) use backend::{debug_host, DEBUG_TRX};
 mod runner;
 mod scan;
 pub(crate) use runner::{run_category, run_class, run_failed, run_project, run_spec, stop};
+pub(crate) use scan::build::seconds as build_seconds;
+#[cfg(test)]
+pub(crate) use scan::build::{begin as build_begin, end as build_end};
 pub(crate) use scan::find;
 
 use bb_dotnet::ProjectPath;
@@ -101,6 +104,7 @@ pub(crate) fn rebuild(
         cx.notify();
         return;
     }
+    scan::build::begin(view, &path, window, cx);
     start_list(view, (path, true), window, cx);
 }
 
@@ -158,6 +162,7 @@ fn apply_list(
     result: ListResult,
     cx: &mut Context<ExplorerView>,
 ) {
+    scan::build::end(view, path, &result);
     match result {
         Ok(list) => view.tests.model.merge(path, list),
         Err(error) => {

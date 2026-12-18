@@ -124,3 +124,73 @@ fn a_project_that_was_never_listed_shows_no_counts() {
         super::super::project_label("▸", "Tests", &model.projects()[path], model.counts(path));
     assert_eq!(listed, "▸ Tests (0 / 0 / 0 / 4)");
 }
+
+/// BB-FEAT-124 (headmate 2026-12-18): a Build shows it is building, in its
+/// row and the status bar; a list after it says what it found, and a failed
+/// build opens the Output box with the build's output.
+#[gpui::test]
+fn a_build_shows_its_progress_then_how_it_ended(cx: &mut TestAppContext) {
+    let (_dir, project, view, vcx): Rig<'_> = tree_window(cx);
+    let (building, at): (&'static str, std::path::PathBuf) =
+        ("test-building-Tests", project.clone());
+    vcx.update(|window: &mut gpui::Window, cx: &mut gpui::App| {
+        view.update(
+            cx,
+            |v: &mut ExplorerView, cx: &mut gpui::Context<ExplorerView>| {
+                crate::tests_panel::build_begin(v, &at, window, cx);
+            },
+        );
+    });
+    vcx.run_until_parked();
+    assert!(
+        vcx.debug_bounds(building).is_some(),
+        "the row says it builds"
+    );
+    assert!(
+        said(&view, vcx).starts_with("Building Tests"),
+        "{}",
+        said(&view, vcx)
+    );
+    view.update(
+        vcx,
+        |v: &mut ExplorerView, cx: &mut gpui::Context<ExplorerView>| {
+            crate::tests_panel::build_end(v, &project, &Ok(super::listing(&NAMES)));
+            cx.notify();
+        },
+    );
+    vcx.run_until_parked();
+    assert!(vcx.debug_bounds(building).is_none(), "done");
+    assert!(
+        said(&view, vcx).contains("tests listed"),
+        "{}",
+        said(&view, vcx)
+    );
+}
+
+fn said(view: &gpui::Entity<ExplorerView>, vcx: &mut gpui::VisualTestContext) -> String {
+    view.read_with(vcx, |v: &ExplorerView, _: &gpui::App| {
+        v.status.clone().unwrap_or_default()
+    })
+}
+
+/// BB-FEAT-124: a failed build opens the Output box with the build's output.
+#[gpui::test]
+fn a_failed_build_opens_the_output(cx: &mut TestAppContext) {
+    let (_dir, project, view, vcx): Rig<'_> = tree_window(cx);
+    let failed: String = String::from("dotnet build failed: the compiler stopped");
+    let again: std::path::PathBuf = project.clone();
+    vcx.update(|window: &mut gpui::Window, cx: &mut gpui::App| {
+        view.update(
+            cx,
+            |v: &mut ExplorerView, cx: &mut gpui::Context<ExplorerView>| {
+                crate::tests_panel::build_begin(v, &again, window, cx);
+                crate::tests_panel::build_end(v, &again, &Err(failed.clone()));
+            },
+        );
+    });
+    let (open, out): (bool, String) = view.read_with(vcx, |v: &ExplorerView, _: &gpui::App| {
+        (v.tests.output_open, v.tests.output.clone())
+    });
+    assert!(open && out == failed, "the Output box shows the build");
+    assert!(said(&view, vcx).contains("failed"), "{}", said(&view, vcx));
+}

@@ -56,7 +56,7 @@ pub(super) fn tree_window(cx: &mut TestAppContext) -> Rig<'_> {
     (dir, project, view, vcx)
 }
 
-fn listing(names: &[&str]) -> SpecList {
+pub(super) fn listing(names: &[&str]) -> SpecList {
     SpecList {
         project: String::from("Tests"),
         assembly: PathBuf::from("Tests.dll"),

@@ -3,10 +3,7 @@ use crate::editor::{Quit, Tabs};
 use crate::theme::{install_appearance_observer, resolved_theme};
 use crate::{ExplorerView, MoveDown, MoveLeft, MoveRight, MoveUp, Open, RestartServer};
 use bb_explorer::Explorer;
-use gpui::{
-    px, size, App, AppContext, Bounds, FocusHandle, KeyBinding, Window, WindowAppearance,
-    WindowBounds, WindowOptions,
-};
+use gpui::{px, size, App, AppContext, Bounds, FocusHandle, KeyBinding, Window, WindowAppearance};
 use std::{path::PathBuf, time::Instant};
 
 mod bb_window;
@@ -88,11 +85,7 @@ pub(crate) fn open_workspace(wanted: &Start, cx: &mut App) -> bool {
     recent::remember(&wanted.root);
     let bounds: Bounds<gpui::Pixels> = Bounds::centered(None, size(px(1000.0), px(700.0)), cx);
     let result: gpui::Result<gpui::WindowHandle<ExplorerView>> = cx.open_window(
-        WindowOptions {
-            window_bounds: Some(WindowBounds::Windowed(bounds)),
-            titlebar: Some(bb_window::titlebar(&wanted.root)),
-            ..Default::default()
-        },
+        bb_window::options(bounds, &wanted.root),
         |window: &mut Window, cx: &mut App| build_window(tree, wanted, start, window, cx),
     );
     if let Err(error) = &result {

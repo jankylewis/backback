@@ -52,3 +52,27 @@ pub(super) fn stop(view: &WeakEntity<ExplorerView>, cx: &mut AsyncWindowContext)
         },
     );
 }
+
+/// The Build of the project named `name` (its file stem), as its row's Build
+/// (BB-FEAT-124 readback).
+pub(super) fn build(view: &WeakEntity<ExplorerView>, cx: &mut AsyncWindowContext, name: &str) {
+    let _gone: gpui::Result<()> = view.update_in(
+        cx,
+        |v: &mut ExplorerView, window: &mut Window, cx: &mut Context<ExplorerView>| {
+            let found: Option<PathBuf> = v
+                .tests
+                .model
+                .projects()
+                .keys()
+                .find(|path: &&PathBuf| {
+                    path.file_stem()
+                        .is_some_and(|stem: &std::ffi::OsStr| stem == name)
+                })
+                .cloned();
+            match found {
+                Some(path) => crate::tests_panel::rebuild(v, path, window, cx),
+                None => eprintln!("bb_script no project named {name}"),
+            }
+        },
+    );
+}

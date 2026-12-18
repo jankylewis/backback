@@ -14,9 +14,10 @@ use std::path::{Path, PathBuf};
 use bb_dotnet::{Capability, ProjectInfo, ProjectPath};
 use bb_testkit::{ApexSettings, Fqn, Selection, SpecResult, StopFlag};
 
-pub(crate) use actions::open;
-pub(crate) use actions::{debug_host, find, DEBUG_TRX};
-pub(crate) use actions::{rebuild, toggle_project};
+#[cfg(test)]
+pub(crate) use actions::{build_begin, build_end};
+pub(crate) use actions::{build_seconds, rebuild, toggle_project};
+pub(crate) use actions::{debug_host, find, open, DEBUG_TRX};
 pub(crate) use actions::{run_category, run_class, run_failed, run_project, run_spec, stop};
 pub(crate) use model::TestModel;
 pub(crate) use view::{open_spec, panel, test_menu, TestMenu};
