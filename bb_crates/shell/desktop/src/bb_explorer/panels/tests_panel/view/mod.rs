@@ -54,7 +54,9 @@ fn project_rows(
             (theme, running),
             cx,
         ));
-        if project.stale {
+        if let Some(started) = project.building {
+            rows.push(rows::building_row(path, started, theme));
+        } else if project.stale {
             rows.push(rows::stale_row(path.clone(), theme, cx));
         }
         if project.expanded {

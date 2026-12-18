@@ -7,6 +7,7 @@ Cabinet of drawers D5 to D8; the hub-level `bb_INDEX.md` has the full table.
 | `D5/` | shelves S16 to S19 |
 | `D6/` | shelves S20 to S23 |
 | `D7/` | shelves S24 to S27 |
+| `D8/` | shelves S28 to S31 |
 
 ## Entries
 
@@ -60,3 +61,4 @@ Cabinet of drawers D5 to D8; the hub-level `bb_INDEX.md` has the full table.
 | BB-BUG-106 | The hover opened on spaces, strings and empty room | FIXED | hover asked at the nearest column, strings included | yes | `D7/S27/BB_BUG_106_THE_HOVER_OPENED_ON_SPACES_STRINGS_AND_EMPTY_ROOM.md` |
 | BB-BUG-107 | A git switch left Roslyn and the tests on the old code | FIXED | reload took tabs and Explorer only, not Roslyn or tests | yes | `D7/S27/BB_BUG_107_A_GIT_SWITCH_LEFT_ROSLYN_AND_THE_TESTS_ON_THE_OLD_CODE.md` |
 | BB-BUG-108 | A right-click in an unlisted test opened TESTS, not Run and Debug | FIXED | menu needed a listed test; else the panel opened | yes | `D7/S27/BB_BUG_108_A_RIGHT_CLICK_IN_AN_UNLISTED_TEST_OPENED_TESTS_NOT_RUN_AND_DEBUG.md` |
+| BB-BUG-109 | A quick double click on back or forward zoomed the window | FIXED | AppKit owned the title bar region | yes | `D8/S28/BB_BUG_109_A_QUICK_DOUBLE_CLICK_ON_BACK_OR_FORWARD_ZOOMED_THE_WINDOW.md` |

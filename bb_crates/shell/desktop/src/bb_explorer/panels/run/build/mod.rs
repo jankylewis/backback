@@ -87,7 +87,7 @@ fn launch(
     .detach();
 }
 
-pub(super) fn finish(view: &mut ExplorerView, result: Result<Vec<Issue>, String>) {
+pub(crate) fn finish(view: &mut ExplorerView, result: Result<Vec<Issue>, String>) {
     let found: Vec<Issue> = match result {
         Ok(found) => found,
         Err(error) => {

@@ -20,6 +20,8 @@ pub(crate) struct ProjectTests {
     pub(crate) assembly: Option<PathBuf>,
     /// Sources changed since that assembly was built (BB-BUG-105).
     pub(crate) stale: bool,
+    /// When its Build began, while it builds (BB-FEAT-124).
+    pub(crate) building: Option<std::time::Instant>,
 }
 
 impl TestModel {

@@ -69,6 +69,21 @@ pub(crate) fn window_menu() -> Menu {
 
 /// The system bar is hidden: backback draws its own, with Back / Forward
 /// (BB-FEAT-090); the window buttons sit inside it.
+/// A workspace window: its own title bar (BB-FEAT-090), which it drags and
+/// zooms itself, so `AppKit` must not: a double click on ← or → zoomed the
+/// window (BB-BUG-109).
+pub(crate) fn options(
+    bounds: gpui::Bounds<gpui::Pixels>,
+    root: &std::path::Path,
+) -> gpui::WindowOptions {
+    gpui::WindowOptions {
+        window_bounds: Some(gpui::WindowBounds::Windowed(bounds)),
+        titlebar: Some(titlebar(root)),
+        app_owns_titlebar_drag: true,
+        ..Default::default()
+    }
+}
+
 pub(crate) fn titlebar(root: &std::path::Path) -> gpui::TitlebarOptions {
     gpui::TitlebarOptions {
         title: Some(title(root).into()),
@@ -170,5 +185,24 @@ pub(crate) fn status_line(view: &crate::ExplorerView) -> String {
         String::from("C#")
     } else {
         format!("C# · {label}")
+    }
+}
+
+#[cfg(test)]
+mod title_tests {
+    /// BB-BUG-109: the window owns its title bar's drag and double click,
+    /// so a double click on an arrow is never `AppKit`'s zoom.
+    #[test]
+    fn the_workspace_window_owns_its_title_bar_clicks() {
+        let bounds: gpui::Bounds<gpui::Pixels> = gpui::Bounds::new(
+            gpui::point(gpui::px(0.0), gpui::px(0.0)),
+            gpui::size(gpui::px(800.0), gpui::px(600.0)),
+        );
+        let options: gpui::WindowOptions =
+            super::options(bounds, std::path::Path::new("/tmp/MbTx"));
+        assert!(options.app_owns_titlebar_drag);
+        assert!(options
+            .titlebar
+            .is_some_and(|t: gpui::TitlebarOptions| t.appears_transparent));
     }
 }
