@@ -1,4 +1,5 @@
-//! A test's right-click menu, as Rider's: Run and Debug. A press outside
+//! The right-click menu, as Rider's: a test's Run and Debug, and in the
+//! editor's C# code Find Usages and its kin (BB-FEAT-125). A press outside
 //! closes it; picking an item closes it and does it. While the debugger runs
 //! a test, its row's red ■ stops it (BB-FEAT-081).
 
@@ -10,19 +11,23 @@ use gpui::{anchored, deferred, div, prelude::*, AnyElement, Context, Window};
 
 use crate::{color, ExplorerView};
 
-/// The open menu: which test, and where the right-click was.
+/// The open menu: the test it runs if any, whether it holds the code items,
+/// and where the right-click was.
 #[derive(Clone, Debug)]
 pub(crate) struct TestMenu {
-    pub(crate) path: PathBuf,
-    pub(crate) fqn: Fqn,
+    pub(crate) test: Option<(PathBuf, Fqn)>,
+    pub(crate) code: bool,
     pub(crate) at: gpui::Point<gpui::Pixels>,
 }
+
+type CodePick = crate::editor::code_menu::CodePick;
 
 /// What a menu item does.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Pick {
     Run,
     Debug,
+    Code(CodePick),
 }
 
 /// `row` opens the menu of the test at `path`, `fqn` on a right-click.
@@ -39,8 +44,8 @@ pub(super) fn on_right_click(
                   _: &mut Window,
                   cx: &mut Context<ExplorerView>| {
                 view.tests.menu = Some(TestMenu {
-                    path: path.clone(),
-                    fqn: fqn.clone(),
+                    test: Some((path.clone(), fqn.clone())),
+                    code: false,
                     at: event.position,
                 });
                 cx.stop_propagation();
@@ -57,24 +62,32 @@ pub(crate) fn menu(
     cx: &mut Context<ExplorerView>,
 ) -> Option<AnyElement> {
     let open: &TestMenu = view.tests.menu.as_ref()?;
-    let body: gpui::Stateful<gpui::Div> = div()
-        .id("test-menu")
-        .debug_selector(|| "test-menu".to_owned())
-        .py_1()
-        .min_w(gpui::px(140.0))
-        .bg(color(theme.overlay))
-        .text_color(color(theme.text))
-        .on_mouse_down_out(cx.listener(
-            |view: &mut ExplorerView,
-             _: &gpui::MouseDownEvent,
-             _: &mut Window,
-             cx: &mut Context<ExplorerView>| {
-                view.tests.menu = None;
-                cx.notify();
-            },
-        ))
-        .child(item("run", "▶ Run", Pick::Run, theme, cx))
-        .child(item("debug", "Debug", Pick::Debug, theme, cx));
+    let body: gpui::Stateful<gpui::Div> =
+        div()
+            .id("test-menu")
+            .debug_selector(|| "test-menu".to_owned())
+            .py_1()
+            .min_w(gpui::px(140.0))
+            .bg(color(theme.overlay))
+            .text_color(color(theme.text))
+            .on_mouse_down_out(cx.listener(
+                |view: &mut ExplorerView,
+                 _: &gpui::MouseDownEvent,
+                 _: &mut Window,
+                 cx: &mut Context<ExplorerView>| {
+                    view.tests.menu = None;
+                    cx.notify();
+                },
+            ))
+            .when(open.test.is_some(), |body: gpui::Stateful<gpui::Div>| {
+                body.child(item("run", "▶ Run", Pick::Run, theme, cx))
+                    .child(item("debug", "Debug", Pick::Debug, theme, cx))
+            })
+            .when(open.code, |body: gpui::Stateful<gpui::Div>| {
+                body.children(crate::editor::code_menu::PICKS.map(|pick: CodePick| {
+                    item(pick.key(), pick.label(), Pick::Code(pick), theme, cx)
+                }))
+            });
     Some(
         deferred(anchored().position(open.at).child(body.occlude()))
             .with_priority(2)
@@ -101,15 +114,19 @@ fn item(
                   _: &gpui::ClickEvent,
                   window: &mut Window,
                   cx: &mut Context<ExplorerView>| {
-                if let Some(open) = view.tests.menu.take() {
-                    match pick {
-                        Pick::Run => {
-                            crate::tests_panel::run_spec(view, open.path, open.fqn, window, cx);
-                        }
-                        Pick::Debug => crate::run::bb_debug::session::control::debug_test(
-                            view, open.path, open.fqn, window, cx,
-                        ),
+                let test: Option<(PathBuf, Fqn)> =
+                    view.tests.menu.take().and_then(|open: TestMenu| open.test);
+                match (pick, test) {
+                    (Pick::Code(code), _) => code.act(view),
+                    (Pick::Run, Some((path, fqn))) => {
+                        crate::tests_panel::run_spec(view, path, fqn, window, cx);
                     }
+                    (Pick::Debug, Some((path, fqn))) => {
+                        crate::run::bb_debug::session::control::debug_test(
+                            view, path, fqn, window, cx,
+                        );
+                    }
+                    (Pick::Run | Pick::Debug, None) => {}
                 }
                 cx.notify();
             },

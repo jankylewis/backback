@@ -5,6 +5,7 @@ mod view;
 
 #[cfg(test)]
 pub(crate) use view::pane_tests;
+pub(crate) use view::test_marks::code_menu;
 
 pub(crate) use bb_tabs::tab::untitled::{on_new_file, NewFile};
 pub(crate) use bb_tabs::{

@@ -76,3 +76,21 @@ pub(super) fn build(view: &WeakEntity<ExplorerView>, cx: &mut AsyncWindowContext
         },
     );
 }
+
+/// Pick the open menu's code item `key` (BB-FEAT-125 readback), as its click.
+pub(super) fn menu_pick(view: &WeakEntity<ExplorerView>, cx: &mut AsyncWindowContext, key: &str) {
+    let _gone: gpui::Result<()> = view.update_in(
+        cx,
+        |v: &mut ExplorerView, _: &mut Window, cx: &mut Context<ExplorerView>| {
+            let pick: Option<crate::editor::code_menu::CodePick> = crate::editor::code_menu::PICKS
+                .into_iter()
+                .find(|p: &crate::editor::code_menu::CodePick| p.key() == key);
+            match (v.tests.menu.take(), pick) {
+                (Some(_), Some(pick)) => pick.act(v),
+                (None, _) => eprintln!("bb_script no menu open"),
+                (Some(_), None) => eprintln!("bb_script no menu item {key}"),
+            }
+            cx.notify();
+        },
+    );
+}

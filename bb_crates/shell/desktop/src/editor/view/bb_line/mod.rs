@@ -92,7 +92,7 @@ pub(super) fn line_row(
     };
     row_frame(row, (current, stopped), (theme, fonts.line_height()), cx)
         .map(|el: gpui::Stateful<gpui::Div>| {
-            crate::editor::view::test_marks::on_right_click(el, index, cx)
+            crate::editor::view::test_marks::on_right_click(el, (index, row), cx)
         })
         .map(|el: gpui::Stateful<gpui::Div>| gutter::arrow_drop(el, index, theme, cx))
         .child(gutter)

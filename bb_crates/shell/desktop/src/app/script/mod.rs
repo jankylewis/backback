@@ -68,6 +68,7 @@ pub(crate) async fn run(
         ["testrun", name] => test_steps::run(view, cx, name),
         ["teststop"] => test_steps::stop(view, cx),
         ["testbuild", name] => test_steps::build(view, cx, name),
+        ["menupick", key] => test_steps::menu_pick(view, cx, key),
         ["open", relative] => open(view, cx, relative),
         ["tabmenu", n, row] => tab_menu(view, cx, number(n), row),
         _ => return false,

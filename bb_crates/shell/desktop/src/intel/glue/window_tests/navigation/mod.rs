@@ -3,6 +3,7 @@
 //! and Show Call Hierarchy (`callers`).
 
 mod callers;
+mod code_menu;
 #[path = "bb_definition.rs"]
 mod definition;
 mod implementation;
