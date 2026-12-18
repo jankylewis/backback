@@ -8,6 +8,9 @@ use bb_testkit::Fqn;
 use gpui::InteractiveElement;
 use std::path::PathBuf;
 
+#[path = "bb_code_menu.rs"]
+pub(crate) mod code_menu;
+
 pub(crate) fn target(view: &ExplorerView, tab: &Tab, line: usize) -> Option<(PathBuf, Fqn)> {
     let name: &str = tab
         .test_methods
@@ -47,13 +50,13 @@ fn holding(tab: &Tab, line: usize) -> Option<usize> {
         .map(|method: &bb_syntax::TestMethod| method.line)
 }
 
-/// `row` (editor line `line`) opens its test's Run / Debug menu on a
-/// right-click, listed or not (BB-BUG-108): before the project is listed,
-/// or when its last build lacks the test, the name comes from the source and
-/// Run builds first.
+/// A right-click on document line `line`, drawn at screen row `row`, puts the caret on the clicked char and
+/// opens the editor's menu: Run and Debug inside a test (BB-FEAT-084, listed
+/// or not: BB-BUG-108), and in C# code Find Usages, Go to Definition, Go to
+/// Implementation and Rename (BB-FEAT-125).
 pub(crate) fn on_right_click(
     row: gpui::Stateful<gpui::Div>,
-    line: usize,
+    (line, at_row): (usize, usize),
     cx: &mut gpui::Context<ExplorerView>,
 ) -> gpui::Stateful<gpui::Div> {
     row.on_mouse_down(
@@ -61,28 +64,26 @@ pub(crate) fn on_right_click(
         cx.listener(
             move |view: &mut ExplorerView,
                   event: &gpui::MouseDownEvent,
-                  _: &mut gpui::Window,
+                  window: &mut gpui::Window,
                   cx: &mut gpui::Context<ExplorerView>| {
                 let Some(tab): Option<&Tab> = view.tabs.active_tab() else {
                     return;
                 };
-                let Some(declared): Option<usize> = holding(tab, line) else {
-                    return;
-                };
-                cx.stop_propagation();
-                let found: Option<(PathBuf, Fqn)> =
-                    target(view, tab, declared).or_else(|| from_source(tab, declared));
-                if let Some((path, fqn)) = found {
-                    view.tests.menu = Some(crate::tests_panel::TestMenu {
-                        path,
-                        fqn,
-                        at: event.position,
+                let code: bool = code_menu::serves(&tab.path);
+                let test: Option<(PathBuf, Fqn)> =
+                    holding(tab, line).and_then(|declared: usize| {
+                        target(view, tab, declared).or_else(|| from_source(tab, declared))
                     });
-                } else {
-                    view.status = Some(String::from(
-                        "No project (.csproj) holds this file: nothing to run",
-                    ));
+                if !code && test.is_none() {
+                    return;
                 }
+                cx.stop_propagation();
+                caret_under(view, at_row, f32::from(event.position.x), window, cx);
+                view.tests.menu = Some(crate::tests_panel::TestMenu {
+                    test,
+                    code,
+                    at: event.position,
+                });
                 cx.notify();
             },
         ),
@@ -124,4 +125,26 @@ fn csproj(dir: &std::path::Path) -> Option<PathBuf> {
         .collect();
     found.sort();
     found.into_iter().next()
+}
+
+/// The caret onto the char under the mouse (a left click takes the nearest
+/// gap; a right-click names the word clicked), the editor focused.
+fn caret_under(
+    view: &mut ExplorerView,
+    row: usize,
+    x: f32,
+    window: &mut gpui::Window,
+    cx: &mut gpui::Context<ExplorerView>,
+) {
+    let fonts: bb_ui::Typography = crate::settings::typography(cx);
+    let at: Option<bb_text::CharIdx> =
+        crate::editor::input::char_at(view, row, x, (window, &fonts), true)
+            .or_else(|| crate::editor::input::char_at(view, row, x, (window, &fonts), false));
+    view.intel.dismiss();
+    if let (Some(document), Some(at)) = (view.tabs.active_mut(), at) {
+        if let Err(error) = document.move_to(at, false) {
+            view.status = Some(error.to_string());
+        }
+    }
+    window.focus(&view.editor_focus, cx);
 }

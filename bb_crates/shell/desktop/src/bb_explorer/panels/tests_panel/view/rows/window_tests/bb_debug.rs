@@ -68,7 +68,8 @@ fn a_right_click_in_a_test_method_in_the_editor_offers_run_and_debug(cx: &mut Te
         v.tests
             .menu
             .as_ref()
-            .map(|m: &crate::tests_panel::TestMenu| m.fqn.as_str().to_owned())
+            .and_then(|m: &crate::tests_panel::TestMenu| m.test.as_ref())
+            .map(|(_, fqn): &(std::path::PathBuf, bb_testkit::Fqn)| fqn.as_str().to_owned())
     });
     assert_eq!(picked.as_deref(), Some("Sample.Auth.OutcomeSpec.Fails"));
     assert!(shown(vcx, "test-menu-run") && shown(vcx, "test-menu-debug"));
@@ -83,7 +84,7 @@ fn a_right_click_in_a_test_method_in_the_editor_offers_run_and_debug(cx: &mut Te
 
 /// BB-BUG-074: the menu opens only inside a test method (its attribute
 /// through its body): a right-click on the class's brace after the last
-/// test opens nothing, and nothing else opens instead.
+/// test opens no Run / Debug (only the C# code items, BB-FEAT-125).
 #[gpui::test]
 fn a_right_click_outside_a_test_method_opens_no_test_menu(cx: &mut TestAppContext) {
     let (dir, _project, view, vcx): Rig<'_> = tree_window(cx);
@@ -146,11 +147,13 @@ fn menu(
     vcx.run_until_parked();
     view.update(
         vcx,
-        |v: &mut ExplorerView, _: &mut gpui::Context<ExplorerView>| {
+        |v: &mut ExplorerView, cx: &mut gpui::Context<ExplorerView>| {
+            cx.notify();
             v.tests
                 .menu
                 .take()
-                .map(|m: crate::tests_panel::TestMenu| m.fqn.as_str().to_owned())
+                .and_then(|m: crate::tests_panel::TestMenu| m.test)
+                .map(|(_, fqn): (std::path::PathBuf, bb_testkit::Fqn)| fqn.as_str().to_owned())
         },
     )
 }

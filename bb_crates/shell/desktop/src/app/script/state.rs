@@ -126,7 +126,12 @@ fn tests_line(v: &ExplorerView) {
         .tests
         .menu
         .as_ref()
-        .map(|m: &crate::tests_panel::TestMenu| m.fqn.as_str());
+        .map(|m: &crate::tests_panel::TestMenu| {
+            m.test.as_ref().map_or(
+                "code",
+                |(_, fqn): &(std::path::PathBuf, bb_testkit::Fqn)| fqn.as_str(),
+            )
+        });
     eprintln!("bb_tests_state projects={} discovered={discovered} loading={loading} stale={stale} busy={} running={running} message={:?} side={:?} menu={menu:?}",
         v.tests.model.projects().len(), v.tests.busy.is_some(), v.tests.message, v.tests.side);
 }
