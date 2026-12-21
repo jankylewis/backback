@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 use bb_dotnet::testing::TestPlatform;
 use bb_dotnet::{Capability, ProjectInfo, ProjectPath, Sdk};
 
-use super::{assembly_of, build, Finished, StopFlag, Workspace};
+use super::{assembly_of, build, Finished, RunHandle, Workspace};
 use crate::bb_engine::{Deadlines, Selection, TestBackend};
 use crate::model::{Configuration, SpecList};
 use crate::TestkitError;
@@ -27,7 +27,7 @@ pub struct DotnetBackend {
     pub(crate) settings: Option<PathBuf>,
     pub(crate) deadlines: Deadlines,
     pub(crate) build_first: bool,
-    pub(crate) stop: Option<StopFlag>,
+    pub(crate) stop: Option<RunHandle>,
 }
 
 impl DotnetBackend {
@@ -65,7 +65,7 @@ impl DotnetBackend {
 }
 
 impl TestBackend for DotnetBackend {
-    fn with_stop(&self, stop: StopFlag) -> Self {
+    fn with_stop(&self, stop: RunHandle) -> Self {
         let mut backend: Self = self.clone();
         backend.stop = Some(stop);
         backend

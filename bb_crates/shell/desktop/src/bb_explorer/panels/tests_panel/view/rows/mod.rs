@@ -111,7 +111,7 @@ pub(super) fn spec_rows(
         rows.push(spec::spec_row(
             path.to_path_buf(),
             fqn.clone(),
-            (result.as_ref(), run),
+            (result.as_ref(), run, view.tests.live.seconds()),
             theme,
             cx,
         ));

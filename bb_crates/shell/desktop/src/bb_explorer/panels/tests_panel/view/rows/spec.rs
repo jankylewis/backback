@@ -51,12 +51,18 @@ fn spec_display(
 pub(super) fn spec_row(
     path: PathBuf,
     fqn: Fqn,
-    (result, run): (Option<&SpecResult>, super::menu::Run),
+    (result, run, seconds): (Option<&SpecResult>, super::menu::Run, u64),
     theme: Theme,
     cx: &mut Context<ExplorerView>,
 ) -> AnyElement {
     let running: bool = run == super::menu::Run::Running;
-    let (icon, label, ink): (&str, String, bb_ui::Rgb) = spec_display(&fqn, result, running, theme);
+    let (icon, shown, ink): (&str, String, bb_ui::Rgb) = spec_display(&fqn, result, running, theme);
+    // How long it has run so far (BB-FEAT-127).
+    let label: String = if running {
+        format!("{shown} · {seconds}s")
+    } else {
+        shown
+    };
     let select_path: PathBuf = path.clone();
     let select_fqn: Fqn = fqn.clone();
     let debug_name: String = format!("test-spec-{}", fqn.as_str());

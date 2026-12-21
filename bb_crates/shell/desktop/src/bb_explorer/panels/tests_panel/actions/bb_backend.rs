@@ -1,7 +1,7 @@
 use bb_dotnet::ProjectPath;
 use bb_testkit::{
-    run_with_stop, ApexBackend, ApexSettings, Configuration, DotnetBackend, RunReport, Selection,
-    StopFlag, Workspace,
+    run_with_stop, ApexBackend, ApexSettings, Configuration, DotnetBackend, RunHandle, RunReport,
+    Selection, Workspace,
 };
 use std::path::{Path, PathBuf};
 
@@ -12,7 +12,7 @@ pub(super) fn run_in_thread(
     root: PathBuf,
     settings: Option<PathBuf>,
     requests: Vec<(PathBuf, Selection)>,
-    stop: StopFlag,
+    stop: RunHandle,
 ) -> tokio::sync::oneshot::Receiver<Reports> {
     let (send, receive): (
         tokio::sync::oneshot::Sender<Reports>,
@@ -29,7 +29,7 @@ pub(super) fn run_reports(
     root: &Path,
     settings: Option<&Path>,
     requests: Vec<(PathBuf, Selection)>,
-    stop: &StopFlag,
+    stop: &RunHandle,
 ) -> Reports {
     let mut reports: Reports = Vec::new();
     for (path, selection) in requests {
@@ -53,7 +53,7 @@ pub(super) fn execute(
     path: &Path,
     selection: &Selection,
     settings_override: Option<PathBuf>,
-    stop: StopFlag,
+    stop: RunHandle,
 ) -> Result<RunReport, String> {
     let project: ProjectPath = ProjectPath::from_path(path.to_path_buf());
     let rt: tokio::runtime::Runtime = super::runtime()?;

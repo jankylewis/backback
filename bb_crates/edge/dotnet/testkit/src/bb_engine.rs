@@ -8,7 +8,7 @@ use std::time::Duration;
 
 use bb_dotnet::ProjectPath;
 
-use crate::backend::{Finished, StopFlag, TempDir};
+use crate::backend::{Finished, RunHandle, TempDir};
 use crate::model::{Category, Fqn, Leaf, RunReport, SpecList, SpecResult};
 use crate::parse::parse_trx;
 use crate::TestkitError;
@@ -47,7 +47,7 @@ pub struct Selection {
 pub trait TestBackend {
     /// Copy this backend with a stop signal for its process calls.
     #[must_use]
-    fn with_stop(&self, stop: StopFlag) -> Self;
+    fn with_stop(&self, stop: RunHandle) -> Self;
     /// A short name for messages (`apex`, `vstest`, `mtp`).
     fn name(&self) -> &'static str;
 
@@ -119,7 +119,7 @@ pub async fn run_with_stop<B: TestBackend + Sync>(
     backend: &B,
     project: &ProjectPath,
     selection: &Selection,
-    stop: StopFlag,
+    stop: RunHandle,
 ) -> Result<RunReport, TestkitError> {
     run(&backend.with_stop(stop), project, selection).await
 }

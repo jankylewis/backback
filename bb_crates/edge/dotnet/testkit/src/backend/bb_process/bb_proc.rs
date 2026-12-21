@@ -7,11 +7,11 @@ use std::process::{ExitStatus, Stdio};
 use std::time::{Duration, Instant};
 
 use bb_process::OwnedGroup;
-use tokio::io::{AsyncRead, AsyncReadExt};
+use tokio::io::{AsyncBufReadExt, AsyncRead, BufReader};
 use tokio::process::{Child, Command};
 use tokio::task::JoinHandle;
 
-use super::StopFlag;
+use super::RunHandle;
 use crate::TestkitError;
 
 /// Lines of error output kept in a [`TestkitError::Failed`].
@@ -28,7 +28,7 @@ pub struct Call {
     pub cwd: PathBuf,
     /// Extra environment variables.
     pub env: Vec<(String, String)>,
-    stop: Option<StopFlag>,
+    stop: Option<RunHandle>,
 }
 
 /// What a finished process left.
@@ -64,7 +64,7 @@ impl Call {
     }
 
     #[must_use]
-    pub fn stoppable(mut self, stop: StopFlag) -> Self {
+    pub fn stoppable(mut self, stop: RunHandle) -> Self {
         self.stop = Some(stop);
         self
     }
@@ -117,8 +117,10 @@ impl Call {
             .id()
             .and_then(NonZeroU32::new)
             .map(OwnedGroup::register);
-        let stdout: JoinHandle<Vec<u8>> = tokio::spawn(read_all(child.stdout.take()));
-        let stderr: JoinHandle<Vec<u8>> = tokio::spawn(read_all(child.stderr.take()));
+        let stdout: JoinHandle<Vec<u8>> =
+            tokio::spawn(read_all(child.stdout.take(), self.stop.clone()));
+        let stderr: JoinHandle<Vec<u8>> =
+            tokio::spawn(read_all(child.stderr.take(), self.stop.clone()));
         let status: ExitStatus = tokio::select! {
             waited = child.wait() => waited.map_err(|source: std::io::Error| self.spawn_error(source))?,
             () = tokio::time::sleep(deadline) => {
@@ -190,18 +192,33 @@ impl Call {
     }
 }
 
-async fn wait_stop(stop: Option<&StopFlag>) {
+async fn wait_stop(stop: Option<&RunHandle>) {
     match stop {
         Some(flag) => flag.wait().await,
         None => std::future::pending::<()>().await,
     }
 }
 
-async fn read_all<R: AsyncRead + Unpin>(pipe: Option<R>) -> Vec<u8> {
+/// All of `pipe`, read line by line; each line also goes to `live` as it
+/// comes, so the app shows a run's output before it ends (BB-FEAT-127).
+async fn read_all<R: AsyncRead + Unpin>(pipe: Option<R>, live: Option<RunHandle>) -> Vec<u8> {
     let mut bytes: Vec<u8> = Vec::new();
-    if let Some(mut pipe) = pipe {
+    let Some(pipe): Option<R> = pipe else {
+        return bytes;
+    };
+    let mut reader: BufReader<R> = BufReader::new(pipe);
+    loop {
+        let start: usize = bytes.len();
         // A pipe that breaks keeps what was read so far; the exit code tells the rest.
-        let _read: std::io::Result<usize> = pipe.read_to_end(&mut bytes).await;
+        match reader.read_until(b'\n', &mut bytes).await {
+            Ok(0) | Err(_) => break,
+            Ok(_) => {}
+        }
+        if let Some(handle) = &live {
+            let text: std::borrow::Cow<'_, str> =
+                String::from_utf8_lossy(bytes.get(start..).unwrap_or_default());
+            handle.push_line(text.trim_end_matches(['\n', '\r']));
+        }
     }
     bytes
 }

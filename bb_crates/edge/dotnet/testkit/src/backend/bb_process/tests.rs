@@ -72,7 +72,7 @@ async fn stop_kills_the_runner_and_its_child() {
         std::env::temp_dir().join(format!("bb-stop-tree-{}.txt", std::process::id()));
     let _fresh: std::io::Result<()> = std::fs::remove_file(&pids);
     let script: String = format!("sleep 30 & echo $! >> {}; wait", pids.display());
-    let stop: crate::StopFlag = crate::StopFlag::new();
+    let stop: crate::RunHandle = crate::RunHandle::new();
     let call: Call = Call::new("sh", &std::env::temp_dir())
         .args(["-c", script.as_str()])
         .stoppable(stop.clone());
@@ -126,4 +126,62 @@ async fn a_dotnet_build_through_a_call_compiles_in_its_own_process() {
             && !compiles.contains("CompilerServer: server"),
         "{compiles}"
     );
+}
+
+/// BB-FEAT-127: a line shows in the handle while the process still runs,
+/// from either pipe; the process goes on only once the test saw it.
+#[tokio::test]
+async fn output_lines_reach_the_handle_before_the_process_ends() {
+    let gate: PathBuf =
+        std::env::temp_dir().join(format!("bb-live-gate-{}.txt", std::process::id()));
+    let _gone: std::io::Result<()> = std::fs::remove_file(&gate);
+    let handle: RunHandle = RunHandle::new();
+    let mut call: Call = Call::new("sh", &std::env::temp_dir())
+        .args([
+            "-c",
+            "echo '[step] one' >&2; while [ ! -f \"$BB_GATE\" ]; do sleep 0.02; done; echo two",
+        ])
+        .stoppable(handle.clone());
+    call.env
+        .push(("BB_GATE".into(), gate.display().to_string()));
+    let task: tokio::task::JoinHandle<Result<Finished, TestkitError>> =
+        tokio::spawn(async move { call.finish(Duration::from_secs(30)).await });
+    let started: std::time::Instant = std::time::Instant::now();
+    let (first, seen): (Vec<String>, usize) = loop {
+        let got: (Vec<String>, usize) = handle.lines_since(0);
+        if !got.0.is_empty() || started.elapsed() > Duration::from_secs(10) {
+            break got;
+        }
+        tokio::time::sleep(Duration::from_millis(10)).await;
+    };
+    assert_eq!(first, vec!["[step] one".to_owned()]);
+    assert!(!task.is_finished(), "the line came while the process ran");
+    std::fs::write(&gate, "go").unwrap();
+    let done: Finished = task.await.unwrap().unwrap();
+    assert_eq!(
+        done.stdout, "two\n",
+        "the report still holds the whole output"
+    );
+    assert_eq!(handle.lines_since(seen), (vec!["two".to_owned()], 2));
+    let _cleaned: std::io::Result<()> = std::fs::remove_file(&gate);
+}
+
+/// A handle keeps the newest lines only; the count still counts every line.
+#[test]
+fn a_handle_keeps_the_newest_lines() {
+    let handle: RunHandle = RunHandle::new();
+    for n in 0..super::super::handle::LIVE_LINES + 3 {
+        handle.push_line(&n.to_string());
+    }
+    let (lines, total): (Vec<String>, usize) = handle.lines_since(0);
+    assert_eq!(
+        (lines.len(), total),
+        (
+            super::super::handle::LIVE_LINES,
+            super::super::handle::LIVE_LINES + 3
+        )
+    );
+    assert_eq!(lines.first().map(String::as_str), Some("3"));
+    let (tail, _): (Vec<String>, usize) = handle.lines_since(total - 1);
+    assert_eq!(tail, vec![(total - 1).to_string()]);
 }

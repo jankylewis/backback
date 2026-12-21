@@ -11,7 +11,7 @@ use dotnet::shadow;
 pub use apex::ApexBackend;
 pub use debug::DebugHost;
 pub use dotnet::DotnetBackend;
-pub use process::StopFlag;
+pub use process::RunHandle;
 pub use process::{Call, Finished};
 
 use std::path::{Path, PathBuf};
@@ -110,7 +110,7 @@ pub(crate) async fn assembly_of(
     project: &ProjectPath,
     configuration: &Configuration,
     deadline: Duration,
-    stop: Option<&StopFlag>,
+    stop: Option<&RunHandle>,
 ) -> Result<PathBuf, TestkitError> {
     let dir: &Path = project.as_path().parent().unwrap_or_else(|| Path::new("."));
     let mut call: Call = Call::new(sdk.host(), dir)
@@ -139,7 +139,7 @@ pub(crate) async fn build(
     configuration: &Configuration,
     cwd: &Path,
     deadline: Duration,
-    stop: Option<&StopFlag>,
+    stop: Option<&RunHandle>,
 ) -> Result<(), TestkitError> {
     let mut call: Call = Call::new(sdk.host(), cwd)
         .args(["build".into(), project.as_path().as_os_str().to_owned()])
