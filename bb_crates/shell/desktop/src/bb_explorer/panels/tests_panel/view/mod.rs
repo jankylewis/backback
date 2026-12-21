@@ -129,11 +129,20 @@ fn header(view: &ExplorerView, theme: Theme, cx: &mut Context<ExplorerView>) -> 
         .flex()
         .justify_between()
         .child(crate::panel::side_tabs(super::Side::Tests, theme, cx))
-        .child(if view.tests.busy.is_some() {
-            "Running…"
-        } else {
-            ""
-        })
+        .child(
+            div()
+                .debug_selector(|| "tests-live".to_owned())
+                .min_w_0()
+                .pl_2()
+                .overflow_hidden()
+                .text_ellipsis()
+                .whitespace_nowrap()
+                .child(if view.tests.busy.is_some() {
+                    view.tests.live.header()
+                } else {
+                    String::new()
+                }),
+        )
 }
 
 fn toolbar(view: &ExplorerView, theme: Theme, cx: &mut Context<ExplorerView>) -> impl IntoElement {

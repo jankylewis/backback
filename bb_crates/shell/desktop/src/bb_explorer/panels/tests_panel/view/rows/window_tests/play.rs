@@ -56,3 +56,74 @@ fn play_on_one_test_runs_only_that_test_and_shows_its_verdict(cx: &mut TestAppCo
         );
     });
 }
+
+/// BB-FEAT-127: while a test runs, its lines come into the Output box as
+/// it prints them, the header shows the time and the last step, and the
+/// report's whole output replaces the live lines when the run ends.
+#[gpui::test]
+fn a_running_test_shows_its_output_and_step_as_they_come(cx: &mut TestAppContext) {
+    let (_dir, project, view, vcx): super::Rig<'_> = super::tree_window(cx);
+    let handle: bb_testkit::RunHandle = bb_testkit::RunHandle::new();
+    let (mine, at): (bb_testkit::RunHandle, PathBuf) = (handle.clone(), project.clone());
+    vcx.update(|window: &mut Window, cx: &mut gpui::App| {
+        view.update(
+            cx,
+            |v: &mut ExplorerView, cx: &mut gpui::Context<ExplorerView>| {
+                (v.tests.busy, v.tests.stop) = (Some(at), Some(mine.clone()));
+                crate::tests_panel::actions::live::watch(v, mine, window, cx);
+            },
+        );
+    });
+    handle.push_line("[step] Step 1: open the page");
+    handle.push_line("loading 3 rows");
+    vcx.executor()
+        .advance_clock(std::time::Duration::from_millis(600));
+    vcx.run_until_parked();
+    let (header, output, open): (String, String, bool) =
+        view.read_with(vcx, |v: &ExplorerView, _: &gpui::App| {
+            (
+                v.tests.live.header(),
+                v.tests.output.clone(),
+                v.tests.output_open,
+            )
+        });
+    assert_eq!(header, "Running 0s · Step 1: open the page");
+    assert_eq!(output, "[step] Step 1: open the page\nloading 3 rows\n");
+    assert!(open, "the Output box opened on its own");
+    assert!(
+        vcx.debug_bounds("tests-live").is_some(),
+        "the header shows it"
+    );
+    ends_with_the_report(&view, vcx, &project);
+}
+
+/// The run ends with a report: the live lines and step clear.
+fn ends_with_the_report(
+    view: &Entity<ExplorerView>,
+    vcx: &mut VisualTestContext,
+    project: &std::path::Path,
+) {
+    let report: bb_testkit::RunReport = bb_testkit::RunReport {
+        leaves: Vec::new(),
+        exit_code: Some(0),
+        elapsed: std::time::Duration::ZERO,
+        stdout: String::from("whole output\n"),
+        stderr: String::new(),
+    };
+    view.update(
+        vcx,
+        |v: &mut ExplorerView, _: &mut gpui::Context<ExplorerView>| {
+            crate::tests_panel::actions::live::finish(v, &[(project.to_path_buf(), Ok(report))]);
+            (v.tests.busy, v.tests.stop) = (None, None);
+        },
+    );
+    let (cleared, step): (String, Option<String>) = view
+        .read_with(vcx, |v: &ExplorerView, _: &gpui::App| {
+            (v.tests.output.clone(), v.tests.live.step.clone())
+        });
+    assert_eq!(
+        (cleared.as_str(), step),
+        ("", None),
+        "the report's output takes its place"
+    );
+}

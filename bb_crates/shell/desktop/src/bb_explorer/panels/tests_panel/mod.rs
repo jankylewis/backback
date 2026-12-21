@@ -12,7 +12,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
 use bb_dotnet::{Capability, ProjectInfo, ProjectPath};
-use bb_testkit::{ApexSettings, Fqn, Selection, SpecResult, StopFlag};
+use bb_testkit::{ApexSettings, Fqn, RunHandle, Selection, SpecResult};
 
 #[cfg(test)]
 pub(crate) use actions::{build_begin, build_end};
@@ -62,7 +62,8 @@ pub(crate) struct TestsState {
     pub(crate) settings_index: usize,
     pub(crate) busy: Option<PathBuf>,
     pub(crate) running_specs: BTreeMap<PathBuf, BTreeSet<Fqn>>,
-    pub(crate) stop: Option<StopFlag>,
+    pub(crate) stop: Option<RunHandle>,
+    pub(crate) live: actions::Live,
     pub(crate) selected: Option<(PathBuf, Fqn)>,
     pub(crate) detail: Option<SpecResult>,
     pub(crate) message: Option<String>,
@@ -71,8 +72,7 @@ pub(crate) struct TestsState {
     pub(crate) pending_jump: Option<(PathBuf, usize)>,
     pub(crate) output_open: bool,
     pub(crate) scan: Scan,
-    /// Opened groups, per project: a group is folded until opened, so
-    /// opening one shows its children folded, as Rider (BB-FEAT-083).
+    /// Opened groups per project: folded until opened, as Rider (BB-FEAT-083).
     pub(crate) opened: BTreeSet<(PathBuf, Group)>,
     /// The filter's search over projects not listed yet.
     pub(crate) search: find::Search,
@@ -98,6 +98,7 @@ impl TestsState {
             busy: None,
             running_specs: BTreeMap::new(),
             stop: None,
+            live: actions::Live::default(),
             selected: None,
             detail: None,
             message: None,
@@ -116,7 +117,7 @@ impl TestsState {
 }
 
 impl TestsState {
-    pub(crate) fn begin_run(&mut self, requests: &[(PathBuf, Selection)]) -> StopFlag {
+    pub(crate) fn begin_run(&mut self, requests: &[(PathBuf, Selection)]) -> RunHandle {
         self.busy = requests
             .first()
             .map(|request: &(PathBuf, Selection)| request.0.clone());
@@ -137,7 +138,7 @@ impl TestsState {
             };
             self.running_specs.insert(path.clone(), names);
         }
-        let stop: StopFlag = StopFlag::new();
+        let stop: RunHandle = RunHandle::new();
         self.stop = Some(stop.clone());
         self.message = None;
         self.output.clear();
@@ -152,8 +153,7 @@ impl TestsState {
         }
     }
 
-    /// Folded unless opened; while a filter is typed every group is open,
-    /// so each match shows.
+    /// Folded unless opened; while a filter is typed every group is open.
     pub(crate) fn is_collapsed(&self, path: &Path, group: &Group) -> bool {
         self.filter.trim().is_empty() && !self.opened.contains(&(path.to_path_buf(), group.clone()))
     }

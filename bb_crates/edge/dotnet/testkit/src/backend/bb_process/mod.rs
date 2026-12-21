@@ -1,5 +1,5 @@
 mod bb_proc;
-mod stop;
+pub(crate) mod handle;
 
 pub use bb_proc::{Call, Finished};
-pub use stop::StopFlag;
+pub use handle::RunHandle;

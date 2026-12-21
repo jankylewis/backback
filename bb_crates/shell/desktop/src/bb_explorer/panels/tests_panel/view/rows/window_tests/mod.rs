@@ -5,7 +5,7 @@
 use std::path::{Path, PathBuf};
 
 use bb_explorer::Explorer;
-use bb_testkit::{Fqn, SpecList, StopFlag};
+use bb_testkit::{Fqn, RunHandle, SpecList};
 use gpui::{Entity, Modifiers, TestAppContext, VisualTestContext, Window, WindowAppearance};
 
 use crate::ExplorerView;
@@ -101,8 +101,8 @@ fn a_click_on_a_spec_opens_its_method(cx: &mut TestAppContext) {
 fn a_running_spec_and_the_toolbar_show_a_stop_that_stops_the_run(cx: &mut TestAppContext) {
     let (_dir, project, view, vcx): Rig<'_> = tree_window(cx);
     assert!(!shown(vcx, "tests-stop"), "no stop while idle");
-    let flag: StopFlag = StopFlag::new();
-    let held: StopFlag = flag.clone();
+    let flag: RunHandle = RunHandle::new();
+    let held: RunHandle = flag.clone();
     view.update(
         vcx,
         |state: &mut ExplorerView, cx: &mut gpui::Context<ExplorerView>| {

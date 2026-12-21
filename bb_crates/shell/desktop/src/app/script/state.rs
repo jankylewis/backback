@@ -132,8 +132,9 @@ fn tests_line(v: &ExplorerView) {
                 |(_, fqn): &(std::path::PathBuf, bb_testkit::Fqn)| fqn.as_str(),
             )
         });
-    eprintln!("bb_tests_state projects={} discovered={discovered} loading={loading} stale={stale} busy={} running={running} message={:?} side={:?} menu={menu:?}",
-        v.tests.model.projects().len(), v.tests.busy.is_some(), v.tests.message, v.tests.side);
+    eprintln!("bb_tests_state projects={} discovered={discovered} loading={loading} stale={stale} busy={} running={running} message={:?} side={:?} menu={menu:?} live={:?} output_lines={}",
+        v.tests.model.projects().len(), v.tests.busy.is_some(), v.tests.message, v.tests.side,
+        v.tests.busy.as_ref().map(|_: &std::path::PathBuf| v.tests.live.header()), v.tests.output.lines().count());
 }
 
 /// The lines for the open panels: the places panel (BBEOD24) and the start

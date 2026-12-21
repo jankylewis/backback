@@ -5,7 +5,7 @@ use std::time::Duration;
 
 use bb_dotnet::{ProjectPath, Sdk};
 
-use super::{assembly_of, build, shadow, Call, DebugHost, Finished, StopFlag, TempDir, Workspace};
+use super::{assembly_of, build, shadow, Call, DebugHost, Finished, RunHandle, TempDir, Workspace};
 use crate::bb_engine::{Deadlines, Selection, TestBackend};
 use crate::model::{Fqn, SpecList};
 use crate::parse::{parse_apex_list, ApexList, ApexSettings, CommandLine};
@@ -21,7 +21,7 @@ pub struct ApexBackend {
     workspace: Workspace,
     sdk: Sdk,
     deadlines: Deadlines,
-    stop: Option<StopFlag>,
+    stop: Option<RunHandle>,
 }
 
 impl ApexBackend {
@@ -108,7 +108,7 @@ impl ApexBackend {
 }
 
 impl TestBackend for ApexBackend {
-    fn with_stop(&self, stop: StopFlag) -> Self {
+    fn with_stop(&self, stop: RunHandle) -> Self {
         let mut backend: Self = self.clone();
         backend.stop = Some(stop);
         backend

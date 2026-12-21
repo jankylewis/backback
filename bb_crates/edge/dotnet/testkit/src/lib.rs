@@ -16,7 +16,7 @@ mod bb_engine;
 mod model;
 mod parse;
 
-pub use backend::{ApexBackend, DebugHost, DotnetBackend, StopFlag, Workspace};
+pub use backend::{ApexBackend, DebugHost, DotnetBackend, RunHandle, Workspace};
 pub use bb_engine::{run, run_with_stop, Deadlines, Selection, TestBackend};
 pub use model::{
     find_source, Category, Configuration, Fqn, FqnError, FqnParts, Leaf, Outcome, RunReport,

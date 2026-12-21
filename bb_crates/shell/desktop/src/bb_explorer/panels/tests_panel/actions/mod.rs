@@ -6,6 +6,9 @@ use backend::ListError;
 pub(crate) use backend::{debug_host, DEBUG_TRX};
 mod runner;
 mod scan;
+#[cfg(test)]
+pub(crate) use runner::live;
+pub(crate) use runner::live::Live;
 pub(crate) use runner::{run_category, run_class, run_failed, run_project, run_spec, stop};
 pub(crate) use scan::build::seconds as build_seconds;
 #[cfg(test)]
@@ -89,8 +92,7 @@ pub(crate) fn toggle_project(
     start_list(view, (path, false), window, cx);
 }
 
-/// Build `path` and list it again: its sources changed since the build the
-/// rows came from (BB-BUG-105). `--no-write` refuses: a build writes bin/.
+/// Build `path` and list it again: its sources changed (BB-BUG-105); `--no-write` refuses.
 pub(crate) fn rebuild(
     view: &mut ExplorerView,
     path: PathBuf,
@@ -108,8 +110,7 @@ pub(crate) fn rebuild(
     start_list(view, (path, true), window, cx);
 }
 
-/// List `path`'s tests in the background, built first when `build`; when
-/// the list ends, the filter's search lists its next project.
+/// List `path`'s tests in the background (built first when `build`), then the filter's next project.
 fn start_list(
     view: &mut ExplorerView,
     (path, build): (PathBuf, bool),

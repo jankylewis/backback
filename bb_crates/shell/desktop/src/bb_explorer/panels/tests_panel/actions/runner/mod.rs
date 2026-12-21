@@ -5,10 +5,13 @@ use super::backend::run_in_thread;
 use super::backend::run_reports;
 use super::backend::Reports;
 use crate::ExplorerView;
-use bb_testkit::{Category, Fqn, FqnParts, Leaf, RunReport, Selection, StopFlag};
+use bb_testkit::{Category, Fqn, FqnParts, Leaf, RunHandle, RunReport, Selection};
 use gpui::{AsyncWindowContext, Context, WeakEntity, Window};
 use std::fmt::Write;
 use std::path::{Path, PathBuf};
+#[path = "bb_live.rs"]
+pub(crate) mod live;
+pub(crate) use live::stop;
 pub(crate) fn run_spec(
     view: &mut ExplorerView,
     path: PathBuf,
@@ -155,7 +158,8 @@ fn run_batch(
     if view.tests.busy.is_some() || requests.is_empty() {
         return;
     }
-    let stop: StopFlag = view.tests.begin_run(&requests);
+    let stop: RunHandle = view.tests.begin_run(&requests);
+    live::watch(view, stop.clone(), window, cx);
     let root: PathBuf = view.root.clone();
     let settings: Option<PathBuf> = view.tests.chosen_settings();
     #[cfg(test)]
@@ -198,6 +202,7 @@ fn apply_reports(
 ) {
     view.tests.busy = None;
     view.tests.stop = None;
+    live::finish(view, &reports);
     view.tests.running_specs.clear();
     for (path, result) in reports {
         match result {
@@ -239,12 +244,4 @@ fn record_report(view: &mut ExplorerView, path: &Path, report: RunReport) -> boo
         }
     }
     known
-}
-
-pub(crate) fn stop(view: &mut ExplorerView, cx: &mut Context<ExplorerView>) {
-    if let Some(flag) = &view.tests.stop {
-        flag.stop();
-        view.tests.message = Some(String::from("Stopping…"));
-    }
-    cx.notify();
 }
