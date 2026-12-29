@@ -19,7 +19,7 @@ pub(crate) enum Edge {
     Bottom,
     /// The top of the terminal: its height (BB-BUG-046).
     Terminal,
-    /// The top of the Tests panel's output box: its height (BB-BUG-102).
+    /// The top of the output pane: its height (BB-BUG-102).
     TestDetail,
 }
 
@@ -47,7 +47,7 @@ pub(crate) struct Lines {
     pub(crate) bottom_px: f32,
     /// The height of the terminal.
     pub(crate) terminal_px: f32,
-    /// The height of the Tests panel's output box.
+    /// The height of the output pane.
     pub(crate) test_detail_px: f32,
     /// A scroll bar's thumb held (BB-BUG-051).
     pub(crate) bar: Option<super::super::bb_scrollbar::BarDrag>,
@@ -65,7 +65,7 @@ impl Default for Lines {
             widths: [0.0; MAX_GROUPS],
             bottom_px: 200.0,
             terminal_px: 240.0,
-            test_detail_px: 160.0,
+            test_detail_px: 240.0,
             text_press: false,
             bar: None,
         }

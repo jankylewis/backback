@@ -23,19 +23,24 @@ pub(crate) use view::bb_scrollbar::{panel_bar, PanelBar};
 pub(crate) use view::wrap;
 pub(crate) use view::{
     bottom_handle, build, current_branch, editor_area, handle, head_state, layout_panes, panes,
-    status_bar, title_bar, Columns, Edge, Lines, TitleDrag, HANDLE_PX,
+    rendered, status_bar, title_bar, Columns, Edge, Lines, TitleDrag, HANDLE_PX,
 };
 
-/// The editor column: the panes, the bottom panel and terminal under them,
-/// then the status bar.
-pub(crate) fn column(
+/// The window's middle: the tool window, when one shows, beside the editor
+/// column (the panes, the bottom panel and terminal under them).
+pub(crate) fn middle(
     view: &mut crate::ExplorerView,
-    (panel, shell): (Option<gpui::AnyElement>, Option<gpui::AnyElement>),
-    status: &str,
+    under: (Option<gpui::AnyElement>, Option<gpui::AnyElement>),
+    window: &gpui::Window,
     cx: &mut gpui::Context<crate::ExplorerView>,
 ) -> gpui::Div {
-    use gpui::{ParentElement, Styled};
-    gpui::div()
+    use gpui::{prelude::FluentBuilder, ParentElement, Styled};
+    let right: bool = crate::settings::typography(cx).panel_right;
+    let side: Option<gpui::AnyElement> = crate::navigation::side_panel(view, window, cx);
+    let edge: Option<gpui::AnyElement> = side
+        .is_some()
+        .then(|| gpui::IntoElement::into_any_element(crate::panel::resize_edge(view.theme, cx)));
+    let column: gpui::Div = gpui::div()
         .flex_1()
         .min_w(gpui::px(0.0))
         .overflow_hidden()
@@ -43,15 +48,34 @@ pub(crate) fn column(
         .flex()
         .flex_col()
         .child(panes(view, cx))
-        .children(panel)
-        .children(shell)
-        .child(status_bar(
-            view.status.as_deref(),
-            status,
-            view.intel.status == crate::intel::model::LoadStatus::Stopped,
-            view.theme,
-            cx,
-        ))
+        .children(under.0)
+        .children(under.1);
+    gpui::div()
+        .flex_1()
+        .min_h(gpui::px(0.0))
+        .flex()
+        .when(right, Styled::flex_row_reverse)
+        .children(side)
+        .children(edge)
+        .child(column)
+}
+
+/// The window's foot: the status bar, across the whole window.
+pub(crate) fn foot(
+    view: &crate::ExplorerView,
+    status: &str,
+    cx: &mut gpui::Context<crate::ExplorerView>,
+) -> impl gpui::IntoElement {
+    let stopped: bool = view.intel.status == crate::intel::model::LoadStatus::Stopped;
+    let pane: bool = crate::settings::typography(cx).shown.output;
+    status_bar(said(view, pane), status, stopped, view.theme, cx)
+}
+
+/// What the status bar says: the window's last word, else, with the output
+/// pane off, what TESTS would say there (BB-FEAT-128).
+pub(crate) fn said(view: &crate::ExplorerView, pane: bool) -> Option<&str> {
+    let tests: Option<&str> = view.tests.message.as_deref();
+    view.status.as_deref().or(tests.filter(|_: &&str| !pane))
 }
 
 /// How often open files are checked against the disk (BB-BUG-035).

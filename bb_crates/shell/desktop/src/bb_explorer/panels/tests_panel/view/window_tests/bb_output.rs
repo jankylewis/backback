@@ -1,6 +1,6 @@
-//! BB-BUG-102: the Tests panel's output box was 120 points high, cut long
-//! lines and could not move. Its top edge now drags its height, it scrolls
-//! sideways, and Open in tab shows the whole text in a read-only tab.
+//! BB-BUG-102: the output box was 120 points high, cut long lines and could
+//! not move. Its top edge now drags its height, it scrolls sideways, and
+//! Open in tab shows the whole text in a read-only tab.
 
 use gpui::{Entity, Modifiers, TestAppContext, VisualTestContext};
 use std::path::PathBuf;
@@ -50,7 +50,17 @@ fn the_output_box_drags_taller_and_scrolls_sideways(cx: &mut TestAppContext) {
         "box {tall} -> {taller}"
     );
     let wide: f32 = view.read_with(vcx, |state: &ExplorerView, _: &gpui::App| {
-        f32::from(state.tests.detail_scroll.max_offset().x)
+        f32::from(
+            state
+                .tests
+                .pane
+                .scroll
+                .0
+                .borrow()
+                .base_handle
+                .max_offset()
+                .x,
+        )
     });
     assert!(wide > 100.0, "a long line scrolls sideways: {wide}");
 }
@@ -82,7 +92,7 @@ fn open_in_tab_shows_the_whole_output_read_only(cx: &mut TestAppContext) {
 
 /// Click a line's start: a line keeps its full width and scrolls sideways
 /// (BB-BUG-102), so its centre may be past the box's right edge.
-fn click_start(vcx: &mut VisualTestContext, selector: &'static str) {
+pub(super) fn click_start(vcx: &mut VisualTestContext, selector: &'static str) {
     let bounds: gpui::Bounds<gpui::Pixels> = vcx.debug_bounds(selector).unwrap();
     let at: gpui::Point<gpui::Pixels> =
         gpui::point(bounds.left() + gpui::px(20.0), bounds.center().y);

@@ -19,7 +19,7 @@ use crate::ExplorerView;
 pub(crate) use bb_rows::{Row, Rows};
 
 /// Files bigger than this many chars do not wrap (they scroll sideways).
-const MAX_CHARS: usize = 4_000_000;
+pub(crate) const MAX_CHARS: usize = 4_000_000;
 
 /// A tab's rows and what they were built for.
 pub(crate) struct Wrapped {
@@ -49,13 +49,7 @@ impl Global for Advances {}
 pub(crate) fn refresh(view: &mut ExplorerView, window: &Window, cx: &mut App) {
     let fonts: bb_ui::Typography = crate::settings::typography(cx);
     let font: (String, u32) = (fonts.family.clone(), fonts.size().to_bits());
-    let advances: &mut Advances = cx.default_global::<Advances>();
-    if advances.font != font {
-        *advances = Advances {
-            font: font.clone(),
-            widths: HashMap::new(),
-        };
-    }
+    let advances: &mut Advances = advances_for(&fonts, cx);
     for g in 0..view.tabs.groups() {
         let width: f32 = text_width(view, g, &fonts);
         let Some(tab): Option<&mut Tab> = view.tabs.active_tab_mut_of(Group(g)) else {
@@ -90,6 +84,28 @@ pub(crate) fn refresh(view: &mut ExplorerView, window: &Window, cx: &mut App) {
         (tab.scroll_x, tab.widest_px) = (0.0, 0.0);
         tab.wrap = Some(Wrapped { key, rows });
     }
+}
+
+/// The char advances of `fonts`, measured again when the font changed.
+fn advances_for<'a>(fonts: &bb_ui::Typography, cx: &'a mut App) -> &'a mut Advances {
+    let font: (String, u32) = (fonts.family.clone(), fonts.size().to_bits());
+    let advances: &mut Advances = cx.default_global::<Advances>();
+    if advances.font != font {
+        *advances = Advances {
+            font,
+            widths: HashMap::new(),
+        };
+    }
+    advances
+}
+
+/// The rows of plain `lines` in `width` px (the output pane).
+pub(crate) fn rows_of(lines: &[String], width: f32, window: &Window, cx: &mut App) -> Rows {
+    let fonts: bb_ui::Typography = crate::settings::typography(cx);
+    let advances: &mut Advances = advances_for(&fonts, cx);
+    let advance: &mut dyn FnMut(char) -> f32 =
+        &mut |c: char| -> f32 { measure(advances, c, window, &fonts) };
+    Rows::build(lines.iter(), width, advance)
 }
 
 /// The px a row of pane `g` may fill: the pane less the gutter, the bar

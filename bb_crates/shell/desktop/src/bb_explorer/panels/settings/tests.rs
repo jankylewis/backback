@@ -70,8 +70,9 @@ fn fonts(vcx: &mut gpui::VisualTestContext) -> bb_ui::Typography {
     vcx.update(|_: &mut gpui::Window, cx: &mut gpui::App| super::typography(cx))
 }
 
-/// BBEOD08: the Settings window changes size, family and the tool window
-/// side live; Reset brings back Menlo 13 on the left.
+/// BBEOD08: the Settings window changes size, family, the tool window side
+/// and what shows (BB-FEAT-128) live; Reset brings back Menlo 13 on the
+/// left with everything shown.
 #[gpui::test]
 fn the_settings_window_changes_size_family_and_side_live(cx: &mut gpui::TestAppContext) {
     let (_view, vcx): (
@@ -89,6 +90,18 @@ fn the_settings_window_changes_size_family_and_side_live(cx: &mut gpui::TestAppC
     assert_eq!(fonts(vcx).family, "Monaco");
     click(vcx, "side-right");
     assert!(fonts(vcx).panel_right);
+    for (name, on) in [
+        ("explorer", (false, true, true)),
+        ("tests", (true, false, true)),
+        ("output", (true, true, false)),
+    ] {
+        click(vcx, format!("show-{name}-off").leak());
+        let shown: bb_ui::Shown = fonts(vcx).shown;
+        assert_eq!((shown.explorer, shown.tests, shown.output), on, "{name}");
+        click(vcx, format!("show-{name}-on").leak());
+        assert_eq!(fonts(vcx).shown, bb_ui::Shown::default(), "{name}");
+    }
+    click(vcx, "show-output-off");
     click(vcx, "reset");
     assert_eq!(fonts(vcx), bb_ui::Typography::default());
 }

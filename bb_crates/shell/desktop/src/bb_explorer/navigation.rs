@@ -81,20 +81,34 @@ pub(crate) struct MoveRight;
 pub(crate) struct Open;
 
 /// The side panel. On the Files side the tree first follows the active
-/// file (BB-BUG-029), as VS Code's Explorer does.
+/// file (BB-BUG-029), as VS Code's Explorer does. A side turned off in
+/// Settings gives way to the other one; both off is no panel (BB-FEAT-128).
 pub(crate) fn side_panel(
     view: &mut crate::ExplorerView,
+    window: &gpui::Window,
     cx: &mut gpui::Context<crate::ExplorerView>,
-) -> gpui::AnyElement {
-    match view.tests.side {
-        crate::tests_panel::Side::Files => {
+) -> Option<gpui::AnyElement> {
+    use crate::tests_panel::Side;
+    let shown: bb_ui::Shown = crate::settings::typography(cx).shown;
+    let side: Side = match (shown.explorer, shown.tests) {
+        (true, true) => view.tests.side,
+        (true, false) => Side::Files,
+        (false, true) => Side::Tests,
+        (false, false) => return None,
+    };
+    if side == Side::Tests && view.tests.side == Side::Files {
+        // TESTS takes EXPLORER's place: it finds its projects, as a click
+        // on its tab does.
+        cx.defer_in(window, crate::tests_panel::open);
+    }
+    view.tests.side = side;
+    Some(match side {
+        Side::Files => {
             follow_active(view);
             gpui::IntoElement::into_any_element(crate::panel::explorer_panel(view, cx))
         }
-        crate::tests_panel::Side::Tests => {
-            gpui::IntoElement::into_any_element(crate::tests_panel::panel(view, cx))
-        }
-    }
+        Side::Tests => gpui::IntoElement::into_any_element(crate::tests_panel::panel(view, cx)),
+    })
 }
 
 /// Show the active file in the Explorer again on the next frame

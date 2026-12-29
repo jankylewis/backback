@@ -113,3 +113,86 @@ fn pasted(event: &KeyDownEvent, cx: &mut Context<ExplorerView>) -> Option<String
     let text: String = paste.then(|| cx.read_from_clipboard()).flatten()?.text()?;
     text.lines().next().map(|line: &str| line.trim().to_owned())
 }
+
+/// EXPLORER and TESTS side by side, as the headmate asked (2026-11-03): the
+/// chosen one in pink, the other one a link to its panel; one turned off in
+/// Settings has no tab.
+pub(crate) fn side_tabs(
+    side: crate::tests_panel::Side,
+    theme: Theme,
+    cx: &mut Context<ExplorerView>,
+) -> impl IntoElement {
+    use crate::tests_panel::Side;
+    let shown: bb_ui::Shown = crate::settings::typography(cx).shown;
+    let files: Option<gpui::Stateful<gpui::Div>> = shown.explorer.then(|| {
+        tab(
+            ("open-files", "EXPLORER"),
+            side == Side::Files,
+            theme,
+            cx,
+            |view: &mut ExplorerView, _: &mut Window, cx: &mut Context<ExplorerView>| {
+                view.tests.side = Side::Files;
+                cx.notify();
+            },
+        )
+    });
+    let tests: Option<gpui::Stateful<gpui::Div>> = shown.tests.then(|| {
+        tab(
+            ("open-tests", "TESTS"),
+            side == Side::Tests,
+            theme,
+            cx,
+            crate::tests_panel::open,
+        )
+    });
+    div().flex().gap_4().children(files).children(tests)
+}
+
+/// One tab: a click on the other tab switches the panel; on the chosen one
+/// it does nothing.
+fn tab(
+    (id, label): (&'static str, &'static str),
+    chosen: bool,
+    theme: Theme,
+    cx: &mut Context<ExplorerView>,
+    switch: impl Fn(&mut ExplorerView, &mut Window, &mut Context<ExplorerView>) + 'static,
+) -> gpui::Stateful<gpui::Div> {
+    div()
+        .id(id)
+        .debug_selector(move || String::from(id))
+        .cursor_pointer()
+        .text_color(color(tab_color(chosen, theme)))
+        .child(label)
+        .on_click(cx.listener(
+            move |view: &mut ExplorerView,
+                  _: &gpui::ClickEvent,
+                  window: &mut Window,
+                  cx: &mut Context<ExplorerView>| {
+                cx.stop_propagation();
+                if !chosen {
+                    switch(view, window, cx);
+                }
+            },
+        ))
+}
+
+/// Pink for the chosen tab, the text colour for the other one.
+fn tab_color(chosen: bool, theme: Theme) -> bb_ui::bb_theme::Rgb {
+    if chosen {
+        theme.chosen
+    } else {
+        theme.text
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::tab_color;
+
+    #[test]
+    fn the_chosen_tab_is_pink_and_the_other_one_takes_the_text_colour() {
+        let theme: bb_ui::bb_theme::Theme = bb_ui::bb_theme::LIGHT;
+        assert_eq!(tab_color(true, theme), theme.chosen);
+        assert_eq!(tab_color(false, theme), theme.text);
+    }
+}

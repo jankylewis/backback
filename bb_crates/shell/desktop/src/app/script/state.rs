@@ -44,6 +44,7 @@ pub(super) fn state(view: &WeakEntity<ExplorerView>, cx: &mut AsyncWindowContext
                 v.intel.shown_version(&tab.path).map(bb_intel::DocVersion::raw));
         }
         tests_line(v);
+        output_line(v, app);
         tree_line(v);
         tabs_line(v);
         eprintln!("bb_build_state commit={}", crate::editor::build());
@@ -135,6 +136,18 @@ fn tests_line(v: &ExplorerView) {
     eprintln!("bb_tests_state projects={} discovered={discovered} loading={loading} stale={stale} busy={} running={running} message={:?} side={:?} menu={menu:?} live={:?} output_lines={}",
         v.tests.model.projects().len(), v.tests.busy.is_some(), v.tests.message, v.tests.side,
         v.tests.busy.as_ref().map(|_: &std::path::PathBuf| v.tests.live.header()), v.tests.output.lines().count());
+}
+
+/// The output pane's line, and which parts Settings shows (BB-FEAT-128).
+fn output_line(v: &ExplorerView, app: &gpui::App) {
+    let shown: bb_ui::Shown = crate::settings::typography(app).shown;
+    eprintln!(
+        "bb_output_state show={:?} rows={} px={} selected={:?}",
+        shown.encode(),
+        v.tests.pane.row_count(),
+        v.lines.test_detail_px,
+        v.tests.pane.selected_text()
+    );
 }
 
 /// The lines for the open panels: the places panel (BBEOD24) and the start

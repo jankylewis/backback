@@ -61,3 +61,4 @@ Cabinet of drawers D5 to D8; the hub-level `bb_INDEX.md` has the full table.
 | BB-BUG-107 | Reload on a git HEAD move + C# > Reload Project | FIXED | unit + window test, 2 mutations | `D7/S27/BB_BUG_107_A_GIT_SWITCH_LEFT_ROSLYN_AND_THE_TESTS_ON_THE_OLD_CODE.md` |
 | BB-BUG-108 | Menu and ▶ name the test from its source; result kept, project listed after | FIXED | window + unit test, 2 mutations | `D7/S27/BB_BUG_108_A_RIGHT_CLICK_IN_AN_UNLISTED_TEST_OPENED_TESTS_NOT_RUN_AND_DEBUG.md` |
 | BB-BUG-109 | The window owns its title bar clicks | FIXED | unit test, 1 mutation | `D8/S28/BB_BUG_109_A_QUICK_DOUBLE_CLICK_ON_BACK_OR_FORWARD_ZOOMED_THE_WINDOW.md` |
+| BB-BUG-110 | Output pane across the window with a mouse selection | FIXED | window tests, mutations | `D8/S28/BB_BUG_110_THE_OUTPUT_TEXT_COULD_NOT_BE_SELECTED_OR_READ_IN_ITS_SMALL_BOX.md` |

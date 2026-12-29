@@ -20,7 +20,7 @@ pub(crate) use actions::{build_seconds, rebuild, toggle_project};
 pub(crate) use actions::{debug_host, find, open, DEBUG_TRX};
 pub(crate) use actions::{run_category, run_class, run_failed, run_project, run_spec, stop};
 pub(crate) use model::TestModel;
-pub(crate) use view::{open_spec, panel, test_menu, TestMenu};
+pub(crate) use view::{open_spec, output_pane, panel, side_tabs, test_menu, OutputPane, TestMenu};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Side {
@@ -80,8 +80,8 @@ pub(crate) struct TestsState {
     pub(crate) menu: Option<TestMenu>,
     /// The rows scroll both ways (BB-FEAT-085).
     pub(crate) rows_scroll: gpui::ScrollHandle,
-    /// The output box's scroll, both ways (BB-BUG-102).
-    pub(crate) detail_scroll: gpui::ScrollHandle,
+    /// The output pane's text and selection (BB-FEAT-128).
+    pub(crate) pane: OutputPane,
     pub(crate) filter_scroll: gpui::ScrollHandle,
 }
 
@@ -110,7 +110,7 @@ impl TestsState {
             search: find::Search::default(),
             menu: None,
             rows_scroll: gpui::ScrollHandle::new(),
-            detail_scroll: gpui::ScrollHandle::new(),
+            pane: OutputPane::default(),
             filter_scroll: gpui::ScrollHandle::new(),
         }
     }

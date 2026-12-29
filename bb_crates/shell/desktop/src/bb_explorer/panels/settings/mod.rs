@@ -7,7 +7,7 @@ pub(crate) mod view;
 
 #[cfg(test)]
 pub(crate) use bb_store::apply;
-pub(crate) use bb_store::{install, pick_theme, root, typography};
+pub(crate) use bb_store::{install, pick_theme, root, typography, update_with};
 pub(crate) use keys::{
     bindings as zoom_bindings, menu_items as zoom_menu_items, register as register_zoom,
     settings_item,

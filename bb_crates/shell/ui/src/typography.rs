@@ -3,7 +3,7 @@
 //! Saved as a small versioned text file by the desktop app, with the
 //! theme picked in Settings (BB-FEAT-121).
 
-use crate::ThemeId;
+use crate::{Shown, ThemeId};
 
 /// The default family: the same font everywhere.
 pub const DEFAULT_FAMILY: &str = "Menlo";
@@ -32,6 +32,8 @@ pub struct Typography {
     pub wrap: bool,
     /// The theme picked in Settings; `None` follows macOS light or dark.
     pub theme: Option<ThemeId>,
+    /// The explorers and the output pane, each on or off (BB-FEAT-128).
+    pub shown: Shown,
 }
 
 /// A settings file this version cannot read.
@@ -54,6 +56,7 @@ impl Default for Typography {
             panel_right: false,
             wrap: false,
             theme: None,
+            shown: Shown::default(),
         }
     }
 }
@@ -83,7 +86,7 @@ impl Typography {
     /// (`panel_width` + its 6 px edge) when it docks left, then the gutter.
     #[must_use]
     pub fn editor_x(&self, panel_width: f32) -> f32 {
-        let left: f32 = if self.panel_right {
+        let left: f32 = if self.panel_right || !self.shown.tool_window() {
             0.0
         } else {
             panel_width + 6.0
@@ -120,13 +123,14 @@ impl Typography {
     #[must_use]
     pub fn encode(&self) -> String {
         format!(
-            "{HEADER}\nfont={}\nsize={}\nzoom={}\nside={}\nwrap={}\ntheme={}\n",
+            "{HEADER}\nfont={}\nsize={}\nzoom={}\nside={}\nwrap={}\ntheme={}\nshow={}\n",
             self.family,
             self.base,
             self.zoom,
             if self.panel_right { "right" } else { "left" },
             if self.wrap { "on" } else { "off" },
-            self.theme.map_or(SYSTEM, ThemeId::key)
+            self.theme.map_or(SYSTEM, ThemeId::key),
+            self.shown.encode()
         )
     }
 
@@ -161,6 +165,7 @@ impl Typography {
                 "wrap" if value == "on" || value == "off" => out.wrap = value == "on",
                 "theme" if value == SYSTEM => out.theme = None,
                 "theme" => out.theme = Some(ThemeId::from_key(value).ok_or_else(|| bad(line))?),
+                "show" => out.shown = Shown::decode(value).ok_or_else(|| bad(line))?,
                 _ => return Err(bad(line)),
             }
         }
@@ -218,6 +223,7 @@ mod tests {
             panel_right: true,
             wrap: true,
             theme: None,
+            shown: Shown::default(),
         };
         assert_eq!(Typography::decode(&t.encode()), Ok(t.clone()));
         let old: Typography = Typography::decode("backback settings v1\nside=left\n").unwrap();
