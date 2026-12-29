@@ -38,6 +38,7 @@ pub(crate) enum PanelBar {
     Vars,
     Tests,
     Explorer,
+    Output,
 }
 
 impl PanelBar {
@@ -48,6 +49,7 @@ impl PanelBar {
             Self::Vars => view.debug.vars_scroll.clone(),
             Self::Tests => view.tests.rows_scroll.clone(),
             Self::Explorer => view.explorer_scroll.0.borrow().base_handle.clone(),
+            Self::Output => view.tests.pane.scroll.0.borrow().base_handle.clone(),
         }
     }
 
@@ -58,6 +60,7 @@ impl PanelBar {
             Self::Vars => "debug-vars-rows",
             Self::Tests => "test-rows",
             Self::Explorer => "explorer-rows",
+            Self::Output => "test-detail",
         }
     }
 
@@ -67,6 +70,7 @@ impl PanelBar {
             Self::Vars => ("hbar-vars", "hbar-thumb-vars"),
             Self::Tests => ("hbar-tests", "hbar-thumb-tests"),
             Self::Explorer => ("hbar-explorer", "hbar-thumb-explorer"),
+            Self::Output => ("hbar-output", "hbar-thumb-output"),
         }
     }
 }

@@ -10,7 +10,9 @@ use rows::{any_running, project_row};
 pub(crate) use rows::{open_spec, test_menu, TestMenu};
 mod detail;
 use controls::filter_key;
-use detail::{detail, label, open_rows};
+pub(crate) use controls::side_tabs;
+pub(crate) use detail::{bb_select::OutputPane, output_pane};
+use detail::{label, open_rows};
 
 pub(crate) fn panel(view: &ExplorerView, cx: &mut Context<ExplorerView>) -> impl IntoElement {
     let theme: Theme = view.theme;
@@ -32,7 +34,6 @@ pub(crate) fn panel(view: &ExplorerView, cx: &mut Context<ExplorerView>) -> impl
         .child(filter(view, theme, cx))
         .child(settings_picker(view, cx))
         .child(rows::rows_box(view, rows, cx))
-        .child(detail(view, theme, cx))
 }
 
 fn project_rows(
@@ -128,7 +129,7 @@ fn header(view: &ExplorerView, theme: Theme, cx: &mut Context<ExplorerView>) -> 
         .py_2()
         .flex()
         .justify_between()
-        .child(crate::panel::side_tabs(super::Side::Tests, theme, cx))
+        .child(side_tabs(super::Side::Tests, theme, cx))
         .child(
             div()
                 .debug_selector(|| "tests-live".to_owned())
@@ -211,8 +212,7 @@ fn toolbar_extra(
              _: &gpui::ClickEvent,
              _: &mut Window,
              cx: &mut Context<ExplorerView>| {
-                view.tests.output_open = !view.tests.output_open;
-                cx.notify();
+                detail::toggle_output(view, cx);
             },
         ))
         .child(if view.tests.input == super::Input::Category {
@@ -231,6 +231,7 @@ pub(super) fn button(
 ) -> impl IntoElement {
     div()
         .id(title)
+        .debug_selector(move || format!("toolbar-{title}"))
         .cursor_pointer()
         .text_color(color(theme.accent))
         .child(title)

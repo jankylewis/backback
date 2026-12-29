@@ -1,5 +1,5 @@
 //! The Settings window (Cmd+,): theme, font family, size, tool window side,
-//! word wrap and Reset. Every change applies live to every window and is saved.
+//! word wrap, what shows and Reset. Every change applies live to every window and is saved.
 
 use bb_ui::{ThemeId, Typography};
 use gpui::{
@@ -7,6 +7,9 @@ use gpui::{
 };
 
 use crate::color;
+
+#[path = "bb_shown.rs"]
+mod shown;
 
 /// Monospace families offered when installed; Menlo is always there.
 const CANDIDATES: [&str; 8] = [
@@ -38,7 +41,7 @@ pub(crate) fn open(cx: &mut App) {
         .filter(|name: &&&str| **name == "Menlo" || installed.iter().any(|f: &String| f == **name))
         .map(|name: &&str| SharedString::from(*name))
         .collect();
-    let bounds: Bounds<gpui::Pixels> = Bounds::centered(None, gpui::size(px(480.0), px(720.0)), cx);
+    let bounds: Bounds<gpui::Pixels> = Bounds::centered(None, fitted(cx), cx);
     let opened: gpui::Result<gpui::WindowHandle<SettingsWindow>> = cx.open_window(
         WindowOptions {
             window_bounds: Some(WindowBounds::Windowed(bounds)),
@@ -51,6 +54,18 @@ pub(crate) fn open(cx: &mut App) {
     if let Err(error) = opened {
         eprintln!("backback: cannot open Settings: {error}");
     }
+}
+
+/// The window's size: its rows grow with the font and the gaps between them
+/// do not, so every row shows (BB-FEAT-128); never larger than the display.
+fn fitted(cx: &App) -> gpui::Size<gpui::Pixels> {
+    let scale: f32 = super::typography(cx).size() / bb_ui::DEFAULT_SIZE;
+    let wanted: gpui::Size<gpui::Pixels> = gpui::size(px(480.0 * scale), px(320.0 + 440.0 * scale));
+    cx.primary_display()
+        .map_or(wanted, |display: std::rc::Rc<dyn gpui::PlatformDisplay>| {
+            let under_the_menus: gpui::Size<gpui::Pixels> = gpui::size(px(0.0), px(100.0));
+            wanted.min(&(display.bounds().size - under_the_menus))
+        })
 }
 
 fn button(
@@ -81,7 +96,7 @@ fn heading(text: &'static str, theme: bb_ui::Theme) -> gpui::Div {
 type Click = fn(&gpui::ClickEvent, &mut Window, &mut App);
 
 fn change(cx: &mut App, edit: impl FnOnce(&mut Typography)) {
-    super::bb_store::update_with(cx, edit);
+    crate::settings::update_with(cx, edit);
 }
 
 fn fonts_row(families: &[SharedString], fonts: &Typography, theme: bb_ui::Theme) -> gpui::Div {
@@ -207,7 +222,9 @@ impl Render for SettingsWindow {
             change(cx, |t: &mut Typography| *t = Typography::default());
         };
         super::root(cx)
+            .id("settings")
             .size_full()
+            .overflow_y_scroll()
             .p(px(16.0))
             .flex()
             .flex_col()
@@ -224,6 +241,8 @@ impl Render for SettingsWindow {
             .child(side_row(&fonts, theme))
             .child(heading("Word wrap", theme))
             .child(wrap_row(&fonts, theme))
+            .child(heading("Show", theme))
+            .child(shown::rows(&fonts, theme))
             .child(div().pt(px(12.0)).child(
                 button("reset".into(), "Reset to default".into(), false, theme).on_click(reset),
             ))

@@ -94,3 +94,42 @@ pub(super) fn menu_pick(view: &WeakEntity<ExplorerView>, cx: &mut AsyncWindowCon
         },
     );
 }
+
+/// `drag:<x>,<y>:<x>,<y>`: the left button goes down at the first window
+/// point, moves to the second and comes up there (BB-FEAT-128 readback).
+pub(super) fn drag(cx: &mut AsyncWindowContext, from: &str, to: &str) {
+    use gpui::{Modifiers, MouseButton, Pixels, PlatformInput, Point};
+    let (from, to): (Point<Pixels>, Point<Pixels>) = (point(from), point(to));
+    let (button, modifiers): (MouseButton, Modifiers) = (MouseButton::Left, Modifiers::default());
+    let events: [PlatformInput; 3] = [
+        PlatformInput::MouseDown(gpui::MouseDownEvent {
+            button,
+            position: from,
+            modifiers,
+            click_count: 1,
+            first_mouse: false,
+        }),
+        PlatformInput::MouseMove(gpui::MouseMoveEvent {
+            position: to,
+            pressed_button: Some(button),
+            modifiers,
+        }),
+        PlatformInput::MouseUp(gpui::MouseUpEvent {
+            button,
+            position: to,
+            modifiers,
+            click_count: 1,
+        }),
+    ];
+    let _gone: gpui::Result<()> = cx.update(|window: &mut Window, cx: &mut gpui::App| {
+        for event in events {
+            window.dispatch_event(event, cx);
+        }
+    });
+}
+
+/// `<x>,<y>` as a window point.
+fn point(text: &str) -> gpui::Point<gpui::Pixels> {
+    let (x, y): (&str, &str) = text.split_once(',').unwrap_or_default();
+    gpui::point(gpui::px(super::pixels(x)), gpui::px(super::pixels(y)))
+}

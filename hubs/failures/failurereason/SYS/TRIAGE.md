@@ -8,6 +8,7 @@ One row per failure reason of this layer, by family and id; the entry point is
 | BB-ENV-001 | `PATH=/usr/bin:/bin:/usr/sbin:/sbin` in `ps eww` of the app | FIXED | Started by launchd? The login shell's PATH must be adopted and installed tools found in their own folders |
 | BB-ENV-002 | the machine runs hot during a gate | FIXED | Is `CARGO_BUILD_JOBS` 1 and `--test-threads=1`? Nothing else heavy running? |
 | BB-ENV-003 | `rust-analyzer not installed` only from the Dock | FIXED | Did the login shell give a PATH? Is the tool's folder in `fallback_dirs`? |
+| BB-ENV-004 | `NU1301` `401 (Unauthorized)` in a fixture's `dotnet build` | OBSERVED | Is a private feed's sign-in expired (`dotnet nuget list source`)? Green with `RestoreSources` set to nuget.org? |
 | BB-PRC-001 | `process left after quit` | FIXED | Record the app's process tree before quit; check every pid after |
 | BB-PRC-002 | `Building Harness.slnx... (never ends)` | FIXED | `ps -o stat` of the child: `SN` = spawned from a background thread |
 | BB-PRC-003 | `SN roslyn-language-server` | OBSERVED | Is the app itself `N`? A zsh `&` launch is niced (BB-TG-006); rechecked on master 2026-11-20 |

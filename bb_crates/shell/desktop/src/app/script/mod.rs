@@ -8,7 +8,7 @@
 //! `testrun:<name>` (the first spec whose name holds `name`: a row click /
 //! its ▶), `teststop` (the ■), `open:<path>` (a file under the root), `tabmenu:<n>:<row>`
 //! (tab `n`'s right-click menu row, e.g. `close-others`, `pin`), `pressat:<x>:<y>`
-//! (a left press at a window point), `size` (prints the window size), `crash:panic`
+//! (a left press at a window point), `drag:<x>,<y>:<x>,<y>` (a left drag), `size` (prints the window size), `crash:panic`
 //! (a real panic on the UI thread, BBEOD42: its servers must still end), `wait:go`
 //! (until the file `BB_KEYS_GO` names exists: the caller saw what it waited for,
 //! BB-GAT-020). Keys and
@@ -55,6 +55,7 @@ pub(crate) async fn run(
         ["rclick", line, col] => bb_pointer::right_click(view, cx, (number(line), number(col))),
         ["clickpast", line] => bb_pointer::click_past(view, cx, number(line)),
         ["pressat", x, y] => bb_pointer::press_at(cx, (pixels(x), pixels(y))),
+        ["drag", from, to] => test_steps::drag(cx, from, to),
         ["size"] => size(cx),
         ["crash", "panic"] => crash(),
         ["mark", name] => {

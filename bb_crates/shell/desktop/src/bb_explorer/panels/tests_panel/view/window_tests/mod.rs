@@ -93,13 +93,33 @@ fn test_panel_lists_runs_a_class_and_opens_a_failure(cx: &mut TestAppContext) {
     assert_outcomes(&view, vcx, &project);
     click(vcx, "test-class-Sample.OutcomeSpec");
     click(vcx, "test-spec-Sample.OutcomeSpec.Fails");
-    click(vcx, "test-detail");
-    vcx.run_until_parked();
+    open_the_failure(&view, vcx);
     view.read_with(vcx, |state: &ExplorerView, _: &gpui::App| {
         let tab: &crate::editor::Tab = state.tabs.active_tab().unwrap();
         assert_eq!(tab.path, root.join("OutcomeSpec.cs"));
         assert_eq!(tab.document.cursor_line(), 4);
     });
+}
+
+/// The picked test's failure (not the run's output), and a click on the
+/// stack frame that names its line.
+fn open_the_failure(view: &Entity<ExplorerView>, vcx: &mut VisualTestContext) {
+    let link: usize = view.update(
+        vcx,
+        |state: &mut ExplorerView, cx: &mut gpui::Context<ExplorerView>| {
+            state.tests.output_open = false;
+            cx.notify();
+            let stack: String = state.tests.detail.clone().unwrap().stack.unwrap();
+            let frame: Option<usize> = stack
+                .lines()
+                .position(|line: &str| crate::tests_panel::navigation::frame_place(line).is_some());
+            // The time and message come first, on a line of their own.
+            frame.unwrap() + 1
+        },
+    );
+    vcx.run_until_parked();
+    bb_output::click_start(vcx, format!("stack-link-{link}").leak());
+    vcx.run_until_parked();
 }
 
 fn assert_outcomes(view: &Entity<ExplorerView>, vcx: &mut VisualTestContext, project: &Path) {
@@ -114,6 +134,9 @@ fn assert_outcomes(view: &Entity<ExplorerView>, vcx: &mut VisualTestContext, pro
             .collect();
         assert!(outcomes.contains(&Outcome::Passed));
         assert!(outcomes.contains(&Outcome::Failed));
+        let counts: String = format!("{} pass=1 fail=1 skip=0 missing=0", project.display());
+        let first: Option<&str> = state.tests.output.lines().next();
+        assert_eq!(first, Some(counts.as_str()), "on a line of its own");
     });
 }
 
@@ -214,3 +237,5 @@ fn a_never_built_project_is_built_on_expand_unless_no_write(cx: &mut TestAppCont
 }
 
 mod bb_output;
+mod pane;
+mod shown;

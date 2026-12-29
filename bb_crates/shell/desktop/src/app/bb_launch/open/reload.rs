@@ -61,7 +61,9 @@ fn reload(view: &mut ExplorerView, window: &mut Window, cx: &mut Context<Explore
         let side: Side = view.tests.side;
         let filter: String = std::mem::take(&mut view.tests.filter);
         let category: String = std::mem::take(&mut view.tests.category);
+        let pane: crate::tests_panel::OutputPane = std::mem::take(&mut view.tests.pane);
         view.tests = TestsState::new();
+        view.tests.pane = pane;
         view.tests.filter = filter;
         view.tests.category = category;
         if side == Side::Tests {

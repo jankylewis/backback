@@ -34,7 +34,7 @@ pub(crate) const DIVIDER_PX: f32 = drag::HANDLE_PX;
 
 /// The editor area's width: the window less the tool window and its edge.
 pub(crate) fn area(view: &ExplorerView, window: &Window, fonts: &bb_ui::Typography) -> f32 {
-    let right_dock: f32 = if fonts.panel_right {
+    let right_dock: f32 = if fonts.panel_right && fonts.shown.tool_window() {
         view.panel_width + 6.0
     } else {
         0.0

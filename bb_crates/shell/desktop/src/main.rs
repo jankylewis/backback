@@ -34,7 +34,7 @@ use bb_explorer::{Entry, Explorer};
 use bb_ui::bb_theme::Theme;
 use editor::{Tab, TabError, Tabs};
 use gpui::{
-    div, prelude::*, AsyncWindowContext, Context, FocusHandle, IntoElement, MouseButton, Render,
+    prelude::*, AsyncWindowContext, Context, FocusHandle, IntoElement, MouseButton, Render,
     ScrollStrategy, UniformListScrollHandle, WeakEntity, Window,
 };
 use intel::glue::RestartServer;
@@ -226,20 +226,16 @@ impl Render for ExplorerView {
             .on_action(cx.listener(ExplorerView::reload_project))
             .map(|root: gpui::Div| terminal::actions(root, cx))
             .map(|root: gpui::Div| run::root_actions(root, self, cx))
-            .child(editor::title_bar(self, cx))
-            .child(
-                div()
-                    .flex_1()
-                    .min_h(gpui::px(0.0))
-                    .flex()
-                    .when(
-                        settings::typography(cx).panel_right,
-                        gpui::Styled::flex_row_reverse,
-                    )
-                    .child(navigation::side_panel(self, cx))
-                    .child(panel::resize_edge(self.theme, cx))
-                    .child(editor::column(self, (panel, shell), &status, cx)),
+            // With no tool window its focus stays in the window, so the
+            // window's keys still work (BB-FEAT-128).
+            .when(
+                !settings::typography(cx).shown.tool_window(),
+                |root: gpui::Div| root.track_focus(&self.focus),
             )
+            .child(editor::title_bar(self, cx))
+            .child(editor::middle(self, (panel, shell), window, cx))
+            .children(tests_panel::output_pane(self, window, cx))
+            .child(editor::foot(self, &status, cx))
             .children(quick_open::overlay(self, cx))
     }
 }

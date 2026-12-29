@@ -8,7 +8,7 @@ Bugs a user met: `../bugs/TRIAGE.md`. Search every shelf with a phrase from your
 | Shelf | Families | Rows |
 |---|---|---|
 | [failurereason/APP/TRIAGE.md](failurereason/APP/TRIAGE.md) | UIX, LSP, DAP, TST | 40 |
-| [failurereason/SYS/TRIAGE.md](failurereason/SYS/TRIAGE.md) | PRC, PRF, ENV | 22 |
+| [failurereason/SYS/TRIAGE.md](failurereason/SYS/TRIAGE.md) | PRC, PRF, ENV | 23 |
 | [failurereason/SHIP/TRIAGE.md](failurereason/SHIP/TRIAGE.md) | BLD, CIP, GAT | 30 |
 | [../lessons/toolgap/TRIAGE.md](../lessons/toolgap/TRIAGE.md) | TG (tool gaps) | 13 |
 

@@ -19,7 +19,7 @@ pub(crate) enum Edge {
     Bottom,
     /// The top of the terminal: its height (BB-BUG-046).
     Terminal,
-    /// The top of the Tests panel's output box: its height (BB-BUG-102).
+    /// The top of the output pane: its height (BB-BUG-102).
     TestDetail,
 }
 
@@ -47,8 +47,8 @@ pub(crate) struct Lines {
     pub(crate) bottom_px: f32,
     /// The height of the terminal.
     pub(crate) terminal_px: f32,
-    /// The height of the Tests panel's output box.
-    pub(crate) test_detail_px: f32,
+    /// The height of the output pane's text once its edge was dragged.
+    test_detail_px: Option<f32>,
     /// A scroll bar's thumb held (BB-BUG-051).
     pub(crate) bar: Option<super::super::bb_scrollbar::BarDrag>,
     /// The held press began on the editor's text: only then does a drag
@@ -65,7 +65,7 @@ impl Default for Lines {
             widths: [0.0; MAX_GROUPS],
             bottom_px: 200.0,
             terminal_px: 240.0,
-            test_detail_px: 160.0,
+            test_detail_px: None,
             text_press: false,
             bar: None,
         }
@@ -88,9 +88,16 @@ impl Lines {
     fn height_mut(&mut self, edge: Edge) -> &mut f32 {
         match edge {
             Edge::Terminal => &mut self.terminal_px,
-            Edge::TestDetail => &mut self.test_detail_px,
+            Edge::TestDetail => self.test_detail_px.get_or_insert(0.0),
             Edge::Panel | Edge::Split(_) | Edge::Bottom => &mut self.bottom_px,
         }
+    }
+
+    /// The height of the output pane's text: as dragged, else a third of the
+    /// window, so a failure reads without a drag first (BB-FEAT-128).
+    pub(crate) fn output_px(&self, window: &Window) -> f32 {
+        let third: f32 = f32::from(window.viewport_size().height) / 3.0;
+        self.test_detail_px.unwrap_or(third.max(MIN_PX))
     }
 
     fn width(&self, pane: usize) -> f32 {
@@ -120,7 +127,7 @@ pub(crate) fn handle(
             cx.listener(
                 move |view: &mut ExplorerView,
                       event: &gpui::MouseDownEvent,
-                      _: &mut Window,
+                      window: &mut Window,
                       cx: &mut Context<ExplorerView>| {
                     let (x, y): (f32, f32) =
                         (f32::from(event.position.x), f32::from(event.position.y));
@@ -134,7 +141,7 @@ pub(crate) fn handle(
                         ),
                         Edge::Bottom => (y, lines.bottom_px, 0.0),
                         Edge::Terminal => (y, lines.terminal_px, 0.0),
-                        Edge::TestDetail => (y, lines.test_detail_px, 0.0),
+                        Edge::TestDetail => (y, lines.output_px(window), 0.0),
                     };
                     view.lines.dragging = Some(Drag {
                         edge,

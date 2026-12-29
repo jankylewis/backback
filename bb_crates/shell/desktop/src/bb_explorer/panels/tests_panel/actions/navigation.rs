@@ -4,11 +4,6 @@ use gpui::{Context, ScrollStrategy, Window};
 
 use crate::ExplorerView;
 
-/// The first stack frame with a source place.
-pub(crate) fn source_place(stack: &str) -> Option<(PathBuf, usize)> {
-    stack.lines().find_map(frame_place)
-}
-
 /// One stack-trace line's source place, 0-based line (BBEOD18), from the
 /// .NET shape `at N.C.M(args) in <path>:line <n>`. The path starts after the
 /// method's `) in ` (so a folder named `x in y` stays whole) and ends at the
@@ -24,18 +19,6 @@ pub(crate) fn frame_place(line: &str) -> Option<(PathBuf, usize)> {
         return None;
     }
     Some((PathBuf::from(file), number.checked_sub(1)?))
-}
-
-pub(crate) fn jump(view: &mut ExplorerView, window: &mut Window, cx: &mut Context<ExplorerView>) {
-    let source: Option<(PathBuf, usize)> = view
-        .tests
-        .detail
-        .as_ref()
-        .and_then(|result: &bb_testkit::SpecResult| result.stack.as_deref())
-        .and_then(source_place);
-    if let Some((path, line)) = source {
-        jump_to(view, (&path, line), window, cx);
-    }
 }
 
 /// Open a stack frame's file at its 0-based line. Relative paths and a
@@ -145,14 +128,5 @@ mod tests {
         ] {
             assert_eq!(place(line), None, "{line}");
         }
-    }
-
-    #[test]
-    fn stack_source_uses_the_file_and_one_based_line() {
-        let stack: &str = "at N.C.Test() in /repo/src/A.cs:line 12\nat N.C.Other()";
-        assert_eq!(
-            source_place(stack),
-            Some((PathBuf::from("/repo/src/A.cs"), 11))
-        );
     }
 }

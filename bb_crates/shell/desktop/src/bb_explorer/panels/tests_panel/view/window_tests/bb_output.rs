@@ -1,6 +1,7 @@
-//! BB-BUG-102: the Tests panel's output box was 120 points high, cut long
-//! lines and could not move. Its top edge now drags its height, it scrolls
-//! sideways, and Open in tab shows the whole text in a read-only tab.
+//! BB-BUG-102: the output box was 120 points high, cut long lines and could
+//! not move. It is a third of the window until its top edge is dragged
+//! (BB-FEAT-128), it scrolls sideways, and
+//! Open in tab shows the whole text in a read-only tab.
 
 use gpui::{Entity, Modifiers, TestAppContext, VisualTestContext};
 use std::path::PathBuf;
@@ -31,6 +32,11 @@ fn wide_failure(cx: &mut TestAppContext) -> Window<'_> {
     (dir, root, view, vcx)
 }
 
+fn resize(vcx: &mut VisualTestContext, height: f32) {
+    vcx.simulate_resize(gpui::size(gpui::px(1520.0), gpui::px(height)));
+    vcx.run_until_parked();
+}
+
 fn detail_height(vcx: &mut VisualTestContext) -> f32 {
     f32::from(vcx.debug_bounds("test-detail").unwrap().size.height)
 }
@@ -38,6 +44,11 @@ fn detail_height(vcx: &mut VisualTestContext) -> f32 {
 #[gpui::test]
 fn the_output_box_drags_taller_and_scrolls_sideways(cx: &mut TestAppContext) {
     let (_dir, _root, view, vcx): Window<'_> = wide_failure(cx);
+    for height in [700.0, 1002.0] {
+        resize(vcx, height);
+        let text: f32 = detail_height(vcx);
+        assert!((text - height / 3.0).abs() <= 1.0, "{text} of {height}");
+    }
     let tall: f32 = detail_height(vcx);
     crate::editor::pane_tests::drag(
         vcx,
@@ -49,8 +60,24 @@ fn the_output_box_drags_taller_and_scrolls_sideways(cx: &mut TestAppContext) {
         (taller - tall - 100.0).abs() <= 1.0,
         "box {tall} -> {taller}"
     );
+    resize(vcx, 900.0);
+    let kept: f32 = detail_height(vcx);
+    assert!(
+        (kept - taller).abs() <= 1.0,
+        "a dragged height stays: {kept}"
+    );
     let wide: f32 = view.read_with(vcx, |state: &ExplorerView, _: &gpui::App| {
-        f32::from(state.tests.detail_scroll.max_offset().x)
+        f32::from(
+            state
+                .tests
+                .pane
+                .scroll
+                .0
+                .borrow()
+                .base_handle
+                .max_offset()
+                .x,
+        )
     });
     assert!(wide > 100.0, "a long line scrolls sideways: {wide}");
 }
@@ -82,7 +109,7 @@ fn open_in_tab_shows_the_whole_output_read_only(cx: &mut TestAppContext) {
 
 /// Click a line's start: a line keeps its full width and scrolls sideways
 /// (BB-BUG-102), so its centre may be past the box's right edge.
-fn click_start(vcx: &mut VisualTestContext, selector: &'static str) {
+pub(super) fn click_start(vcx: &mut VisualTestContext, selector: &'static str) {
     let bounds: gpui::Bounds<gpui::Pixels> = vcx.debug_bounds(selector).unwrap();
     let at: gpui::Point<gpui::Pixels> =
         gpui::point(bounds.left() + gpui::px(20.0), bounds.center().y);

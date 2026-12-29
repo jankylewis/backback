@@ -54,6 +54,7 @@ SHIP entries (BLD, CIP, GAT): [layer index](SHIP/bb_INDEX.md).
 | BB-LSP-012 | A Cargo.lock appeared in the workspace on open (accepted by ruling 2026-11-19) | ACCEPTED | no | no | none | `APP/LSP/S03/BB_LSP_012_A_CARGO_LOCK_APPEARED_IN_THE_WORKSPACE_ON_OPEN.md` |
 | BB-LSP-013 | A restart sent every tab to every server | FIXED | yes | yes | none | `APP/LSP/S04/BB_LSP_013_A_RESTART_SENT_EVERY_TAB_TO_EVERY_SERVER.md` |
 | BB-ENV-003 | The fallback PATH missed rustup's folder | FIXED | yes | yes | none | `SYS/ENV/BB_ENV_003_THE_FALLBACK_PATH_MISSED_RUSTUPS_FOLDER.md` |
+| BB-ENV-004 | An expired private feed fails the fixture builds | OBSERVED | no | no | none | `SYS/ENV/BB_ENV_004_AN_EXPIRED_PRIVATE_FEED_FAILS_THE_FIXTURE_BUILDS.md` |
 | BB-UIX-017 | Back needed an open tab and its arrow trusted a non-empty stack | FIXED | yes | yes | none | `APP/UIX/D2/S05/BB_UIX_017_BACK_NEEDED_AN_OPEN_TAB_AND_ITS_ARROW_TRUSTED_A_NON_EMPTY_STACK.md` |
 | BB-UIX-018 | A failed open kept the jump that waited for it and named no file | FIXED | yes | yes | none | `APP/UIX/D2/S05/BB_UIX_018_A_FAILED_OPEN_KEPT_THE_JUMP_THAT_WAITED_FOR_IT.md` |
 | BB-UIX-019 | The breakpoint store outlived its file | FIXED | yes | yes | none | `APP/UIX/D2/S05/BB_UIX_019_THE_BREAKPOINT_STORE_OUTLIVED_ITS_FILE.md` |

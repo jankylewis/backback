@@ -95,77 +95,11 @@ fn longest(view: &ExplorerView) -> Option<usize> {
 }
 
 fn explorer_header(theme: Theme, cx: &mut Context<ExplorerView>) -> impl IntoElement {
-    div()
-        .px_3()
-        .py_2()
-        .child(side_tabs(crate::tests_panel::Side::Files, theme, cx))
-}
-
-/// EXPLORER and TESTS side by side, as the headmate asked (2026-11-03): the
-/// chosen one in pink, the other one a link to its panel.
-pub(crate) fn side_tabs(
-    side: crate::tests_panel::Side,
-    theme: Theme,
-    cx: &mut Context<ExplorerView>,
-) -> impl IntoElement {
-    use crate::tests_panel::Side;
-    div()
-        .flex()
-        .gap_4()
-        .child(tab(
-            ("open-files", "EXPLORER"),
-            side == Side::Files,
-            theme,
-            cx,
-            |view: &mut ExplorerView, _: &mut Window, cx: &mut Context<ExplorerView>| {
-                view.tests.side = Side::Files;
-                cx.notify();
-            },
-        ))
-        .child(tab(
-            ("open-tests", "TESTS"),
-            side == Side::Tests,
-            theme,
-            cx,
-            crate::tests_panel::open,
-        ))
-}
-
-/// One tab: a click on the other tab switches the panel; on the chosen one
-/// it does nothing.
-fn tab(
-    (id, label): (&'static str, &'static str),
-    chosen: bool,
-    theme: Theme,
-    cx: &mut Context<ExplorerView>,
-    switch: impl Fn(&mut ExplorerView, &mut Window, &mut Context<ExplorerView>) + 'static,
-) -> gpui::Stateful<gpui::Div> {
-    div()
-        .id(id)
-        .debug_selector(move || String::from(id))
-        .cursor_pointer()
-        .text_color(color(tab_color(chosen, theme)))
-        .child(label)
-        .on_click(cx.listener(
-            move |view: &mut ExplorerView,
-                  _: &gpui::ClickEvent,
-                  window: &mut Window,
-                  cx: &mut Context<ExplorerView>| {
-                cx.stop_propagation();
-                if !chosen {
-                    switch(view, window, cx);
-                }
-            },
-        ))
-}
-
-/// Pink for the chosen tab, the text colour for the other one.
-fn tab_color(chosen: bool, theme: Theme) -> bb_ui::bb_theme::Rgb {
-    if chosen {
-        theme.chosen
-    } else {
-        theme.text
-    }
+    div().px_3().py_2().child(crate::tests_panel::side_tabs(
+        crate::tests_panel::Side::Files,
+        theme,
+        cx,
+    ))
 }
 
 /// Elements for the visible rows in `range` only.
@@ -211,17 +145,9 @@ pub(crate) fn resize_edge(theme: Theme, cx: &mut Context<ExplorerView>) -> impl 
 mod tests {
     use gpui::{Bounds, Modifiers, Pixels, TestAppContext, VisualTestContext};
 
-    use super::tab_color;
     use crate::intel::glue::window_tests::bb_rig::{rig_with, Rig};
     use crate::tests_panel::Side;
     use crate::ExplorerView;
-
-    #[test]
-    fn the_chosen_tab_is_pink_and_the_other_one_takes_the_text_colour() {
-        let theme: bb_ui::bb_theme::Theme = bb_ui::bb_theme::LIGHT;
-        assert_eq!(tab_color(true, theme), theme.chosen);
-        assert_eq!(tab_color(false, theme), theme.text);
-    }
 
     fn side(rig: &Rig, vcx: &mut VisualTestContext) -> Side {
         rig.view

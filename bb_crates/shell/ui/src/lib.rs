@@ -5,10 +5,12 @@
 //! theme tokens so dark-by-default is a data decision, not a widget decision.
 
 pub mod bb_theme;
+pub mod shown;
 pub mod typography;
 
 pub use bb_theme::{Rgb, Theme, ThemeId, ThemeKind};
-pub use typography::{SettingsError, Typography};
+pub use shown::Shown;
+pub use typography::{SettingsError, Typography, DEFAULT_SIZE};
 
 /// Frontend errors.
 #[derive(Debug, thiserror::Error)]

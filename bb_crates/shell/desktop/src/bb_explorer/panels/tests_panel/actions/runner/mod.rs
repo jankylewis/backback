@@ -221,15 +221,15 @@ fn apply_reports(
 /// Record `report`; `false` when a result was for a test its project never
 /// listed.
 fn record_report(view: &mut ExplorerView, path: &Path, report: RunReport) -> bool {
-    let counts: (usize, usize, usize, usize) = report.counts();
-    let written: std::fmt::Result = write!(
-        view.tests.output,
-        "\n{} pass={} fail={} skip={} missing={}",
-        path.display(),
-        counts.0,
-        counts.1,
-        counts.2,
-        counts.3
+    let (pass, fail, skip, missing): (usize, usize, usize, usize) = report.counts();
+    let output: &mut String = &mut view.tests.output;
+    if !output.is_empty() {
+        output.push('\n');
+    }
+    let written: std::fmt::Result = writeln!(
+        output,
+        "{} pass={pass} fail={fail} skip={skip} missing={missing}",
+        path.display()
     );
     if written.is_err() {
         view.tests.message = Some(String::from("Output format failed"));
