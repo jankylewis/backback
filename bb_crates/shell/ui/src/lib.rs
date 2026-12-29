@@ -10,7 +10,7 @@ pub mod typography;
 
 pub use bb_theme::{Rgb, Theme, ThemeId, ThemeKind};
 pub use shown::Shown;
-pub use typography::{SettingsError, Typography};
+pub use typography::{SettingsError, Typography, DEFAULT_SIZE};
 
 /// Frontend errors.
 #[derive(Debug, thiserror::Error)]

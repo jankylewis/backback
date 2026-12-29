@@ -41,7 +41,7 @@ pub(crate) fn open(cx: &mut App) {
         .filter(|name: &&&str| **name == "Menlo" || installed.iter().any(|f: &String| f == **name))
         .map(|name: &&str| SharedString::from(*name))
         .collect();
-    let bounds: Bounds<gpui::Pixels> = Bounds::centered(None, gpui::size(px(480.0), px(820.0)), cx);
+    let bounds: Bounds<gpui::Pixels> = Bounds::centered(None, fitted(cx), cx);
     let opened: gpui::Result<gpui::WindowHandle<SettingsWindow>> = cx.open_window(
         WindowOptions {
             window_bounds: Some(WindowBounds::Windowed(bounds)),
@@ -54,6 +54,18 @@ pub(crate) fn open(cx: &mut App) {
     if let Err(error) = opened {
         eprintln!("backback: cannot open Settings: {error}");
     }
+}
+
+/// The window's size: its rows grow with the font and the gaps between them
+/// do not, so every row shows (BB-FEAT-128); never larger than the display.
+fn fitted(cx: &App) -> gpui::Size<gpui::Pixels> {
+    let scale: f32 = super::typography(cx).size() / bb_ui::DEFAULT_SIZE;
+    let wanted: gpui::Size<gpui::Pixels> = gpui::size(px(480.0 * scale), px(320.0 + 440.0 * scale));
+    cx.primary_display()
+        .map_or(wanted, |display: std::rc::Rc<dyn gpui::PlatformDisplay>| {
+            let under_the_menus: gpui::Size<gpui::Pixels> = gpui::size(px(0.0), px(100.0));
+            wanted.min(&(display.bounds().size - under_the_menus))
+        })
 }
 
 fn button(

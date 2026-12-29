@@ -17,6 +17,8 @@ const PARTS: [Part; 3] = [
 
 pub(super) fn rows(fonts: &Typography, theme: bb_ui::Theme) -> gpui::Div {
     let mut shown: Shown = fonts.shown;
+    // Wide enough for the longest name in one line at any font size.
+    let names: gpui::Pixels = px(fonts.size() * 9.0);
     let rows: Vec<gpui::Div> = PARTS
         .into_iter()
         .map(|part: Part| {
@@ -25,7 +27,7 @@ pub(super) fn rows(fonts: &Typography, theme: bb_ui::Theme) -> gpui::Div {
                 .flex()
                 .items_center()
                 .gap(px(6.0))
-                .child(div().w(px(140.0)).child(part.0))
+                .child(div().w(names).whitespace_nowrap().child(part.0))
                 .child(pick(part, false, on, theme))
                 .child(pick(part, true, on, theme))
         })

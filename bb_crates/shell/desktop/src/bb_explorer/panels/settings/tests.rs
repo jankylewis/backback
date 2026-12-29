@@ -106,6 +106,41 @@ fn the_settings_window_changes_size_family_and_side_live(cx: &mut gpui::TestAppC
     assert_eq!(fonts(vcx), bb_ui::Typography::default());
 }
 
+/// BB-FEAT-128: the window opens tall enough for its font, so the last row
+/// shows without a scroll; at 18 pt "Output pane" was below its edge.
+#[gpui::test]
+fn the_settings_window_opens_with_every_row_in_view(cx: &mut gpui::TestAppContext) {
+    for (base, zoom) in [(13.0, 0), (15.0, 3), (8.0, 0)] {
+        let opened: Option<gpui::AnyWindowHandle> = cx.update(|cx: &mut gpui::App| {
+            let fonts: bb_ui::Typography = bb_ui::Typography {
+                base,
+                zoom,
+                ..bb_ui::Typography::default()
+            };
+            super::apply(cx, fonts);
+            let before: Vec<gpui::AnyWindowHandle> = cx.windows();
+            super::view::open(cx);
+            cx.windows()
+                .into_iter()
+                .find(|window: &gpui::AnyWindowHandle| !before.contains(window))
+        });
+        let mut vcx: gpui::VisualTestContext =
+            gpui::VisualTestContext::from_window(opened.unwrap(), cx);
+        vcx.run_until_parked();
+        let height: gpui::Pixels = vcx
+            .update(|window: &mut gpui::Window, _: &mut gpui::App| window.viewport_size().height);
+        let last: gpui::Bounds<gpui::Pixels> = vcx.debug_bounds("reset").unwrap();
+        assert!(
+            last.bottom() <= height,
+            "{base}+{zoom}: {last:?} in {height}"
+        );
+        let first: gpui::Bounds<gpui::Pixels> = vcx.debug_bounds("show-explorer-on").unwrap();
+        let next: gpui::Bounds<gpui::Pixels> = vcx.debug_bounds("show-tests-on").unwrap();
+        let gap: gpui::Pixels = next.top() - first.bottom();
+        assert_eq!(gap, gpui::px(6.0), "{base}+{zoom}: a name on one line");
+    }
+}
+
 fn drawn_theme(
     cx: &mut gpui::TestAppContext,
     view: &gpui::Entity<crate::ExplorerView>,
