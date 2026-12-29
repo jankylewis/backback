@@ -16,12 +16,13 @@ opens a file only on a stack frame: before, a click anywhere in the box did,
 which a click to select would have set off. Window tests in
 `tests_panel/view/window_tests/pane.rs` and `shown.rs`.
 
-The readback on the real app found three more. A fixed 240 points held fewer
-than 8 lines at the headmate's font size, so the pane is a third of the
-window until its edge is dragged. A run's counts were glued to its first
-output line (`missing=0Test run for`), so they have a line of their own. The
-Settings window had one size for every font, so at 18 points the Output pane
-switch was below its edge; it now opens as tall as its font needs.
+The readback found three more, the last in a picture drawn off screen
+(BB-TG-028). A fixed 240 points held fewer than 8 lines at the headmate's
+font size, so the pane is a third of the window until its edge is dragged. A
+run's counts were glued to its first output line (`missing=0Test run for`),
+so they have a line of their own. The Settings window had one size for every
+font, so at 18 points the Output pane switch was below its edge; it now
+opens as tall as its font needs.
 
 Found by its own test before release: a drag that left the window at the
 bottom selected nothing, as a gpui element hears no mouse move past its own

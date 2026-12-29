@@ -22,6 +22,7 @@ Index of this folder; the hub-level `bb_INDEX.md` has the full table.
 | BB-CIP-005 | Cleanup ran on an open PR | FIXED | yes | yes | none | `CIP/S02/BB_CIP_005_CLEANUP_RAN_ON_AN_OPEN_PR.md` |
 | BB-CIP-006 | A new advisory on url fails cargo deny | OBSERVED | yes | no | none | `CIP/S02/BB_CIP_006_A_NEW_ADVISORY_ON_URL_FAILS_CARGO_DENY.md` |
 | BB-CIP-007 | New serde_json advisories and a yanked serde fail cargo deny | OBSERVED | yes | no | none | `CIP/S02/BB_CIP_007_NEW_SERDE_JSON_ADVISORIES_AND_YANKED_SERDE_FAIL_CARGO_DENY.md` |
+| BB-CIP-008 | A new advisory on zbus fails cargo deny | OBSERVED | yes | no | none | `CIP/S02/BB_CIP_008_A_NEW_ADVISORY_ON_ZBUS_FAILS_CARGO_DENY.md` |
 | BB-GAT-001 | A property test asked more than tree-sitter promises | FIXED | yes | yes | none | `GAT/D1/S01/BB_GAT_001_A_PROPERTY_TEST_ASKED_MORE_THAN_TREE_SITTER_PROMISES.md` |
 | BB-GAT-002 | A fixture folder shared by parallel test processes | FIXED | yes | yes | none | `GAT/D1/S01/BB_GAT_002_A_FIXTURE_FOLDER_SHARED_BY_PARALLEL_TEST_PROCESSES.md` |
 | BB-GAT-003 | A fixed sleep was too short on a loaded runner | FIXED | yes | yes | none | `GAT/D1/S01/BB_GAT_003_A_FIXED_SLEEP_WAS_TOO_SHORT_ON_A_LOADED_RUNNER.md` |
