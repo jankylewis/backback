@@ -18,3 +18,4 @@ Grep the signature in your log.
 | BB-TG-025 | `refused: archive does not contain backback.app` on a valid ZIP | OBSERVED | Does the `unzip | grep -q` pipeline trip `pipefail` after an early match? |
 | BB-TG-026 | `hover:` or `click:` lands on the wrong char with word wrap on | FIXED | Is the binary older than BB-TG-026? |
 | BB-TG-027 | `click:` after `open:` leaves `line=1 col=1` | OBSERVED | Did a `goto:` run first? |
+| BB-TG-028 | a capture repeats an old frame; `rows=0 px=0` | OBSERVED | Is the screen locked, or another window over the app? |
