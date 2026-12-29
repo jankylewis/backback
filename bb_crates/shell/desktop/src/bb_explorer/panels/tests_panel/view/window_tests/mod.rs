@@ -134,6 +134,9 @@ fn assert_outcomes(view: &Entity<ExplorerView>, vcx: &mut VisualTestContext, pro
             .collect();
         assert!(outcomes.contains(&Outcome::Passed));
         assert!(outcomes.contains(&Outcome::Failed));
+        let counts: String = format!("{} pass=1 fail=1 skip=0 missing=0", project.display());
+        let first: Option<&str> = state.tests.output.lines().next();
+        assert_eq!(first, Some(counts.as_str()), "on a line of its own");
     });
 }
 

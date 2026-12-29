@@ -63,11 +63,16 @@ pub(crate) fn output_pane(
         }
         return None;
     }
-    Some(framed(view, &focus, cx))
+    let height: f32 = view.lines.output_px(window);
+    Some(framed(view, (&focus, height), cx))
 }
 
 /// The top edge, the title row and the text.
-fn framed(view: &ExplorerView, focus: &FocusHandle, cx: &mut Context<ExplorerView>) -> AnyElement {
+fn framed(
+    view: &ExplorerView,
+    (focus, height): (&FocusHandle, f32),
+    cx: &mut Context<ExplorerView>,
+) -> AnyElement {
     let theme: Theme = view.theme;
     let edge: gpui::Stateful<gpui::Div> = crate::editor::handle(
         crate::editor::Edge::TestDetail,
@@ -84,7 +89,7 @@ fn framed(view: &ExplorerView, focus: &FocusHandle, cx: &mut Context<ExplorerVie
         .text_color(color(theme.text))
         .child(edge.h(px(crate::editor::HANDLE_PX)))
         .child(title(view, theme, cx))
-        .child(text_box(view, focus, cx))
+        .child(text_box(view, focus, cx).h(px(height)))
         .into_any_element()
 }
 
@@ -134,7 +139,6 @@ fn text_box(
         .track_focus(focus)
         .on_key_down(cx.listener(mouse::key))
         .on_mouse_down(gpui::MouseButton::Left, cx.listener(mouse::press))
-        .h(px(view.lines.test_detail_px))
         .relative()
         .overflow_hidden()
         .cursor_text()

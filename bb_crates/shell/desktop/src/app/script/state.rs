@@ -141,12 +141,14 @@ fn tests_line(v: &ExplorerView) {
 /// The output pane's line, and which parts Settings shows (BB-FEAT-128).
 fn output_line(v: &ExplorerView, app: &gpui::App) {
     let shown: bb_ui::Shown = crate::settings::typography(app).shown;
+    let pane: &crate::tests_panel::OutputPane = &v.tests.pane;
+    let drawn: gpui::Bounds<gpui::Pixels> = pane.scroll.0.borrow().base_handle.bounds();
     eprintln!(
         "bb_output_state show={:?} rows={} px={} selected={:?}",
         shown.encode(),
-        v.tests.pane.row_count(),
-        v.lines.test_detail_px,
-        v.tests.pane.selected_text()
+        pane.row_count(),
+        f32::from(drawn.size.height),
+        pane.selected_text()
     );
 }
 

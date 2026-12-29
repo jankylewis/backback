@@ -16,6 +16,11 @@ opens a file only on a stack frame: before, a click anywhere in the box did,
 which a click to select would have set off. Window tests in
 `tests_panel/view/window_tests/pane.rs` and `shown.rs`.
 
+The readback on the real app found two more: a fixed 240 points held fewer
+than 8 lines at the headmate's font size, so the pane is a third of the
+window until its edge is dragged; and a run's counts were glued to its first
+output line (`missing=0Test run for`), so they now have a line of their own.
+
 Found by its own test before release: a drag that left the window at the
 bottom selected nothing, as a gpui element hears no mouse move past its own
 edge. The pane now listens on the window while the button is down.
