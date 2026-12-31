@@ -3,9 +3,11 @@
 //! panel under the editor (Find in Files, references, Problems). A drag
 //! moves from where it started, so a terminal or status bar never skews it.
 
-use gpui::{div, prelude::*, px, Context, MouseButton, Window};
+use bb_ui::Pane;
+use gpui::{div, prelude::*, Context, MouseButton, Window};
 
 use crate::editor::MAX_GROUPS;
+use crate::intel::view::strips;
 use crate::{color, ExplorerView};
 
 /// Which line is being dragged.
@@ -15,12 +17,10 @@ pub(crate) enum Edge {
     Panel,
     /// The line right of pane `n`: its share and its right neighbour's.
     Split(usize),
-    /// The top of the panel under the editor: its height.
-    Bottom,
-    /// The top of the terminal: its height (BB-BUG-046).
-    Terminal,
-    /// The top of the output pane: its height (BB-BUG-102).
-    TestDetail,
+    /// The top of a pane's strip: its height (BB-BUG-046, BB-BUG-102).
+    Strip(Pane),
+    /// The line between two panes in a strip (BB-FEAT-129).
+    Between(Pane, Pane),
 }
 
 /// A drag under way: the line, the press point (x or y), the size then,
@@ -49,6 +49,8 @@ pub(crate) struct Lines {
     pub(crate) terminal_px: f32,
     /// The height of the output pane's text once its edge was dragged.
     test_detail_px: Option<f32>,
+    /// The panes' widths in the strips (BB-FEAT-129).
+    pub(crate) strip_shares: strips::Shares,
     /// A scroll bar's thumb held (BB-BUG-051).
     pub(crate) bar: Option<super::super::bb_scrollbar::BarDrag>,
     /// The held press began on the editor's text: only then does a drag
@@ -66,6 +68,7 @@ impl Default for Lines {
             bottom_px: 200.0,
             terminal_px: 240.0,
             test_detail_px: None,
+            strip_shares: strips::Shares::default(),
             text_press: false,
             bar: None,
         }
@@ -83,13 +86,23 @@ impl Lines {
         self.shares_for = count;
     }
 
-    /// The height a top edge sets: the terminal's, the Tests output's or
-    /// the bottom panel's.
-    fn height_mut(&mut self, edge: Edge) -> &mut f32 {
-        match edge {
-            Edge::Terminal => &mut self.terminal_px,
-            Edge::TestDetail => self.test_detail_px.get_or_insert(0.0),
-            Edge::Panel | Edge::Split(_) | Edge::Bottom => &mut self.bottom_px,
+    /// The height the top edge of `owner`'s strip sets.
+    fn height_mut(&mut self, owner: Pane) -> &mut f32 {
+        match owner {
+            Pane::Terminal => &mut self.terminal_px,
+            Pane::Output => self.test_detail_px.get_or_insert(0.0),
+            Pane::Results | Pane::Explorer => &mut self.bottom_px,
+        }
+    }
+
+    /// Pane `n` is now `left` wide, of the `pair` it has with the next one.
+    fn split(&mut self, n: usize, left: f32, pair: f32) {
+        let room: f32 = self.widths.iter().sum::<f32>().max(1.0);
+        if let Some(share) = self.shares.get_mut(n) {
+            *share = left / room;
+        }
+        if let Some(share) = self.shares.get_mut(n.saturating_add(1)) {
+            *share = (pair - left) / room;
         }
     }
 
@@ -117,8 +130,8 @@ pub(crate) fn handle(
 ) -> gpui::Stateful<gpui::Div> {
     let line: gpui::Div = div().flex_shrink_0().bg(color(theme.border));
     let line: gpui::Div = match edge {
-        Edge::Panel | Edge::Split(_) => line.h_full().cursor_col_resize(),
-        Edge::Bottom | Edge::Terminal | Edge::TestDetail => line.w_full().cursor_row_resize(),
+        Edge::Panel | Edge::Split(_) | Edge::Between(..) => line.h_full().cursor_col_resize(),
+        Edge::Strip(_) => line.w_full().cursor_row_resize(),
     };
     line.id(name)
         .debug_selector(move || name.to_owned())
@@ -129,30 +142,45 @@ pub(crate) fn handle(
                       event: &gpui::MouseDownEvent,
                       window: &mut Window,
                       cx: &mut Context<ExplorerView>| {
-                    let (x, y): (f32, f32) =
-                        (f32::from(event.position.x), f32::from(event.position.y));
-                    let lines: &Lines = &view.lines;
-                    let (at, size, pair): (f32, f32, f32) = match edge {
-                        Edge::Panel => (x, view.panel_width, 0.0),
-                        Edge::Split(n) => (
-                            x,
-                            lines.width(n),
-                            lines.width(n) + lines.width(n.saturating_add(1)),
-                        ),
-                        Edge::Bottom => (y, lines.bottom_px, 0.0),
-                        Edge::Terminal => (y, lines.terminal_px, 0.0),
-                        Edge::TestDetail => (y, lines.output_px(window), 0.0),
-                    };
-                    view.lines.dragging = Some(Drag {
-                        edge,
-                        at,
-                        size,
-                        pair,
-                    });
+                    view.lines.dragging = Some(pressed(view, edge, event, window, cx));
                     cx.stop_propagation();
                 },
             ),
         )
+}
+
+/// The drag a press on `edge` starts: where, and the sizes then.
+fn pressed(
+    view: &ExplorerView,
+    edge: Edge,
+    event: &gpui::MouseDownEvent,
+    window: &Window,
+    cx: &gpui::App,
+) -> Drag {
+    let (x, y): (f32, f32) = (f32::from(event.position.x), f32::from(event.position.y));
+    let lines: &Lines = &view.lines;
+    let (at, size, pair): (f32, f32, f32) = match edge {
+        Edge::Panel => (x, view.panel_width, 0.0),
+        Edge::Split(n) => (
+            x,
+            lines.width(n),
+            lines.width(n) + lines.width(n.saturating_add(1)),
+        ),
+        Edge::Between(left, right) => {
+            let fonts: bb_ui::Typography = crate::settings::typography(cx);
+            let size: f32 = strips::width(view, left, window, &fonts);
+            (x, size, size + strips::width(view, right, window, &fonts))
+        }
+        Edge::Strip(Pane::Results | Pane::Explorer) => (y, lines.bottom_px, 0.0),
+        Edge::Strip(Pane::Terminal) => (y, lines.terminal_px, 0.0),
+        Edge::Strip(Pane::Output) => (y, lines.output_px(window), 0.0),
+    };
+    Drag {
+        edge,
+        at,
+        size,
+        pair,
+    }
 }
 
 impl ExplorerView {
@@ -180,6 +208,8 @@ impl ExplorerView {
         }
         let (x, y): (f32, f32) = (f32::from(event.position.x), f32::from(event.position.y));
         let fonts: bb_ui::Typography = crate::settings::typography(cx);
+        // Of two neighbours, the left one's width.
+        let left: f32 = (size + x - from).clamp(MIN_PX, (pair - MIN_PX).max(MIN_PX));
         match edge {
             Edge::Panel => {
                 let moved: f32 = if fonts.panel_right {
@@ -189,19 +219,15 @@ impl ExplorerView {
                 };
                 self.panel_width = (size + moved).clamp(180.0, 800.0);
             }
-            Edge::Split(n) => {
-                let room: f32 = self.lines.widths.iter().sum::<f32>().max(1.0);
-                let left: f32 = (size + x - from).clamp(MIN_PX, (pair - MIN_PX).max(MIN_PX));
-                if let Some(share) = self.lines.shares.get_mut(n) {
-                    *share = left / room;
-                }
-                if let Some(share) = self.lines.shares.get_mut(n.saturating_add(1)) {
-                    *share = (pair - left) / room;
-                }
+            Edge::Split(n) => self.lines.split(n, left, pair),
+            Edge::Between(one, other) => {
+                let part: f32 = left / pair.max(1.0);
+                self.lines.strip_shares.split((one, other), part);
             }
-            Edge::Bottom | Edge::Terminal | Edge::TestDetail => {
+            Edge::Strip(owner) => {
                 let tallest: f32 = f32::from(window.viewport_size().height) * 0.8;
-                *self.lines.height_mut(edge) = (size + from - y).clamp(MIN_PX, tallest.max(MIN_PX));
+                *self.lines.height_mut(owner) =
+                    (size + from - y).clamp(MIN_PX, tallest.max(MIN_PX));
             }
         }
         cx.notify();
@@ -221,11 +247,3 @@ impl ExplorerView {
 
 /// The handle's thickness, in points.
 pub(crate) const HANDLE_PX: f32 = 4.0;
-
-/// The top edge of the panel under the editor, to drag its height.
-pub(crate) fn bottom_handle(
-    theme: bb_ui::bb_theme::Theme,
-    cx: &mut Context<ExplorerView>,
-) -> gpui::Stateful<gpui::Div> {
-    handle(Edge::Bottom, "bottom-panel-edge", theme, cx).h(px(HANDLE_PX))
-}

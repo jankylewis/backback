@@ -8,7 +8,7 @@
 mod bb_window_tests;
 
 use bb_ui::bb_theme::Theme;
-use gpui::{div, prelude::*, px, Context, IntoElement, MouseButton, Render, Window};
+use gpui::{div, prelude::*, px, Context, IntoElement, MouseButton, Window};
 
 use super::super::{Group, Tab, Tabs, MAX_GROUPS};
 use super::{menu, TabMenu};
@@ -41,21 +41,6 @@ pub(crate) struct DraggedTab {
     pub(crate) index: usize,
     name: String,
     theme: Theme,
-}
-
-/// The ghost under the pointer while a tab drags.
-struct DragGhost(DraggedTab);
-
-impl Render for DragGhost {
-    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
-        let theme: Theme = self.0.theme;
-        div()
-            .px_2()
-            .py_1()
-            .bg(color(theme.overlay))
-            .text_color(color(theme.text))
-            .child(self.0.name.clone())
-    }
 }
 
 pub(crate) fn tab_bar(
@@ -207,8 +192,8 @@ fn draggable(
 ) -> gpui::Stateful<gpui::Div> {
     item.tooltip(tooltip::path(path, theme)).on_drag(
         DraggedTab { index, name, theme },
-        |dragged: &DraggedTab, _: gpui::Point<gpui::Pixels>, _: &mut Window, cx: &mut gpui::App| {
-            cx.new(|_: &mut Context<DragGhost>| DragGhost(dragged.clone()))
+        |tab: &DraggedTab, at: gpui::Point<gpui::Pixels>, _: &mut Window, cx: &mut gpui::App| {
+            crate::intel::view::strips::ghost(tab.name.clone(), tab.theme, at, cx)
         },
     )
 }

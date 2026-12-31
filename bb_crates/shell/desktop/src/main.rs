@@ -207,10 +207,9 @@ impl Render for ExplorerView {
         intel::view::note_frame(&mut self.intel);
         editor::layout_panes(self, window, cx);
         let status: String = launch::status_line(self);
-        let panel: Option<gpui::AnyElement> = intel::view::panels::bottom(self, cx);
-        let shell: Option<gpui::AnyElement> = terminal::panel(self, window, cx);
         // Every surface below reads `self.theme`: the saved pick wins.
         self.theme = theme::current(window, cx);
+        let strips: intel::view::strips::Drawn = intel::view::strips::strips(self, window, cx);
         launch::window_actions(settings::root(cx))
             .size_full()
             .flex()
@@ -233,8 +232,8 @@ impl Render for ExplorerView {
                 |root: gpui::Div| root.track_focus(&self.focus),
             )
             .child(editor::title_bar(self, cx))
-            .child(editor::middle(self, (panel, shell), window, cx))
-            .children(tests_panel::output_pane(self, window, cx))
+            .child(editor::middle(self, strips.under, window, cx))
+            .children(strips.across)
             .child(editor::foot(self, &status, cx))
             .children(quick_open::overlay(self, cx))
     }

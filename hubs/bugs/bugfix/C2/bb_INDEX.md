@@ -62,3 +62,5 @@ Cabinet of drawers D5 to D8; the hub-level `bb_INDEX.md` has the full table.
 | BB-BUG-108 | Menu and ▶ name the test from its source; result kept, project listed after | FIXED | window + unit test, 2 mutations | `D7/S27/BB_BUG_108_A_RIGHT_CLICK_IN_AN_UNLISTED_TEST_OPENED_TESTS_NOT_RUN_AND_DEBUG.md` |
 | BB-BUG-109 | The window owns its title bar clicks | FIXED | unit test, 1 mutation | `D8/S28/BB_BUG_109_A_QUICK_DOUBLE_CLICK_ON_BACK_OR_FORWARD_ZOOMED_THE_WINDOW.md` |
 | BB-BUG-110 | Output pane across the window with a mouse selection | FIXED | window tests, mutations | `D8/S28/BB_BUG_110_THE_OUTPUT_TEXT_COULD_NOT_BE_SELECTED_OR_READ_IN_ITS_SMALL_BOX.md` |
+| BB-BUG-111 | Rows counted under the real title height | FIXED | window test, 1 mutation | `D8/S28/BB_BUG_111_THE_LAST_LINE_OF_THE_TERMINAL_WAS_CUT_OFF_AT_A_LARGE_FONT.md` |
+| BB-BUG-112 | Exit code read, errors without a line listed | FIXED | 2 unit tests, red first | `D8/S28/BB_BUG_112_A_FAILED_BUILD_SAID_BUILD_SUCCEEDED.md` |

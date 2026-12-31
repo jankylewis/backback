@@ -96,12 +96,14 @@ pub(super) fn menu_pick(view: &WeakEntity<ExplorerView>, cx: &mut AsyncWindowCon
 }
 
 /// `drag:<x>,<y>:<x>,<y>`: the left button goes down at the first window
-/// point, moves to the second and comes up there (BB-FEAT-128 readback).
-pub(super) fn drag(cx: &mut AsyncWindowContext, from: &str, to: &str) {
+/// point, moves to the second and comes up there (BB-FEAT-128 readback). The
+/// window draws between the steps, as with a hand: a place that takes a
+/// dropped pane is only there once the drag has begun (BB-FEAT-129).
+pub(super) async fn drag(cx: &mut AsyncWindowContext, from: &str, to: &str) {
     use gpui::{Modifiers, MouseButton, Pixels, PlatformInput, Point};
     let (from, to): (Point<Pixels>, Point<Pixels>) = (point(from), point(to));
     let (button, modifiers): (MouseButton, Modifiers) = (MouseButton::Left, Modifiers::default());
-    let events: [PlatformInput; 3] = [
+    let events: [PlatformInput; 5] = [
         PlatformInput::MouseDown(gpui::MouseDownEvent {
             button,
             position: from,
@@ -109,11 +111,9 @@ pub(super) fn drag(cx: &mut AsyncWindowContext, from: &str, to: &str) {
             click_count: 1,
             first_mouse: false,
         }),
-        PlatformInput::MouseMove(gpui::MouseMoveEvent {
-            position: to,
-            pressed_button: Some(button),
-            modifiers,
-        }),
+        moved_to(from + (to - from) * 0.1),
+        moved_to(from + (to - from) * 0.5),
+        moved_to(to),
         PlatformInput::MouseUp(gpui::MouseUpEvent {
             button,
             position: to,
@@ -121,11 +121,21 @@ pub(super) fn drag(cx: &mut AsyncWindowContext, from: &str, to: &str) {
             click_count: 1,
         }),
     ];
-    let _gone: gpui::Result<()> = cx.update(|window: &mut Window, cx: &mut gpui::App| {
-        for event in events {
+    for event in events {
+        let _gone: gpui::Result<()> = cx.update(|window: &mut Window, cx: &mut gpui::App| {
             window.dispatch_event(event, cx);
-        }
-    });
+        });
+        super::pause(cx, 200).await;
+    }
+}
+
+/// A move to `position` with the left button held.
+fn moved_to(position: gpui::Point<gpui::Pixels>) -> gpui::PlatformInput {
+    gpui::PlatformInput::MouseMove(gpui::MouseMoveEvent {
+        position,
+        pressed_button: Some(gpui::MouseButton::Left),
+        modifiers: gpui::Modifiers::default(),
+    })
 }
 
 /// `<x>,<y>` as a window point.

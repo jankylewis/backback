@@ -1,4 +1,5 @@
-//! MSBuild's diagnostic lines: `path(line,col): error CODE: message [project]`.
+//! MSBuild's diagnostic lines: `path(line,col): error CODE: message [project]`,
+//! or `path : error CODE: message` when no line is to blame (BB-BUG-112).
 
 use std::path::{Path, PathBuf};
 
@@ -24,7 +25,7 @@ pub(crate) struct Issue {
 pub(crate) fn issues(output: &str, root: &Path) -> Vec<Issue> {
     let mut out: Vec<Issue> = Vec::new();
     for line in output.lines() {
-        if let Some(issue) = parse(line.trim(), root) {
+        if let Some(issue) = parse(line.trim(), root).or_else(|| whole_file(line.trim(), root)) {
             if !out.contains(&issue) {
                 out.push(issue);
             }
@@ -46,21 +47,39 @@ fn parse(line: &str, root: &Path) -> Option<Issue> {
         Some(text) => (Severity::Error, text),
         None => (Severity::Warning, rest.strip_prefix("warning ")?),
     };
-    let text: &str = text
-        .rsplit_once(" [")
-        .map_or(text, |(message, _): (&str, &str)| message);
-    let path: PathBuf = PathBuf::from(path.trim());
     Some(Issue {
-        path: if path.is_absolute() {
-            path
-        } else {
-            root.join(path)
-        },
+        // An absolute path stays as it is.
+        path: root.join(path.trim()),
         line: line_no,
         column,
         severity,
-        text: text.trim().to_owned(),
+        text: message(text),
     })
+}
+
+/// An error about a file as a whole, at its first line.
+fn whole_file(line: &str, root: &Path) -> Option<Issue> {
+    let (path, text): (&str, &str) = line.split_once(" : error ")?;
+    let (_, said): (&str, &str) = text.split_once(':')?;
+    // The rows of a stack trace repeat the code: the first line says it all.
+    if said.trim_start().starts_with("at ") {
+        return None;
+    }
+    Some(Issue {
+        path: root.join(path.trim()),
+        line: 1,
+        column: 1,
+        severity: Severity::Error,
+        text: message(text),
+    })
+}
+
+/// The text without the project MSBuild adds at its end.
+fn message(text: &str) -> String {
+    text.rsplit_once(" [")
+        .map_or(text, |(message, _): (&str, &str)| message)
+        .trim()
+        .to_owned()
 }
 
 #[cfg(test)]
@@ -93,6 +112,24 @@ Specs/A.cs(2,1): error CS1002: ; expected [/s/Specs/Specs.csproj]
             "relative paths join the root"
         );
         assert_eq!(found[2].severity, Severity::Warning);
+    }
+
+    /// BB-BUG-112: a feed that refuses, or a solution file that is no
+    /// solution, has no line; its stack trace is not more errors.
+    #[test]
+    fn an_error_without_a_line_counts() {
+        let output: &str = "\
+/s/Core/Core.csproj : error NU1301: Unable to load the service index (feed): 401 [/s/All.slnx]
+/s/Top.slnx : error MSB4025: The project file could not be loaded.
+/s/Top.slnx : error MSB4025:    at System.Xml.XmlLoader.Load(XmlDocument doc)";
+        let found: Vec<Issue> = issues(output, Path::new("/s"));
+        assert_eq!(found.len(), 2, "{found:?}");
+        assert_eq!(found[0].path, PathBuf::from("/s/Core/Core.csproj"));
+        assert_eq!((found[0].line, &found[0].severity), (1, &Severity::Error));
+        assert_eq!(
+            found[0].text,
+            "NU1301: Unable to load the service index (feed): 401"
+        );
     }
 
     #[test]

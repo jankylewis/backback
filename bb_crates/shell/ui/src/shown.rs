@@ -1,6 +1,17 @@
 //! Which parts of the workspace window Settings turned on: the code
 //! explorer, the tests explorer and the output pane (BB-FEAT-128).
 
+use crate::{Pane, Typography};
+
+impl Typography {
+    /// Whether the tool window shows beside the editor: not turned off, and
+    /// not dropped into a strip under it (BB-FEAT-129).
+    #[must_use]
+    pub fn beside_editor(&self) -> bool {
+        self.shown.tool_window() && self.strips.owner_of(Pane::Explorer) == Pane::Explorer
+    }
+}
+
 /// Each part on or off; all on by default.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Shown {
@@ -66,7 +77,7 @@ impl Shown {
 #[cfg(test)]
 mod tests {
     use super::Shown;
-    use crate::Typography;
+    use crate::{Pane, Typography};
 
     #[test]
     fn every_on_off_mix_is_kept_and_an_older_file_shows_all() {
@@ -97,5 +108,9 @@ mod tests {
         assert_eq!(t.editor_x(300.0), beside, "TESTS still shows");
         t.shown.tests = false;
         assert_eq!(t.editor_x(300.0), t.gutter_width());
+        t.shown.tests = true;
+        t.strips
+            .put_beside(Pane::Explorer, Pane::Output, crate::Half::Left);
+        assert_eq!(t.editor_x(300.0), t.gutter_width(), "it is in a strip");
     }
 }

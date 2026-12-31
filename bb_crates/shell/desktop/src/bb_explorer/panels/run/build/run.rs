@@ -61,32 +61,38 @@ pub(super) fn spawn(mut command: Command, tool: &str) -> Result<Running, String>
     })
 }
 
-/// Wait for the build (at most [`DEADLINE`]) and return its output.
-pub(super) fn wait(running: Running) -> Result<String, String> {
+/// What a build that ended printed, and whether it says it worked.
+pub(super) struct Done {
+    pub(super) output: String,
+    pub(super) worked: bool,
+}
+
+/// Wait for the build (at most [`DEADLINE`]).
+pub(super) fn wait(running: Running) -> Result<Done, String> {
     let Running {
         mut child,
         owned,
         reader,
     }: Running = running;
     let started: Instant = Instant::now();
-    loop {
-        if child
+    let worked: bool = loop {
+        let ended: Option<std::process::ExitStatus> = child
             .try_wait()
-            .map_err(|error: std::io::Error| error.to_string())?
-            .is_some()
-        {
-            break;
+            .map_err(|error: std::io::Error| error.to_string())?;
+        if let Some(status) = ended {
+            break status.success();
         }
         if started.elapsed() > DEADLINE {
             let _killed: std::io::Result<()> = child.kill();
             return Err(format!("stopped after {} s", DEADLINE.as_secs()));
         }
         std::thread::sleep(Duration::from_millis(100));
-    }
+    };
     // End whatever the build left in its group, so the pipe closes and the
     // reader returns.
     drop(owned);
-    reader
+    let output: String = reader
         .join()
-        .map_err(|_: Box<dyn std::any::Any + Send>| "output reader failed".to_owned())
+        .map_err(|_: Box<dyn std::any::Any + Send>| "output reader failed".to_owned())?;
+    Ok(Done { output, worked })
 }

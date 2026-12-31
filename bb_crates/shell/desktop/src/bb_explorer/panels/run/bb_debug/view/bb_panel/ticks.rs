@@ -17,14 +17,21 @@ pub(super) fn title_row(
     title: String,
     theme: Theme,
     cx: &mut Context<ExplorerView>,
-) -> AnyElement {
+) -> gpui::Div {
     one_line(22.0)
         .px_2()
         .gap_3()
         .text_color(color(theme.text_dim))
         .child(toolbar(view, theme, cx))
-        .child(title)
-        .child(div().flex_1())
+        // In a narrow place the title and the ticks give way, never the ✕.
+        .child(
+            div()
+                .flex_1()
+                .min_w_0()
+                .overflow_hidden()
+                .text_ellipsis()
+                .child(title),
+        )
         .child(tick(
             ExceptionKind::All,
             view.debug.exceptions.all,
@@ -43,7 +50,6 @@ pub(super) fn title_row(
             cx,
             hide,
         ))
-        .into_any_element()
 }
 
 /// What a toolbar button does.
@@ -149,6 +155,8 @@ fn tick(kind: ExceptionKind, on: bool, theme: Theme, cx: &mut Context<ExplorerVi
     one_line(22.0)
         .id(kind.id())
         .debug_selector(move || kind.id().to_owned())
+        .flex_shrink(1.0)
+        .min_w_0()
         .gap_1()
         .cursor_pointer()
         .hover(|el: gpui::StyleRefinement| el.bg(color(theme.overlay)))

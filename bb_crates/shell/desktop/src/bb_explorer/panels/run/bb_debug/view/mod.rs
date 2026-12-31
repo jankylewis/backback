@@ -8,4 +8,4 @@ pub(crate) mod notes;
 #[cfg(test)]
 mod tests;
 
-pub(crate) use bb_panel::{panel, VarTree};
+pub(crate) use bb_panel::{panel, shows, VarTree};

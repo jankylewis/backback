@@ -34,7 +34,7 @@ pub(crate) const DIVIDER_PX: f32 = drag::HANDLE_PX;
 
 /// The editor area's width: the window less the tool window and its edge.
 pub(crate) fn area(view: &ExplorerView, window: &Window, fonts: &bb_ui::Typography) -> f32 {
-    let right_dock: f32 = if fonts.panel_right && fonts.shown.tool_window() {
+    let right_dock: f32 = if fonts.panel_right && fonts.beside_editor() {
         view.panel_width + 6.0
     } else {
         0.0
@@ -84,6 +84,7 @@ pub(crate) fn panes(view: &ExplorerView, cx: &mut Context<ExplorerView>) -> impl
     }
     // A test's Run / Debug menu, from the TESTS tree or the editor (BB-FEAT-084).
     root.children(crate::tests_panel::test_menu(view, view.theme, cx))
+        .children(crate::intel::view::strips::apart_zone(view, cx))
 }
 
 /// The selector of the line right of each pane but the last.

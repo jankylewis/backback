@@ -1,5 +1,5 @@
 //! A right-click on an Explorer row (BB-BUG-050, BB-BUG-052), as in VS
-//! Code: New File..., New Folder..., Open Terminal Here, Copy, Paste, Copy
+//! Code: New File..., New Folder..., Open Terminal Here, Build Solution, Copy, Paste, Copy
 //! Path, Rename... and Delete (to the Trash). A name is typed in the Go to
 //! File box; a delete asks first. A file with unsaved changes is never
 //! renamed or deleted under its tab; `--no-write` refuses every change.
@@ -29,6 +29,8 @@ pub(crate) struct Menus {
 pub(crate) struct FileMenu {
     pub(crate) path: PathBuf,
     pub(crate) root: bool,
+    /// The `.slnx` or `.sln` in the row's folder, or the row itself.
+    pub(crate) solution: Option<PathBuf>,
     pub(crate) at: Point<Pixels>,
 }
 
@@ -64,6 +66,8 @@ pub(crate) enum Item {
     Terminal,
     /// Find in Folder...: Find in Files with this folder as its place.
     Find,
+    /// Build Solution: `dotnet build` on the row's solution (BB-FEAT-130).
+    Build,
     Copy,
     Paste,
     CopyPath,
@@ -75,7 +79,8 @@ impl Item {
     fn writes(self) -> bool {
         match self {
             Item::Name(_) | Item::Paste | Item::Delete => true,
-            Item::Terminal | Item::Find | Item::Copy | Item::CopyPath => false,
+            // A build refuses `--no-write` itself, in its own words.
+            Item::Terminal | Item::Find | Item::Build | Item::Copy | Item::CopyPath => false,
         }
     }
 }
@@ -83,7 +88,13 @@ impl Item {
 /// A right-click on the row of `path`.
 pub(crate) fn open_menu(view: &mut ExplorerView, path: PathBuf, at: Point<Pixels>) {
     let root: bool = path == view.tree.root().path();
-    view.file_menu.open = Some(FileMenu { path, root, at });
+    let solution: Option<PathBuf> = crate::intel::bb_worker::find_solution(&path);
+    view.file_menu.open = Some(FileMenu {
+        path,
+        root,
+        solution,
+        at,
+    });
 }
 
 /// A menu row's click: the name box, the delete question, a copy or paste,
@@ -106,6 +117,7 @@ pub(crate) fn apply(
         Item::Delete => jobs::ask_delete(menu.path, window, cx),
         Item::Terminal => crate::terminal::open_in(view, &folder_of(&menu.path), window, cx),
         Item::Find => crate::quick_open::find_in(view, &folder_of(&menu.path), window, cx),
+        Item::Build => crate::run::build::build_picked(view, menu.solution, window, cx),
         Item::Copy => {
             view.status = Some(format!("Copied {}", file_name(&menu.path)));
             view.file_menu.copied = Some(menu.path);
