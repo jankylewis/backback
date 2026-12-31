@@ -18,7 +18,7 @@ pub(crate) fn title(
     } else {
         Vec::new()
     };
-    crate::intel::view::one_line(crate::intel::view::TITLE_PX)
+    let row: gpui::Div = crate::intel::view::one_line(crate::intel::view::TITLE_PX)
         .px_2()
         .gap_1()
         .text_color(color(theme.text_dim))
@@ -44,7 +44,8 @@ pub(crate) fn title(
             theme,
             cx,
             super::super::hide,
-        ))
+        ));
+    crate::intel::view::strips::grip(row, bb_ui::Pane::Terminal, "TERMINAL", theme)
         .into_any_element()
 }
 

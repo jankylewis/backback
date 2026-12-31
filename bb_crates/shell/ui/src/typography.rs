@@ -3,7 +3,7 @@
 //! Saved as a small versioned text file by the desktop app, with the
 //! theme picked in Settings (BB-FEAT-121).
 
-use crate::{Shown, ThemeId};
+use crate::{Shown, Strips, ThemeId};
 
 /// The default family: the same font everywhere.
 pub const DEFAULT_FAMILY: &str = "Menlo";
@@ -34,6 +34,8 @@ pub struct Typography {
     pub theme: Option<ThemeId>,
     /// The explorers and the output pane, each on or off (BB-FEAT-128).
     pub shown: Shown,
+    /// Which panes under the editor sit side by side (BB-FEAT-129).
+    pub strips: Strips,
 }
 
 /// A settings file this version cannot read.
@@ -57,6 +59,7 @@ impl Default for Typography {
             wrap: false,
             theme: None,
             shown: Shown::default(),
+            strips: Strips::default(),
         }
     }
 }
@@ -86,7 +89,7 @@ impl Typography {
     /// (`panel_width` + its 6 px edge) when it docks left, then the gutter.
     #[must_use]
     pub fn editor_x(&self, panel_width: f32) -> f32 {
-        let left: f32 = if self.panel_right || !self.shown.tool_window() {
+        let left: f32 = if self.panel_right || !self.beside_editor() {
             0.0
         } else {
             panel_width + 6.0
@@ -123,14 +126,15 @@ impl Typography {
     #[must_use]
     pub fn encode(&self) -> String {
         format!(
-            "{HEADER}\nfont={}\nsize={}\nzoom={}\nside={}\nwrap={}\ntheme={}\nshow={}\n",
+            "{HEADER}\nfont={}\nsize={}\nzoom={}\nside={}\nwrap={}\ntheme={}\nshow={}\n{}",
             self.family,
             self.base,
             self.zoom,
             if self.panel_right { "right" } else { "left" },
             if self.wrap { "on" } else { "off" },
             self.theme.map_or(SYSTEM, ThemeId::key),
-            self.shown.encode()
+            self.shown.encode(),
+            self.strips.line()
         )
     }
 
@@ -166,6 +170,7 @@ impl Typography {
                 "theme" if value == SYSTEM => out.theme = None,
                 "theme" => out.theme = Some(ThemeId::from_key(value).ok_or_else(|| bad(line))?),
                 "show" => out.shown = Shown::decode(value).ok_or_else(|| bad(line))?,
+                "panes" => out.strips = Strips::decode(value).ok_or_else(|| bad(line))?,
                 _ => return Err(bad(line)),
             }
         }
@@ -222,8 +227,7 @@ mod tests {
             zoom: -2,
             panel_right: true,
             wrap: true,
-            theme: None,
-            shown: Shown::default(),
+            ..Typography::default()
         };
         assert_eq!(Typography::decode(&t.encode()), Ok(t.clone()));
         let old: Typography = Typography::decode("backback settings v1\nside=left\n").unwrap();
@@ -231,20 +235,14 @@ mod tests {
         assert_eq!(old.theme, None, "a file from before themes follows macOS");
 
         assert!(matches!(
-            Typography::decode("backback settings v1\nwrap=maybe\n"),
-            Err(SettingsError::BadLine(_))
-        ));
-        assert!(matches!(
             Typography::decode("backback settings v9\n"),
             Err(SettingsError::UnknownFormat(_))
         ));
-        assert!(matches!(
-            Typography::decode("backback settings v1\ncolor=red\n"),
-            Err(SettingsError::BadLine(_))
-        ));
-        assert!(matches!(
-            Typography::decode("backback settings v1\nsize=200\n"),
-            Err(SettingsError::BadLine(_))
-        ));
+        for line in ["wrap=maybe", "color=red", "size=200"] {
+            assert_eq!(
+                Typography::decode(&format!("backback settings v1\n{line}\n")),
+                Err(SettingsError::BadLine(line.to_owned()))
+            );
+        }
     }
 }

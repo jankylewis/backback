@@ -20,9 +20,7 @@ pub(crate) fn panel(view: &ExplorerView, cx: &mut Context<ExplorerView>) -> impl
     div()
         .id("tests-panel")
         .debug_selector(|| String::from("tests-panel"))
-        .w(px(view.panel_width))
-        .flex_none()
-        .h_full()
+        .size_full()
         .flex()
         .flex_col()
         .bg(color(theme.surface))
@@ -124,7 +122,7 @@ fn settings_picker(view: &ExplorerView, cx: &mut Context<ExplorerView>) -> impl 
 }
 
 fn header(view: &ExplorerView, theme: Theme, cx: &mut Context<ExplorerView>) -> impl IntoElement {
-    div()
+    let row: gpui::Div = div()
         .px_2()
         .py_2()
         .flex()
@@ -143,7 +141,8 @@ fn header(view: &ExplorerView, theme: Theme, cx: &mut Context<ExplorerView>) -> 
                 } else {
                     String::new()
                 }),
-        )
+        );
+    crate::intel::view::strips::grip(row, bb_ui::Pane::Explorer, "TESTS", theme)
 }
 
 fn toolbar(view: &ExplorerView, theme: Theme, cx: &mut Context<ExplorerView>) -> impl IntoElement {

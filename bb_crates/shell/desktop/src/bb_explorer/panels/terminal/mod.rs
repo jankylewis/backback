@@ -42,6 +42,11 @@ impl Terminal {
         }
     }
 
+    /// Whether the panel shows.
+    pub(crate) fn shows(&self) -> bool {
+        self.open && !self.panes.is_empty()
+    }
+
     /// The active pane's shell, if any.
     pub(crate) fn session(&self) -> Option<&Session> {
         self.panes.get(self.active).map(|pane: &Pane| &pane.session)

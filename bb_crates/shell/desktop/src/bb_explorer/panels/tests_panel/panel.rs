@@ -19,9 +19,7 @@ pub(crate) fn explorer_panel(
     div()
         .id("explorer-panel")
         .debug_selector(|| "explorer-panel".to_owned())
-        .w(px(view.panel_width))
-        .flex_none()
-        .h_full()
+        .size_full()
         .flex()
         .flex_col()
         .bg(color(view.theme.surface))
@@ -69,8 +67,11 @@ fn rows_list(
         cx.processor(
             |view: &mut ExplorerView,
              range: Range<usize>,
-             _: &mut Window,
-             row_cx: &mut Context<ExplorerView>| { rows_in(view, range, row_cx) },
+             window: &mut Window,
+             row_cx: &mut Context<ExplorerView>| {
+                let wide: f32 = tool_width(view, window, row_cx);
+                rows_in(view, (range, wide), row_cx)
+            },
         ),
     )
     .track_scroll(&view.explorer_scroll)
@@ -95,17 +96,18 @@ fn longest(view: &ExplorerView) -> Option<usize> {
 }
 
 fn explorer_header(theme: Theme, cx: &mut Context<ExplorerView>) -> impl IntoElement {
-    div().px_3().py_2().child(crate::tests_panel::side_tabs(
+    let tabs: gpui::Div = div().px_3().py_2().child(crate::tests_panel::side_tabs(
         crate::tests_panel::Side::Files,
         theme,
         cx,
-    ))
+    ));
+    crate::intel::view::strips::grip(tabs, bb_ui::Pane::Explorer, "EXPLORER", theme)
 }
 
 /// Elements for the visible rows in `range` only.
 fn rows_in(
     view: &ExplorerView,
-    range: Range<usize>,
+    (range, wide): (Range<usize>, f32),
     cx: &mut Context<ExplorerView>,
 ) -> Vec<AnyElement> {
     let rows: Vec<(usize, &Entry)> = view.tree.visible();
@@ -116,16 +118,26 @@ fn rows_in(
         .enumerate()
         .map(|(offset, (depth, entry)): (usize, &(usize, &Entry))| {
             let index: usize = first.saturating_add(offset);
-            row(index, *depth, entry, row_state(view, index), cx).into_any_element()
+            row(index, *depth, entry, row_state(view, index, wide), cx).into_any_element()
         })
         .collect()
 }
 
-/// How the Explorer row at `index` draws.
-pub(crate) fn row_state(view: &ExplorerView, index: usize) -> RowState {
+/// The tool window's width: beside the editor, or in a strip (BB-FEAT-129).
+fn tool_width(view: &ExplorerView, window: &Window, cx: &gpui::App) -> f32 {
+    let fonts: bb_ui::Typography = crate::settings::typography(cx);
+    if fonts.beside_editor() {
+        view.panel_width
+    } else {
+        crate::intel::view::strips::width(view, bb_ui::Pane::Explorer, window, &fonts)
+    }
+}
+
+/// How the Explorer row at `index` draws, in a tool window this `wide`.
+fn row_state(view: &ExplorerView, index: usize, wide: f32) -> RowState {
     RowState {
         selected: index == view.selected,
-        panel_width: view.panel_width,
+        panel_width: wide,
         theme: view.theme,
     }
 }

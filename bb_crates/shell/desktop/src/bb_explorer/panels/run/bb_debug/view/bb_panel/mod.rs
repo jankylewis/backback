@@ -26,6 +26,11 @@ use crate::run::bb_debug::session::{Frame, Var};
 use crate::{color, ExplorerView};
 use ticks::title_row;
 
+/// Whether a session lives and its panel is not hidden.
+pub(crate) fn shows(view: &ExplorerView) -> bool {
+    view.debug.live.as_ref().is_some_and(|l: &Live| !l.hidden)
+}
+
 /// The panel, if a session lives.
 pub(crate) fn panel(view: &ExplorerView, cx: &mut Context<ExplorerView>) -> Option<AnyElement> {
     let live: &Live = view.debug.live.as_ref().filter(|l: &&Live| !l.hidden)?;
@@ -49,14 +54,17 @@ pub(crate) fn panel(view: &ExplorerView, cx: &mut Context<ExplorerView>) -> Opti
         div()
             .id("debug-panel")
             .debug_selector(|| "debug-panel".to_owned())
-            .h(px(view.lines.bottom_px))
-            .flex_none()
+            .size_full()
             .flex()
             .flex_col()
             .bg(color(theme.surface))
             .text_color(color(theme.text))
-            .child(crate::editor::bottom_handle(theme, cx))
-            .child(title_row(view, title(live), theme, cx))
+            .child(crate::intel::view::strips::grip(
+                title_row(view, title(live), theme, cx),
+                bb_ui::Pane::Results,
+                &title(live),
+                theme,
+            ))
             .child(body)
             .into_any_element(),
     )

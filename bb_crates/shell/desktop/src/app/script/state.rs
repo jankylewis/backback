@@ -138,14 +138,16 @@ fn tests_line(v: &ExplorerView) {
         v.tests.busy.as_ref().map(|_: &std::path::PathBuf| v.tests.live.header()), v.tests.output.lines().count());
 }
 
-/// The output pane's line, and which parts Settings shows (BB-FEAT-128).
+/// The output pane's line, which parts Settings shows (BB-FEAT-128), and
+/// whose strip each pane is in (BB-FEAT-129).
 fn output_line(v: &ExplorerView, app: &gpui::App) {
-    let shown: bb_ui::Shown = crate::settings::typography(app).shown;
+    let fonts: bb_ui::Typography = crate::settings::typography(app);
     let pane: &crate::tests_panel::OutputPane = &v.tests.pane;
     let drawn: gpui::Bounds<gpui::Pixels> = pane.scroll.0.borrow().base_handle.bounds();
     eprintln!(
-        "bb_output_state show={:?} rows={} px={} selected={:?}",
-        shown.encode(),
+        "bb_output_state show={:?} panes={} rows={} px={} selected={:?}",
+        fonts.shown.encode(),
+        fonts.strips.encode(),
         pane.row_count(),
         f32::from(drawn.size.height),
         pane.selected_text()

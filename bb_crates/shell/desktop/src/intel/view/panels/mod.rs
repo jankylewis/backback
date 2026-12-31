@@ -1,6 +1,5 @@
 //! The panel under the editor: rename preview, references, Find in Files
-//! or Problems. A row click goes to its place. Its top edge drags its
-//! height; rows keep their full width and the list scrolls both ways, the
+//! or Problems. A row click goes to its place. Rows keep their full width and the list scrolls both ways, the
 //! match first and its path after it (BB-BUG-044).
 
 use std::path::Path;
@@ -17,6 +16,14 @@ mod bb_nav;
 mod problems;
 #[cfg(test)]
 mod window_tests;
+
+/// Whether the panel has something to show.
+pub(crate) fn shows(view: &ExplorerView) -> bool {
+    crate::run::bb_debug::view::shows(view)
+        || view.intel.rename_preview.is_some()
+        || view.intel.references.is_some()
+        || view.intel.problems_open
+}
 
 /// The panel to show, if any: the Debug panel while a session lives, then a
 /// rename preview, references, Problems.
@@ -52,14 +59,17 @@ pub(crate) fn bottom(view: &ExplorerView, cx: &mut Context<ExplorerView>) -> Opt
         div()
             .id("intel-panel")
             .debug_selector(|| "intel-panel".to_owned())
-            .h(px(view.lines.bottom_px))
-            .flex_none()
+            .size_full()
             .flex()
             .flex_col()
             .bg(color(theme.surface))
             .text_color(color(theme.text))
-            .child(crate::editor::bottom_handle(theme, cx))
-            .child(bb_nav::title_bar(view, title, theme, cx))
+            .child(super::strips::grip(
+                bb_nav::title_bar(view, title.clone(), theme, cx),
+                bb_ui::Pane::Results,
+                &title,
+                theme,
+            ))
             .child(row_list(view, rows))
             .on_mouse_down(gpui::MouseButton::Left, cx.listener(take_keys))
             .into_any_element(),

@@ -22,21 +22,29 @@ pub(crate) use prompt::{AfterClose, CloseWorkspace, Quit};
 pub(crate) use view::bb_scrollbar::{panel_bar, PanelBar};
 pub(crate) use view::wrap;
 pub(crate) use view::{
-    bottom_handle, build, current_branch, editor_area, handle, head_state, layout_panes, panes,
-    rendered, status_bar, title_bar, Columns, Edge, Lines, TitleDrag, HANDLE_PX,
+    build, current_branch, editor_area, handle, head_state, layout_panes, panes, rendered,
+    status_bar, title_bar, Columns, Edge, Lines, TitleDrag, HANDLE_PX,
 };
 
 /// The window's middle: the tool window, when one shows, beside the editor
-/// column (the panes, the bottom panel and terminal under them).
+/// column (the panes, the strips under them).
 pub(crate) fn middle(
     view: &mut crate::ExplorerView,
-    under: (Option<gpui::AnyElement>, Option<gpui::AnyElement>),
+    under: Vec<gpui::AnyElement>,
     window: &gpui::Window,
     cx: &mut gpui::Context<crate::ExplorerView>,
 ) -> gpui::Div {
     use gpui::{prelude::FluentBuilder, ParentElement, Styled};
-    let right: bool = crate::settings::typography(cx).panel_right;
-    let side: Option<gpui::AnyElement> = crate::navigation::side_panel(view, window, cx);
+    let fonts: bb_ui::Typography = crate::settings::typography(cx);
+    let right: bool = fonts.panel_right;
+    let side: Option<gpui::Div> = if fonts.beside_editor() {
+        crate::navigation::side_panel(view, window, cx).map(|panel: gpui::AnyElement| {
+            let place: gpui::Div = gpui::div().w(gpui::px(view.panel_width));
+            place.flex_none().h_full().child(panel)
+        })
+    } else {
+        None
+    };
     let edge: Option<gpui::AnyElement> = side
         .is_some()
         .then(|| gpui::IntoElement::into_any_element(crate::panel::resize_edge(view.theme, cx)));
@@ -48,8 +56,7 @@ pub(crate) fn middle(
         .flex()
         .flex_col()
         .child(panes(view, cx))
-        .children(under.0)
-        .children(under.1);
+        .children(under);
     gpui::div()
         .flex_1()
         .min_h(gpui::px(0.0))

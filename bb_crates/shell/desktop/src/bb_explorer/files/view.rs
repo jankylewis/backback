@@ -7,11 +7,12 @@ use super::{apply, Item, NameOp};
 use crate::{color, ExplorerView};
 
 /// The rows: selector name, label, what it does.
-const ROWS: [(&str, &str, Item); 9] = [
+const ROWS: [(&str, &str, Item); 10] = [
     ("new-file", "New File...", Item::Name(NameOp::NewFile)),
     ("new-folder", "New Folder...", Item::Name(NameOp::NewFolder)),
     ("terminal", "Open Terminal Here", Item::Terminal),
     ("find", "Find in Folder...", Item::Find),
+    ("build", "Build Solution", Item::Build),
     ("copy", "Copy", Item::Copy),
     ("paste", "Paste", Item::Paste),
     ("copy-path", "Copy Path", Item::CopyPath),
@@ -20,7 +21,8 @@ const ROWS: [(&str, &str, Item); 9] = [
 ];
 
 /// Whether `item` is offered: the root is not copied, renamed or deleted
-/// here, and Paste shows only after a Copy.
+/// here, Paste shows only after a Copy, and Build Solution only on a folder
+/// with a solution in it or on a solution file (BB-FEAT-130).
 fn offered(item: Item, open: &super::FileMenu, copied: bool) -> bool {
     match item {
         Item::Name(NameOp::NewFile | NameOp::NewFolder)
@@ -28,6 +30,7 @@ fn offered(item: Item, open: &super::FileMenu, copied: bool) -> bool {
         | Item::Find
         | Item::CopyPath => true,
         Item::Paste => copied,
+        Item::Build => open.solution.is_some(),
         Item::Copy | Item::Name(NameOp::Rename) | Item::Delete => !open.root,
     }
 }

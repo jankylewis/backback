@@ -55,7 +55,7 @@ pub(crate) async fn run(
         ["rclick", line, col] => bb_pointer::right_click(view, cx, (number(line), number(col))),
         ["clickpast", line] => bb_pointer::click_past(view, cx, number(line)),
         ["pressat", x, y] => bb_pointer::press_at(cx, (pixels(x), pixels(y))),
-        ["drag", from, to] => test_steps::drag(cx, from, to),
+        ["drag", from, to] => test_steps::drag(cx, from, to).await,
         ["size"] => size(cx),
         ["crash", "panic"] => crash(),
         ["mark", name] => {

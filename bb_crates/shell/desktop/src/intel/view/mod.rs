@@ -3,6 +3,7 @@
 pub(crate) mod bb_popups;
 pub(crate) mod marks;
 pub(crate) mod panels;
+pub(crate) mod strips;
 
 use std::time::Instant;
 

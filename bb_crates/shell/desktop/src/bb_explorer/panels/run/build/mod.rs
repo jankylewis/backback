@@ -4,6 +4,8 @@
 
 mod bb_parse;
 mod run;
+#[cfg(test)]
+mod tests;
 
 use std::path::{Path, PathBuf};
 
@@ -27,14 +29,34 @@ pub(crate) fn on_build(
     window: &mut Window,
     cx: &mut Context<ExplorerView>,
 ) {
+    let root: PathBuf = view.root.clone();
+    let target: PathBuf = crate::intel::bb_worker::find_solution(&root).unwrap_or(root);
+    build(view, &target, window, cx);
+}
+
+/// Build Solution in the Explorer's menu, on the row's solution.
+pub(crate) fn build_picked(
+    view: &mut ExplorerView,
+    solution: Option<PathBuf>,
+    window: &mut Window,
+    cx: &mut Context<ExplorerView>,
+) {
+    if let Some(solution) = solution {
+        build(view, &solution, window, cx);
+    }
+}
+
+fn build(
+    view: &mut ExplorerView,
+    target: &Path,
+    window: &mut Window,
+    cx: &mut Context<ExplorerView>,
+) {
     if refused(view, cx) {
         return;
     }
-    let root: PathBuf = view.root.clone();
-    let target: PathBuf =
-        crate::intel::bb_worker::find_solution(&root).unwrap_or_else(|| root.clone());
-    let started: Result<run::Running, String> = run::start(&target);
-    let title: String = format!("Building {}...", short(&target, &root));
+    let started: Result<run::Running, String> = run::start(target);
+    let title: String = format!("Building {}...", short(target, &view.root));
     launch(view, (started, title, issues), window, cx);
 }
 
@@ -53,7 +75,7 @@ type Reader = fn(&str, &Path) -> Vec<Issue>;
 /// Wait for a started build in the background, then list its issues.
 fn launch(
     view: &mut ExplorerView,
-    (started, title, read): (Result<run::Running, String>, String, Reader),
+    (started, title, reader): (Result<run::Running, String>, String, Reader),
     window: &mut Window,
     cx: &mut Context<ExplorerView>,
 ) {
@@ -68,23 +90,41 @@ fn launch(
     };
     view.status = Some(title);
     cx.notify();
-    let build: gpui::Task<Result<String, String>> = cx
+    let build: gpui::Task<Result<run::Done, String>> = cx
         .background_executor()
         .spawn(async move { run::wait(running) });
     cx.spawn_in(
         window,
         async move |view: WeakEntity<ExplorerView>, cx: &mut AsyncWindowContext| {
-            let result: Result<String, String> = build.await;
+            let result: Result<Vec<Issue>, String> = build
+                .await
+                .and_then(|done: run::Done| read(&done, reader, &root));
             let _closed: gpui::Result<()> = view.update(
                 cx,
                 |v: &mut ExplorerView, cx: &mut Context<ExplorerView>| {
-                    finish(v, result.map(|out: String| read(&out, &root)));
+                    finish(v, result);
                     cx.notify();
                 },
             );
         },
     )
     .detach();
+}
+
+/// The issues of a build that ended. One that failed and names no error
+/// never reads as a success (BB-BUG-112): its last words are the error.
+fn read(done: &run::Done, reader: Reader, root: &Path) -> Result<Vec<Issue>, String> {
+    let found: Vec<Issue> = reader(&done.output, root);
+    let named: bool = found.iter().any(|i: &Issue| i.severity == Severity::Error);
+    if done.worked || named {
+        return Ok(found);
+    }
+    let mut lines: std::str::Lines<'_> = done.output.trim_end().lines();
+    Err(lines
+        .next_back()
+        .unwrap_or("it failed and said nothing")
+        .trim()
+        .to_owned())
 }
 
 pub(crate) fn finish(view: &mut ExplorerView, result: Result<Vec<Issue>, String>) {

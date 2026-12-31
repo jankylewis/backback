@@ -6,10 +6,12 @@
 
 pub mod bb_theme;
 pub mod shown;
+pub mod strips;
 pub mod typography;
 
 pub use bb_theme::{Rgb, Theme, ThemeId, ThemeKind};
 pub use shown::Shown;
+pub use strips::{Half, Pane, Strips, MAX_SIDE_BY_SIDE};
 pub use typography::{SettingsError, Typography, DEFAULT_SIZE};
 
 /// Frontend errors.

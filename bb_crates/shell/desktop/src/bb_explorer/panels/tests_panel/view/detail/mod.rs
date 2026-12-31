@@ -1,7 +1,7 @@
 //! The output pane (BB-FEAT-128): a test's output or failure, across the
-//! whole window under the editor and the tool window. Its top edge drags
-//! its height, long lines follow Settings > Word wrap, and Settings (or
-//! Hide) turns it off.
+//! whole window under the editor and the tool window until it is dropped
+//! elsewhere (BB-FEAT-129). Long lines follow Settings > Word wrap, and
+//! Settings (or Hide) turns it off.
 
 pub(super) mod bb_select;
 mod list;
@@ -13,20 +13,32 @@ use std::borrow::Cow;
 use bb_ui::{bb_theme::Theme, Typography};
 use gpui::{div, prelude::*, px, uniform_list, AnyElement, Context, FocusHandle, Window};
 
+use crate::tests_panel::TestsState;
 use crate::{color, ExplorerView};
 use bb_select::OutputPane;
 pub(super) use list::{label, open_rows};
 
 /// Whether the pane shows the run's output: Output is open, and the run
 /// goes on or printed something.
-fn shows_run(view: &ExplorerView) -> bool {
-    view.tests.output_open && (view.tests.busy.is_some() || !view.tests.output.trim().is_empty())
+fn shows_run(tests: &TestsState) -> bool {
+    tests.output_open && (tests.busy.is_some() || !tests.output.trim().is_empty())
+}
+
+impl TestsState {
+    /// Whether the pane has something to show, or a test runs.
+    pub(crate) fn has_output(&self) -> bool {
+        let said: bool = self
+            .message
+            .as_deref()
+            .is_some_and(|text: &str| !text.trim().is_empty());
+        shows_run(self) || self.detail.is_some() || said
+    }
 }
 
 /// The text the pane shows: the run's output, else the picked test's time,
 /// message and stack, else the panel's message.
 fn detail_text(view: &ExplorerView) -> Cow<'_, str> {
-    if shows_run(view) {
+    if shows_run(&view.tests) {
         return Cow::Borrowed(&view.tests.output);
     }
     match &view.tests.detail {
@@ -49,11 +61,12 @@ pub(crate) fn output_pane(
     let fonts: Typography = crate::settings::typography(cx);
     let mut pane: OutputPane = std::mem::take(&mut view.tests.pane);
     let focus: FocusHandle = pane.focus.get_or_insert_with(|| cx.focus_handle()).clone();
-    let text: Cow<'_, str> = detail_text(view);
-    let shown: bool = fonts.shown.output && (shows_run(view) || !text.trim().is_empty());
+    let shown: bool = fonts.shown.output && view.tests.has_output();
     if shown {
-        pane.set_text(&text);
-        fit(&mut pane, &fonts, window, cx);
+        pane.set_text(&detail_text(view));
+        let room: f32 =
+            crate::intel::view::strips::width(view, bb_ui::Pane::Output, window, &fonts);
+        fit(&mut pane, (room, &fonts), window, cx);
     }
     view.tests.pane = pane;
     if !shown {
@@ -63,39 +76,37 @@ pub(crate) fn output_pane(
         }
         return None;
     }
-    let height: f32 = view.lines.output_px(window);
-    Some(framed(view, (&focus, height), cx))
+    Some(framed(view, &focus, cx))
 }
 
-/// The top edge, the title row and the text.
-fn framed(
-    view: &ExplorerView,
-    (focus, height): (&FocusHandle, f32),
-    cx: &mut Context<ExplorerView>,
-) -> AnyElement {
+/// The title row, which drags the pane, and the text.
+fn framed(view: &ExplorerView, focus: &FocusHandle, cx: &mut Context<ExplorerView>) -> AnyElement {
     let theme: Theme = view.theme;
-    let edge: gpui::Stateful<gpui::Div> = crate::editor::handle(
-        crate::editor::Edge::TestDetail,
-        "test-detail-edge",
-        theme,
-        cx,
-    );
     div()
         .debug_selector(|| String::from("output-pane"))
-        .flex_none()
+        .size_full()
         .flex()
         .flex_col()
         .bg(color(theme.surface))
         .text_color(color(theme.text))
-        .child(edge.h(px(crate::editor::HANDLE_PX)))
-        .child(title(view, theme, cx))
-        .child(text_box(view, focus, cx).h(px(height)))
+        .child(crate::intel::view::strips::grip(
+            title(view, theme, cx),
+            bb_ui::Pane::Output,
+            &name(view),
+            theme,
+        ))
+        .child(text_box(view, focus, cx).flex_1().min_h(px(0.0)))
         .into_any_element()
 }
 
-/// Wrap the text to the window's width while word wrap is on.
-fn fit(pane: &mut OutputPane, fonts: &Typography, window: &Window, cx: &mut gpui::App) {
-    let width: f32 = (f32::from(window.viewport_size().width) - 2.0 * mouse::PAD_PX).max(1.0);
+/// Wrap the text to the pane's width while word wrap is on.
+fn fit(
+    pane: &mut OutputPane,
+    (room, fonts): (f32, &Typography),
+    window: &Window,
+    cx: &mut gpui::App,
+) {
+    let width: f32 = (room - 2.0 * mouse::PAD_PX).max(1.0);
     let key: Option<bb_select::WrapKey> = fonts.wrap.then(|| {
         (
             width.to_bits(),
@@ -159,7 +170,7 @@ fn text_box(
 
 /// What the pane shows, for its title and its editor tab.
 fn name(view: &ExplorerView) -> String {
-    match (&view.tests.detail, shows_run(view)) {
+    match (&view.tests.detail, shows_run(&view.tests)) {
         (Some(result), false) => format!("{} output", result.fqn.parts().spec),
         _ => String::from("Test output"),
     }
@@ -182,8 +193,7 @@ fn title(view: &ExplorerView, theme: Theme, cx: &mut Context<ExplorerView>) -> g
             crate::settings::update_with(cx, |t: &mut Typography| t.shown.output = false);
         },
     );
-    div()
-        .flex()
+    crate::intel::view::one_line(crate::intel::view::TITLE_PX)
         .gap_4()
         .px_2()
         .child(
