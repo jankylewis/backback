@@ -129,7 +129,7 @@ fn a_running_spec_and_the_toolbar_show_a_stop_that_stops_the_run(cx: &mut TestAp
 
 fn filter_text(view: &Entity<ExplorerView>, vcx: &mut VisualTestContext) -> String {
     view.read_with(vcx, |state: &ExplorerView, _: &gpui::App| {
-        state.tests.filter.clone()
+        state.tests.filter.to_string()
     })
 }
 

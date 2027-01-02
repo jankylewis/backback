@@ -200,8 +200,7 @@ fn a_long_new_name_stays_in_the_rename_box(cx: &mut TestAppContext) {
                     line: 0,
                     character: 6,
                 },
-                text: "GivenAnAuthorizedUser_".repeat(12),
-                fresh: false,
+                text: "GivenAnAuthorizedUser_".repeat(12).into(),
             });
             cx.notify();
         },

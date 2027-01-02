@@ -11,6 +11,7 @@ mod window_tests;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
+use crate::quick_open::TextLine;
 use bb_dotnet::{Capability, ProjectInfo, ProjectPath};
 use bb_testkit::{ApexSettings, Fqn, RunHandle, Selection, SpecResult};
 
@@ -56,9 +57,9 @@ pub(crate) enum Scan {
 pub(crate) struct TestsState {
     pub(crate) model: TestModel,
     pub(crate) side: Side,
-    pub(crate) filter: String,
+    pub(crate) filter: TextLine,
     pub(crate) input: Input,
-    pub(crate) category: String,
+    pub(crate) category: TextLine,
     pub(crate) settings_choices: Vec<PathBuf>,
     pub(crate) settings_index: usize,
     pub(crate) busy: Option<PathBuf>,
@@ -83,7 +84,6 @@ pub(crate) struct TestsState {
     pub(crate) rows_scroll: gpui::ScrollHandle,
     /// The output pane's text and selection (BB-FEAT-128).
     pub(crate) pane: OutputPane,
-    pub(crate) filter_scroll: gpui::ScrollHandle,
 }
 
 impl TestsState {
@@ -91,9 +91,9 @@ impl TestsState {
         Self {
             model: TestModel::default(),
             side: Side::Files,
-            filter: String::new(),
+            filter: TextLine::default(),
             input: Input::None,
-            category: String::new(),
+            category: TextLine::default(),
             settings_choices: Vec::new(),
             settings_index: 0,
             busy: None,
@@ -112,7 +112,6 @@ impl TestsState {
             menu: None,
             rows_scroll: gpui::ScrollHandle::new(),
             pane: OutputPane::default(),
-            filter_scroll: gpui::ScrollHandle::new(),
         }
     }
 

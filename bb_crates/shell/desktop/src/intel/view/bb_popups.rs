@@ -4,19 +4,24 @@
 
 use bb_intel::{ActionItem, CompletionEntry};
 use bb_ui::bb_theme::Theme;
-use gpui::{anchored, deferred, div, point, prelude::*, px, AnyElement, IntoElement};
+use gpui::{anchored, deferred, div, point, prelude::*, px, AnyElement, Context, IntoElement};
 
-use crate::color;
 use crate::intel::model::popups::{ActionsPopup, CompletionPopup, HoverPopup, RenameInput};
 use crate::intel::model::IntelModel;
+use crate::quick_open::{draw, Names, TextLine};
+use crate::{color, ExplorerView};
 
 /// Rows a list shows at once.
 const ROWS: usize = 12;
 /// What to draw below the cursor line, if any popup is open, `left` px from
 /// the line row's left edge (the caret's x, gutter included).
-pub(crate) fn at_cursor(model: &IntelModel, left: f32, theme: Theme) -> Option<AnyElement> {
+pub(crate) fn at_cursor(
+    model: &IntelModel,
+    left: f32,
+    (theme, cx): (Theme, &Context<ExplorerView>),
+) -> Option<AnyElement> {
     let body: AnyElement = if let Some(input) = &model.rename_input {
-        rename_box(input, theme).into_any_element()
+        rename_box(input, (theme, cx)).into_any_element()
     } else if let Some(popup) = &model.completion {
         completion(popup, theme).into_any_element()
     } else if let Some(popup) = &model.actions {
@@ -101,7 +106,7 @@ fn actions(popup: &ActionsPopup, theme: Theme) -> gpui::Div {
     ))
 }
 
-fn rename_box(input: &RenameInput, theme: Theme) -> gpui::Div {
+fn rename_box(input: &RenameInput, (theme, cx): (Theme, &Context<ExplorerView>)) -> gpui::Div {
     frame(theme)
         .p_1()
         .child(
@@ -115,37 +120,32 @@ fn rename_box(input: &RenameInput, theme: Theme) -> gpui::Div {
                 .bg(color(theme.bg))
                 .border_1()
                 .border_color(color(theme.accent))
-                .child(name_field(input, theme)),
+                .child(name_field(input, (theme, cx))),
         )
 }
 
-/// The name: drawn as a selection while it is the old one, untouched
-/// (BB-BUG-018), then as typed, with the caret after it.
-fn name_field(input: &RenameInput, theme: Theme) -> gpui::Div {
-    let name: gpui::Div = super::before_caret(input.text.clone());
+/// The name's text box: all of it selected until the first key (BB-BUG-018).
+fn name_field(
+    input: &RenameInput,
+    (theme, cx): (Theme, &Context<ExplorerView>),
+) -> impl IntoElement {
+    let names: Names = Names {
+        text: if input.text.all_selected() {
+            "rename-fresh"
+        } else {
+            "rename-typed"
+        },
+        caret: "rename-caret",
+        hint: "",
+    };
     div()
         .flex()
-        .debug_selector({
-            let fresh: bool = input.fresh;
-            move || {
-                String::from(if fresh {
-                    "rename-fresh"
-                } else {
-                    "rename-typed"
-                })
-            }
-        })
-        .child(if input.fresh {
-            name.bg(color(theme.accent)).text_color(color(theme.bg))
-        } else {
-            name
-        })
-        .child(
-            div()
-                .flex_none()
-                .debug_selector(|| "rename-caret".to_owned())
-                .child("│"),
-        )
+        .child(draw(&input.text, names, true, pick_name, (theme, cx)))
+}
+
+fn pick_name(view: &mut ExplorerView) -> Option<&mut TextLine> {
+    let input: &mut RenameInput = view.intel.rename_input.as_mut()?;
+    Some(&mut input.text)
 }
 
 /// The hover tooltip at the mouse, if any.

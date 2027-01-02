@@ -23,7 +23,7 @@ pub(crate) use view::bb_scrollbar::{panel_bar, PanelBar};
 pub(crate) use view::wrap;
 pub(crate) use view::{
     build, current_branch, editor_area, handle, head_state, layout_panes, panes, rendered,
-    status_bar, title_bar, Columns, Edge, Lines, TitleDrag, HANDLE_PX,
+    status_bar, title_bar, Columns, Edge, Lines, TitleDrag, CARET_W, HANDLE_PX,
 };
 
 /// The window's middle: the tool window, when one shows, beside the editor

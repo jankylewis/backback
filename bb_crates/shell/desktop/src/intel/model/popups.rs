@@ -164,11 +164,9 @@ pub(crate) struct RenameInput {
     pub(crate) path: PathBuf,
     /// The symbol's position.
     pub(crate) at: LspPoint,
-    /// The name typed so far.
-    pub(crate) text: String,
-    /// The prefilled name is selected, as in VS Code and Rider: the first
-    /// key replaces it (BB-BUG-018).
-    pub(crate) fresh: bool,
+    /// The name; it opens selected, as in VS Code and Rider: the first key
+    /// replaces it (BB-BUG-018).
+    pub(crate) text: crate::quick_open::TextLine,
 }
 
 /// A rename plan shown before anything changes.

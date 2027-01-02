@@ -2,6 +2,10 @@
 //! and the mouse selection, in lines and char columns, so the selection
 //! stays on its text when the pane is resized or more output comes.
 
+pub(super) mod bar;
+mod bb_find;
+
+pub(crate) use bb_find::PaneFind;
 use gpui::{FocusHandle, UniformListScrollHandle};
 
 use crate::editor::wrap::{Row, Rows};
@@ -29,6 +33,9 @@ pub(crate) struct OutputPane {
     pub(crate) scroll: UniformListScrollHandle,
     /// Made when the pane first draws.
     pub(crate) focus: Option<FocusHandle>,
+    /// The open find bar, and its keys' focus (BB-FEAT-133).
+    pub(crate) find: Option<PaneFind>,
+    pub(crate) find_focus: Option<FocusHandle>,
 }
 
 impl OutputPane {
@@ -43,6 +50,9 @@ impl OutputPane {
         text.clone_into(&mut self.text);
         self.lines = text.lines().map(str::to_owned).collect();
         self.rows = None;
+        if let Some(find) = self.find.as_mut() {
+            find.search(&self.lines);
+        }
     }
 
     /// Wrap the lines with `wrap` unless they are wrapped for `key`; no key

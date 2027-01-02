@@ -26,11 +26,15 @@ impl ExplorerView {
 }
 
 /// Handle a key meant for a popup or an intel command.
-pub(crate) fn key(view: &mut ExplorerView, event: &KeyDownEvent) -> bool {
+pub(crate) fn key(
+    view: &mut ExplorerView,
+    event: &KeyDownEvent,
+    cx: &mut Context<ExplorerView>,
+) -> bool {
     let stroke: &Keystroke = &event.keystroke;
     view.intel.hover = None;
     if view.intel.rename_input.is_some() {
-        rename_box(view, stroke);
+        rename_box(view, stroke, cx);
         return true;
     }
     if view.intel.rename_preview.is_some() && preview_key(view, stroke.key.as_str()) {
@@ -151,7 +155,7 @@ fn accept_completion(view: &mut ExplorerView) {
     }
 }
 
-fn rename_box(view: &mut ExplorerView, stroke: &Keystroke) {
+fn rename_box(view: &mut ExplorerView, stroke: &Keystroke, cx: &mut Context<ExplorerView>) {
     let Some(input): Option<&mut crate::intel::model::popups::RenameInput> =
         view.intel.rename_input.as_mut()
     else {
@@ -160,24 +164,9 @@ fn rename_box(view: &mut ExplorerView, stroke: &Keystroke) {
     match stroke.key.as_str() {
         "escape" => view.intel.rename_input = None,
         "enter" => asks::rename_submit(view),
-        "backspace" => {
-            if input.fresh {
-                input.text.clear();
-                input.fresh = false;
-            } else {
-                input.text.pop();
-            }
+        _ => {
+            input.text.press(stroke, cx);
         }
-        _ if !stroke.modifiers.platform && !stroke.modifiers.control => {
-            if let Some(typed) = stroke.key_char.as_deref() {
-                if input.fresh {
-                    input.text.clear();
-                    input.fresh = false;
-                }
-                input.text.push_str(typed);
-            }
-        }
-        _ => {}
     }
 }
 

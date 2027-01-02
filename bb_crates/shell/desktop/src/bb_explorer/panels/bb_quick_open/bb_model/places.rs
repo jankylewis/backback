@@ -7,7 +7,7 @@
 use std::path::{Path, PathBuf};
 
 use super::rank::{name_of, project_label, shown};
-use super::{Item, QuickOpen};
+use super::{Item, QuickOpen, TextLine};
 
 /// The field keys go to.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -87,10 +87,8 @@ pub(crate) enum Toggle {
 #[derive(Debug, Default)]
 pub(crate) struct FindFields {
     pub(crate) field: Field,
-    pub(crate) in_text: String,
-    pub(crate) in_caret: usize,
-    pub(crate) files: String,
-    pub(crate) files_caret: usize,
+    pub(crate) in_text: TextLine,
+    pub(crate) files: TextLine,
     pub(crate) options: bb_search::Options,
     pub(crate) scope: Scope,
     /// Each place's folder, by its item's `line`.
@@ -176,25 +174,31 @@ impl QuickOpen {
         }
     }
 
+    /// The mouse pressed in `field`: keys go to it.
+    pub(crate) fn pick(&mut self, field: Field) -> &mut TextLine {
+        if let Some(fields) = self.find.as_mut() {
+            fields.field = field;
+        }
+        self.active_field()
+    }
+
     /// The field keys edit: the query, or a Find in Files field.
-    pub(super) fn active_field(&mut self) -> (&mut String, &mut usize) {
+    pub(super) fn active_field(&mut self) -> &mut TextLine {
         match self.find.as_mut() {
             Some(FindFields {
                 field: Field::In,
                 in_text,
-                in_caret,
                 ..
-            }) => (in_text, in_caret),
+            }) => in_text,
             Some(FindFields {
                 field: Field::Files,
                 files,
-                files_caret,
                 ..
-            }) => (files, files_caret),
+            }) => files,
             Some(FindFields {
                 field: Field::Text, ..
             })
-            | None => (&mut self.query, &mut self.caret),
+            | None => &mut self.query,
         }
     }
 
@@ -210,10 +214,10 @@ impl QuickOpen {
             .iter()
             .find(|item: &&Item| std::ptr::eq(item.label.as_path(), label))?;
         Some(FindAsk {
-            text: self.query.clone(),
+            text: self.query.to_string(),
             dir: fields.dirs.get(item.line)?.clone(),
             place: label.display().to_string(),
-            files: fields.files.clone(),
+            files: fields.files.to_string(),
             options: fields.options,
         })
     }

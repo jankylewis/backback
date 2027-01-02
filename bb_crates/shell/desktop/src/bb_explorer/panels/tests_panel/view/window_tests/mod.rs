@@ -237,5 +237,6 @@ fn a_never_built_project_is_built_on_expand_unless_no_write(cx: &mut TestAppCont
 }
 
 mod bb_output;
+mod finding;
 mod pane;
 mod shown;

@@ -59,8 +59,8 @@ fn reload(view: &mut ExplorerView, window: &mut Window, cx: &mut Context<Explore
     crate::intel::glue::restart(view, window, cx);
     if view.tests.busy.is_none() {
         let side: Side = view.tests.side;
-        let filter: String = std::mem::take(&mut view.tests.filter);
-        let category: String = std::mem::take(&mut view.tests.category);
+        let filter: crate::quick_open::TextLine = std::mem::take(&mut view.tests.filter);
+        let category: crate::quick_open::TextLine = std::mem::take(&mut view.tests.category);
         let pane: crate::tests_panel::OutputPane = std::mem::take(&mut view.tests.pane);
         view.tests = TestsState::new();
         view.tests.pane = pane;

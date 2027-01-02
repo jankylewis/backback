@@ -8,6 +8,6 @@ mod view;
 #[cfg(test)]
 mod tests;
 
-pub(crate) use bb_model::QuickOpen;
+pub(crate) use bb_model::{draw, Names, QuickOpen, TextLine};
 pub(crate) use find::{find_in, FindInFiles};
 pub(crate) use view::{actions, on_go_to_symbol, overlay, FindInFile, GoToFile, GoToSymbol};

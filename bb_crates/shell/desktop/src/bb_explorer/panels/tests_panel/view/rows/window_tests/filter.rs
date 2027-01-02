@@ -62,7 +62,7 @@ fn a_long_right_docked_tests_filter_keeps_the_edit_visible(cx: &mut TestAppConte
         vcx,
         |state: &mut ExplorerView, cx: &mut gpui::Context<ExplorerView>| {
             state.status = Some("C# server failed: ".repeat(30));
-            state.tests.filter = "RegresionLongFilterName".repeat(10);
+            state.tests.filter = "RegresionLongFilterName".repeat(10).into();
             cx.notify();
         },
     );

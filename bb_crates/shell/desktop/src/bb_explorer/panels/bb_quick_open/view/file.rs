@@ -1,5 +1,6 @@
 use gpui::{div, prelude::*, px, ClickEvent, Context, Window};
 
+use super::super::bb_model::Field;
 use super::super::QuickOpen;
 use crate::{color, ExplorerView};
 
@@ -44,13 +45,9 @@ pub(super) fn key(
         step(view, !event.keystroke.modifiers.shift, cx);
         return true;
     }
-    let before: String = quick.query.clone();
-    let paste: Option<String> = (event.keystroke.key == "v" && event.keystroke.modifiers.platform)
-        .then(|| cx.read_from_clipboard())
-        .flatten()
-        .and_then(|item: gpui::ClipboardItem| item.text());
-    quick.press(&event.keystroke, paste);
-    if before != quick.query {
+    let before: String = quick.query.to_string();
+    quick.press(&event.keystroke, cx);
+    if before != *quick.query {
         refresh(view, cx);
     }
     cx.notify();
@@ -65,7 +62,7 @@ pub(super) fn refresh(view: &mut ExplorerView, cx: &mut Context<ExplorerView>) {
         return;
     };
     let path: std::path::PathBuf = find.path.clone();
-    let query: String = quick.query.clone();
+    let query: String = quick.query.to_string();
     let Some(tab): Option<&crate::editor::Tab> = view
         .tabs
         .active_tab()
@@ -139,7 +136,6 @@ pub(super) fn query_line(
     theme: bb_ui::bb_theme::Theme,
     cx: &mut Context<ExplorerView>,
 ) -> gpui::Div {
-    let (before, after): (&str, &str) = quick.split();
     let (current, total): (usize, usize) = quick
         .file_find()
         .map_or((0, 0), |find: &super::super::bb_model::FileFind| {
@@ -148,7 +144,7 @@ pub(super) fn query_line(
     div()
         .flex()
         .items_center()
-        .child(super::bb_lines::line("Find: ", (before, after), true, None, theme).flex_1())
+        .child(super::bb_lines::line("Find: ", quick, Field::Text, (theme, cx)).flex_1())
         .child(
             div()
                 .debug_selector(move || format!("file-find-count-{current}-of-{total}"))
