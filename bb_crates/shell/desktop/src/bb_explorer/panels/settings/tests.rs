@@ -39,6 +39,22 @@ fn no_surface_sets_its_own_font_family_or_text_size() {
     assert_eq!(offenders, Vec::<String>::new());
 }
 
+/// BB-BUG-116: a surface that sets no text colour (the Find box) takes the
+/// root's; with none there it was black on a dark theme.
+#[gpui::test]
+fn every_window_root_gives_its_text_the_theme_colour(cx: &mut gpui::TestAppContext) {
+    for theme in bb_ui::ThemeId::all().into_iter().map(bb_ui::ThemeId::theme) {
+        let mut root: gpui::Div = cx.update(|cx: &mut gpui::App| super::root(theme, cx));
+        let text: Option<gpui::Hsla> = gpui::Styled::style(&mut root).text.color;
+        assert_eq!(
+            text,
+            Some(crate::color(theme.text).into()),
+            "{}",
+            theme.name
+        );
+    }
+}
+
 fn bound(stroke: &'static str, action: &dyn gpui::Action) -> bool {
     let typed: gpui::Keystroke = gpui::Keystroke::parse(stroke).unwrap();
     super::zoom_bindings()
@@ -195,7 +211,7 @@ fn a_theme_picked_in_settings_redraws_every_window(cx: &mut gpui::TestAppContext
         },
     );
     vcx.run_until_parked();
-    for id in bb_ui::ThemeId::ALL {
+    for id in bb_ui::ThemeId::all() {
         click(vcx, format!("theme-{}", id.key()).leak());
         assert_eq!(fonts(vcx).theme, Some(id));
     }
@@ -209,7 +225,7 @@ fn a_theme_picked_in_settings_redraws_every_window(cx: &mut gpui::TestAppContext
     );
     assert_eq!(
         super::typography(&cx.app.borrow()).theme,
-        Some(bb_ui::ThemeId::BackbackLight)
+        Some(bb_ui::ThemeId::own(bb_ui::ThemeKind::Light))
     );
     send(cx, workspace, Box::new(crate::theme::FollowAppearance));
     assert_eq!(super::typography(&cx.app.borrow()).theme, None);

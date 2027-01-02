@@ -1,7 +1,7 @@
 //! The Settings window (Cmd+,): theme, font family, size, tool window side,
 //! word wrap, what shows and Reset. Every change applies live to every window and is saved.
 
-use bb_ui::{ThemeId, Typography};
+use bb_ui::Typography;
 use gpui::{
     div, prelude::*, px, App, Bounds, Context, SharedString, Window, WindowBounds, WindowOptions,
 };
@@ -10,6 +10,7 @@ use crate::color;
 
 #[path = "bb_shown.rs"]
 mod shown;
+mod themes;
 
 /// Monospace families offered when installed; Menlo is always there.
 const CANDIDATES: [&str; 8] = [
@@ -60,7 +61,8 @@ pub(crate) fn open(cx: &mut App) {
 /// do not, so every row shows (BB-FEAT-128); never larger than the display.
 fn fitted(cx: &App) -> gpui::Size<gpui::Pixels> {
     let scale: f32 = super::typography(cx).size() / bb_ui::DEFAULT_SIZE;
-    let wanted: gpui::Size<gpui::Pixels> = gpui::size(px(480.0 * scale), px(320.0 + 440.0 * scale));
+    let wanted: gpui::Size<gpui::Pixels> =
+        gpui::size(px(1060.0 * scale), px(430.0 + 480.0 * scale));
     cx.primary_display()
         .map_or(wanted, |display: std::rc::Rc<dyn gpui::PlatformDisplay>| {
             let under_the_menus: gpui::Size<gpui::Pixels> = gpui::size(px(0.0), px(100.0));
@@ -114,47 +116,6 @@ fn fonts_row(families: &[SharedString], fonts: &Typography, theme: bb_ui::Theme)
         })
         .collect();
     div().flex().flex_wrap().gap(px(6.0)).children(buttons)
-}
-
-/// Follow macOS, or one of the themes, each with a swatch of its colours.
-fn themes_row(fonts: &Typography, theme: bb_ui::Theme) -> gpui::Div {
-    let system: Click = |_: &gpui::ClickEvent, _: &mut Window, cx: &mut App| {
-        super::pick_theme(cx, None);
-    };
-    let follow: gpui::Stateful<gpui::Div> = button(
-        "theme-system".into(),
-        "Follow macOS".into(),
-        fonts.theme.is_none(),
-        theme,
-    )
-    .on_click(system);
-    let picks: Vec<gpui::Stateful<gpui::Div>> = ThemeId::ALL
-        .into_iter()
-        .map(|id: ThemeId| {
-            let look: bb_ui::Theme = id.theme();
-            let swatch: gpui::Div = div()
-                .size(px(12.0))
-                .rounded(px(3.0))
-                .border_2()
-                .border_color(color(look.accent))
-                .bg(color(look.bg));
-            let id_text: SharedString = format!("theme-{}", id.key()).into();
-            button(id_text, look.name.into(), fonts.theme == Some(id), theme)
-                .flex()
-                .items_center()
-                .gap(px(6.0))
-                .child(swatch)
-                .on_click(move |_: &gpui::ClickEvent, _: &mut Window, cx: &mut App| {
-                    super::pick_theme(cx, Some(id));
-                })
-        })
-        .collect();
-    div()
-        .flex()
-        .flex_wrap()
-        .gap(px(6.0))
-        .child(follow)
-        .children(picks)
 }
 
 fn size_row(fonts: &Typography, theme: bb_ui::Theme) -> gpui::Div {
@@ -221,7 +182,7 @@ impl Render for SettingsWindow {
         let reset: Click = |_: &gpui::ClickEvent, _: &mut Window, cx: &mut App| {
             change(cx, |t: &mut Typography| *t = Typography::default());
         };
-        super::root(cx)
+        super::root(theme, cx)
             .id("settings")
             .size_full()
             .overflow_y_scroll()
@@ -229,10 +190,7 @@ impl Render for SettingsWindow {
             .flex()
             .flex_col()
             .gap(px(6.0))
-            .bg(color(theme.bg))
-            .text_color(color(theme.text))
-            .child(heading("Theme", theme))
-            .child(themes_row(&fonts, theme))
+            .children(themes::rows(&fonts, theme))
             .child(heading("Font", theme))
             .child(fonts_row(&self.families, &fonts, theme))
             .child(heading("Size", theme))

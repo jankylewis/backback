@@ -150,7 +150,7 @@ pub(crate) fn finish(view: &mut ExplorerView, result: Result<Vec<Issue>, String>
         )
     };
     view.status = Some(title.clone());
-    view.intel.references = Some(PlacesPanel {
+    view.intel.show_places(PlacesPanel {
         title,
         places: found.iter().filter_map(place).collect(),
         pick: Pick::default(),

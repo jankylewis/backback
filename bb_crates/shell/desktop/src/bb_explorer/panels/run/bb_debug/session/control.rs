@@ -112,6 +112,7 @@ fn begin(
         breakpoints: crate::run::bb_debug::for_start(view),
         exceptions: view.debug.exceptions.filters(),
     });
+    view.intel.front = crate::intel::model::popups::Front::Debug;
     view.debug.started = Some(std::time::SystemTime::now());
     view.debug.live = Some(Live {
         commands,

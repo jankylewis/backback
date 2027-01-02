@@ -11,7 +11,7 @@ pub(super) fn show(view: &mut ExplorerView, name: &str, callers: usize, places: 
         view.report(&super::not_found(AskKind::Callers));
         return;
     }
-    view.intel.references = Some(PlacesPanel {
+    view.intel.show_places(PlacesPanel {
         title: title(name, callers, places.len()),
         places,
         pick: Pick::default(),

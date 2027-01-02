@@ -115,6 +115,37 @@ pub(crate) struct ActionsPopup {
     pub(crate) pick: Pick,
 }
 
+/// What the results pane shows when more than one thing is open in it: the
+/// last one asked for (BB-BUG-115).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(crate) enum Front {
+    /// The Debug panel: from a start, a pause or its button.
+    #[default]
+    Debug,
+    /// References, callers, Find in Files hits, build errors.
+    Places,
+    /// Problems.
+    Problems,
+}
+
+impl super::IntelModel {
+    /// Show `panel` in front of whatever the pane shows.
+    pub(crate) fn show_places(&mut self, panel: PlacesPanel) {
+        self.references = Some(panel);
+        self.front = Front::Places;
+    }
+
+    /// Cmd+Shift+M: open Problems or bring it to the front; in front, close it.
+    pub(crate) fn toggle_problems(&mut self) {
+        self.problems_open = !self.problems_open || self.front != Front::Problems;
+        self.front = if self.problems_open {
+            Front::Problems
+        } else {
+            Front::default()
+        };
+    }
+}
+
 /// A panel of places (references), each a click target.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct PlacesPanel {

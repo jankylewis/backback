@@ -3,6 +3,7 @@ use gpui::{div, prelude::*, px, ClickEvent, Context, Window};
 
 use crate::intel::bb_worker::protocol::Place;
 use crate::intel::glue::jump;
+use crate::intel::model::popups::Front;
 use crate::{color, ExplorerView};
 
 pub(super) fn title_bar(
@@ -41,11 +42,48 @@ pub(super) fn title_bar(
                 .child(nav_button("find-next", "Next", true, theme, cx))
             },
         )
+        .when(crate::run::bb_debug::view::shows(view), |bar: gpui::Div| {
+            bar.child(switch("show-debug", "Debug", theme, cx))
+        })
         .child(super::super::close_x(
             "intel-panel-close",
             theme,
             cx,
             super::close,
+        ))
+}
+
+/// The button that changes the pane between Debug and the results under it.
+pub(crate) fn switch(
+    id: &'static str,
+    label: &'static str,
+    theme: Theme,
+    cx: &mut Context<ExplorerView>,
+) -> impl IntoElement {
+    div()
+        .id(id)
+        .debug_selector(move || id.to_owned())
+        .flex_none()
+        .px_2()
+        .mr_1()
+        .rounded(px(3.0))
+        .border_1()
+        .border_color(color(theme.border))
+        .text_color(color(theme.accent))
+        .cursor_pointer()
+        .child(label)
+        .on_click(cx.listener(
+            |view: &mut ExplorerView,
+             _: &ClickEvent,
+             _: &mut Window,
+             cx: &mut Context<ExplorerView>| {
+                view.intel.front = match view.intel.front {
+                    Front::Debug if view.intel.references.is_some() => Front::Places,
+                    Front::Debug => Front::Problems,
+                    Front::Places | Front::Problems => Front::Debug,
+                };
+                cx.notify();
+            },
         ))
 }
 

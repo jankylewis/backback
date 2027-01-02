@@ -1,13 +1,13 @@
 //! Theme tokens. Dark is the default; light is always available, and
-//! Settings offers ten popular themes more (BB-FEAT-121).
+//! Settings offers ten popular themes (BB-FEAT-121), twenty colour themes
+//! and ten high-contrast ones (BB-FEAT-131).
 //!
 //! backback's own palettes are inspired by Rosé Pine (MIT), chosen for
 //! low-contrast surfaces with high-contrast text, for long sessions.
 
 mod bb_choice;
-mod dark_more;
-mod dark_popular;
-mod light_popular;
+mod more;
+mod popular;
 
 pub use bb_choice::ThemeId;
 
@@ -165,77 +165,4 @@ impl Theme {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn default_is_dark() {
-        assert_eq!(Theme::for_kind(None).kind, ThemeKind::Dark);
-    }
-
-    fn lin(v: u8) -> f64 {
-        let s: f64 = f64::from(v) / 255.0;
-        if s <= 0.039_28 {
-            s / 12.92
-        } else {
-            ((s + 0.055) / 1.055).powf(2.4)
-        }
-    }
-
-    fn luminance(c: Rgb) -> f64 {
-        0.2126 * lin(c.r) + 0.7152 * lin(c.g) + 0.0722 * lin(c.b)
-    }
-
-    fn contrast(a: Rgb, b: Rgb) -> f64 {
-        let (x, y): (f64, f64) = (luminance(a), luminance(b));
-        (x.max(y) + 0.05) / (x.min(y) + 0.05)
-    }
-
-    /// BB-BUG-054: selected text reads (WCAG AA), and the selection shows.
-    #[test]
-    fn selected_text_reads_and_the_selection_shows_in_every_theme() {
-        for theme in ThemeId::ALL.map(ThemeId::theme) {
-            let text: f64 = contrast(theme.text, theme.bg);
-            assert!(text >= 4.5, "{}: text on bg {text:.2}", theme.name);
-            let reads: f64 = contrast(theme.text, theme.selection);
-            assert!(reads >= 4.5, "{}: text on selection {reads:.2}", theme.name);
-            let shows: f64 = contrast(theme.selection, theme.bg);
-            assert!(shows >= 1.2, "{}: selection on bg {shows:.2}", theme.name);
-        }
-    }
-
-    #[test]
-    fn hex_formats_two_digits_per_channel() {
-        assert_eq!(DARK.bg.hex(), "#232136");
-        assert_eq!(LIGHT.bg.hex(), "#faf4ed");
-    }
-
-    /// BB-FEAT-121: every theme has its own key and name, and its key
-    /// reads back to it.
-    #[test]
-    fn every_theme_key_reads_back_and_keys_and_names_are_unique() {
-        for id in ThemeId::ALL {
-            assert_eq!(ThemeId::from_key(id.key()), Some(id));
-            let same: usize = ThemeId::ALL
-                .iter()
-                .filter(|other: &&ThemeId| {
-                    other.key() == id.key() || other.theme().name == id.theme().name
-                })
-                .count();
-            assert_eq!(same, 1, "{} is not unique", id.key());
-        }
-        assert_eq!(ThemeId::from_key("neon"), None);
-        let refused: Result<crate::Typography, crate::SettingsError> =
-            crate::Typography::decode("backback settings v1\ntheme=neon\n");
-        assert!(refused.is_err(), "an unknown theme is refused");
-        for picked in ThemeId::ALL.map(Some) {
-            let saved: crate::Typography = crate::Typography {
-                theme: picked,
-                ..crate::Typography::default()
-            };
-            assert_eq!(crate::Typography::decode(&saved.encode()), Ok(saved));
-        }
-        assert_eq!(ThemeId::own(ThemeKind::Light).theme(), LIGHT);
-        assert_eq!(ThemeId::own(ThemeKind::Dark).theme(), DARK);
-    }
-}
+mod tests;

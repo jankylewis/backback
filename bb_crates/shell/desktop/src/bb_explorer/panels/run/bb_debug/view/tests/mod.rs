@@ -13,6 +13,7 @@ use crate::run::bb_debug::{BreakOnAllExceptions, BreakOnUserUnhandledExceptions,
 use crate::ExplorerView;
 
 mod bb_set_next;
+mod results;
 
 fn ticks(rig: &Rig, vcx: &mut VisualTestContext) -> ExceptionBreaks {
     rig.view

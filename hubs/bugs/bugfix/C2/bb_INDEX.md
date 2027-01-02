@@ -65,3 +65,6 @@ Cabinet of drawers D5 to D8; the hub-level `bb_INDEX.md` has the full table.
 | BB-BUG-111 | Rows counted under the real title height | FIXED | window test, 1 mutation | `D8/S28/BB_BUG_111_THE_LAST_LINE_OF_THE_TERMINAL_WAS_CUT_OFF_AT_A_LARGE_FONT.md` |
 | BB-BUG-112 | Exit code read, errors without a line listed | FIXED | 2 unit tests, red first | `D8/S28/BB_BUG_112_A_FAILED_BUILD_SAID_BUILD_SUCCEEDED.md` |
 | BB-BUG-113 | One pair of cut text pieces around every caret | FIXED | 2 window tests, red first | `D8/S29/BB_BUG_113_A_LONG_QUERY_RAN_OUT_OF_THE_FIND_BOX.md` |
+| BB-BUG-114 | netcoredbg patch: one more step to the real `this` | FIXED | netcoredbg suite case, old debugger fails | `D8/S29/BB_BUG_114_A_HOVER_IN_AN_ASYNC_LAMBDA_SHOWED_THE_TYPE_NOT_THE_VALUE.md` |
+| BB-BUG-115 | The last one asked for is in front; a button goes back | FIXED | 3 window tests, 1 mutation | `D8/S29/BB_BUG_115_DEBUG_COVERED_THE_RESULTS_OF_FIND_USAGES.md` |
+| BB-BUG-116 | The window root takes the theme | FIXED | unit test, all themes | `D8/S29/BB_BUG_116_THE_FIND_BOX_TEXT_WAS_BLACK_ON_A_DARK_THEME.md` |
