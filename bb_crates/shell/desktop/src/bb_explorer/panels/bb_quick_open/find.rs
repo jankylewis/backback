@@ -178,7 +178,7 @@ fn finish(view: &mut ExplorerView, (label, narrowed): (&str, bool), found: &Foun
         format!("{hits}{capped} for {label} in {files}")
     };
     view.status = Some(format!("{title}, {} ms", took.as_millis()));
-    view.intel.references = Some(PlacesPanel {
+    view.intel.show_places(PlacesPanel {
         title,
         places: found.hits.iter().filter_map(place).collect(),
         pick: Pick::default(),

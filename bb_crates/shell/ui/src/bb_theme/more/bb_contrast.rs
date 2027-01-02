@@ -1,0 +1,98 @@
+//! High-contrast themes (BB-FEAT-131): plain text at 15:1 or more on the
+//! editor, and every other text colour at 7:1 or more (WCAG AAA).
+
+use super::{tint, Dark, Light, Row};
+
+/// The themes, in the order Settings lists them.
+pub(in crate::bb_theme) static CONTRAST: [Row; 10] = [
+    tint(
+        "contrast-dark",
+        "Contrast Dark",
+        Dark,
+        [
+            0x000000, 0x0a0a0a, 0x1c1c1c, 0x797979, 0xffffff, 0xbf9f9f, 0xed84c2, 0x63bce9,
+            0x275166, 0xf58787, 0xf2ba5a, 0x75d78d, 0x68abee, 0xe0cc6c, 0xbc8f8f, 0x6ce0c3,
+        ],
+    ),
+    tint(
+        "contrast-light",
+        "Contrast Light",
+        Light,
+        [
+            0xffffff, 0xf7f7f7, 0xe8e8e8, 0x717171, 0x000000, 0x654343, 0x8d195d, 0x194a8f,
+            0x88a8d5, 0x990c0c, 0x684508, 0x195729, 0x153eba, 0x7a3a1a, 0x7c4b4b, 0x125454,
+        ],
+    ),
+    tint(
+        "contrast-pink",
+        "Contrast Pink",
+        Dark,
+        [
+            0x0c0308, 0x1d0712, 0x390e24, 0xb95b8a, 0xffffff, 0xc0a0b0, 0xee8bac, 0xee87c3,
+            0x80305f, 0xf68b8b, 0xf2ba5a, 0x75d78d, 0xf185c4, 0xe0d66c, 0xbc8fa6, 0x6ccce0,
+        ],
+    ),
+    tint(
+        "contrast-green",
+        "Contrast Green",
+        Dark,
+        [
+            0x030a04, 0x071b0a, 0x0e3715, 0x3e914c, 0xffffff, 0xa6c4ab, 0xf2a6d2, 0x63e963,
+            0x225922, 0xf8a8a8, 0xf2ba5a, 0x75d78d, 0x5eed5e, 0xe0d66c, 0x8fbc97, 0x6ce0e0,
+        ],
+    ),
+    tint(
+        "contrast-blue",
+        "Contrast Blue",
+        Dark,
+        [
+            0x020612, 0x040c25, 0x0f1b3d, 0x6278bc, 0xffffff, 0x9fa7bf, 0xee87c3, 0x63b1e9,
+            0x29516d, 0xf58989, 0xf2ba5a, 0x75d78d, 0x5eb2ed, 0xe0cc6c, 0x8f9bbc, 0x6ce0b9,
+        ],
+    ),
+    tint(
+        "contrast-purple",
+        "Contrast Purple",
+        Dark,
+        [
+            0x0b0311, 0x170623, 0x2a0f3d, 0x9965bd, 0xffffff, 0xb3a0c0, 0xee87ba, 0xce8def,
+            0x6d3489, 0xf58787, 0xf2ba5a, 0x75d78d, 0xd08cf2, 0xe0d66c, 0xa98fbc, 0x6ce0d6,
+        ],
+    ),
+    tint(
+        "contrast-orange",
+        "Contrast Orange",
+        Dark,
+        [
+            0x0d0602, 0x1e0e05, 0x391d0e, 0xaf6c4b, 0xffffff, 0xc0aba0, 0xef92c1, 0xe9a163,
+            0x694628, 0xf69595, 0xf2ba5a, 0x75d78d, 0xeda15e, 0xa6e06c, 0xbc9e8f, 0x6ccce0,
+        ],
+    ),
+    tint(
+        "contrast-yellow",
+        "Contrast Yellow",
+        Dark,
+        [
+            0x000000, 0x0a0a0a, 0x1c1c1c, 0x797979, 0xffffff, 0xbf9f9f, 0xed84c2, 0xe9de63,
+            0x514d1f, 0xf58787, 0xf2ba5a, 0x75d78d, 0xede15e, 0x6ce06c, 0xbc8f8f, 0x6cd6e0,
+        ],
+    ),
+    tint(
+        "contrast-light-pink",
+        "Contrast Light Pink",
+        Light,
+        [
+            0xfff5fa, 0xffe5f2, 0xf4d2e3, 0xaa4979, 0x000000, 0x593b4a, 0x82173b, 0x7e1653,
+            0xd68ab6, 0x8b0b0b, 0x5c3d07, 0x164d24, 0x830f52, 0x104c47, 0x74465d, 0x3d25b1,
+        ],
+    ),
+    tint(
+        "contrast-light-green",
+        "Contrast Light Green",
+        Light,
+        [
+            0xf2fdf6, 0xe5faec, 0xcef3da, 0x367d4d, 0x000000, 0x375340, 0x911a55, 0x0f5733,
+            0x40b77c, 0x9c0d0d, 0x6a4609, 0x195729, 0x0a5730, 0x82351c, 0x385e45, 0x253db1,
+        ],
+    ),
+];

@@ -98,6 +98,7 @@ fn stopped(
         Some(what) => format!("Paused on {what} in {name}"),
         None => format!("Paused ({reason}) in {name}"),
     });
+    view.intel.front = crate::intel::model::popups::Front::Debug;
     if let Some(live) = view.debug.live.as_mut() {
         live.hidden = false;
         live.phase = Phase::Stopped {

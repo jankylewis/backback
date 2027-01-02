@@ -10,46 +10,55 @@ use gpui::{div, prelude::*, px, AnyElement, ClickEvent, Context, IntoElement, Wi
 
 use crate::intel::bb_worker::protocol::Place;
 use crate::intel::glue::jump;
-use crate::intel::model::popups::RenamePreview;
+use crate::intel::model::popups::{Front, PlacesPanel, RenamePreview};
 use crate::{color, ExplorerView};
-mod bb_nav;
+pub(crate) mod bb_nav;
 mod problems;
 #[cfg(test)]
 mod window_tests;
 
 /// Whether the panel has something to show.
 pub(crate) fn shows(view: &ExplorerView) -> bool {
-    crate::run::bb_debug::view::shows(view)
-        || view.intel.rename_preview.is_some()
+    crate::run::bb_debug::view::shows(view) || results_open(view)
+}
+
+/// Whether a rename preview, references or Problems is open.
+pub(crate) fn results_open(view: &ExplorerView) -> bool {
+    view.intel.rename_preview.is_some()
         || view.intel.references.is_some()
         || view.intel.problems_open
 }
 
-/// The panel to show, if any: the Debug panel while a session lives, then a
-/// rename preview, references, Problems.
+/// Whether Debug is the one to draw: results asked for after it are in front
+/// of it (BB-BUG-115), and a rename preview always is, as Enter applies it.
+fn debug_in_front(view: &ExplorerView) -> bool {
+    let asked: bool = match view.intel.front {
+        Front::Debug => false,
+        Front::Places => view.intel.references.is_some(),
+        Front::Problems => view.intel.problems_open,
+    };
+    !asked && view.intel.rename_preview.is_none()
+}
+
+/// The panel to show, if any: a rename preview, else the last one asked for
+/// of Debug, references and Problems.
 pub(crate) fn bottom(view: &ExplorerView, cx: &mut Context<ExplorerView>) -> Option<AnyElement> {
-    if let Some(debug) = crate::run::bb_debug::view::panel(view, cx) {
-        return Some(debug);
+    if debug_in_front(view) {
+        if let Some(debug) = crate::run::bb_debug::view::panel(view, cx) {
+            return Some(debug);
+        }
     }
+    let problems: bool = view.intel.problems_open && view.intel.front == Front::Problems;
     let theme: Theme = view.theme;
     let (title, rows): (String, Vec<AnyElement>) = if let Some(plan) = &view.intel.rename_preview {
         rename_rows(plan, &view.root, theme)
-    } else if let Some(panel) = &view.intel.references {
-        let rows: Vec<AnyElement> = panel
-            .places
-            .iter()
-            .enumerate()
-            .map(|(i, place): (usize, &Place)| {
-                place_row(
-                    (i, i == panel.pick.selected),
-                    place.clone(),
-                    &view.root,
-                    theme,
-                    cx,
-                )
-            })
-            .collect();
-        (panel.title.clone(), rows)
+    } else if let Some(panel) = view
+        .intel
+        .references
+        .as_ref()
+        .filter(|_: &&PlacesPanel| !problems)
+    {
+        (panel.title.clone(), place_rows(view, panel, cx))
     } else if view.intel.problems_open {
         problems::problem_rows(view, theme, cx)
     } else {
@@ -74,6 +83,22 @@ pub(crate) fn bottom(view: &ExplorerView, cx: &mut Context<ExplorerView>) -> Opt
             .on_mouse_down(gpui::MouseButton::Left, cx.listener(take_keys))
             .into_any_element(),
     )
+}
+
+fn place_rows(
+    view: &ExplorerView,
+    panel: &PlacesPanel,
+    cx: &mut Context<ExplorerView>,
+) -> Vec<AnyElement> {
+    panel
+        .places
+        .iter()
+        .enumerate()
+        .map(|(i, place): (usize, &Place)| {
+            let at: (usize, bool) = (i, i == panel.pick.selected);
+            place_row(at, place.clone(), &view.root, view.theme, cx)
+        })
+        .collect()
 }
 
 /// The rows, scrolled both ways: a row keeps its full width (BB-BUG-044).

@@ -20,7 +20,7 @@ pub(crate) use bb_window::open;
 pub(crate) use bb_window::show;
 
 use crate::editor::Quit;
-use crate::{color, ExplorerView};
+use crate::ExplorerView;
 use entries::{empty_note, entries, header, label, recent_heading, rows_box, StartEntry};
 
 pub(crate) struct StartPage {
@@ -159,7 +159,7 @@ impl Render for StartPage {
             .map(|index: usize| self.row(index, theme, cx))
             .collect();
         let none: bool = self.entries.len() == 1;
-        crate::launch::window_actions(crate::settings::root(cx))
+        crate::launch::window_actions(crate::settings::root(theme, cx))
             .id("start-page")
             .debug_selector(|| String::from("start-page-root"))
             .track_focus(&self.focus)
@@ -171,8 +171,6 @@ impl Render for StartPage {
             .flex()
             .flex_col()
             .gap(px(4.0))
-            .bg(color(theme.bg))
-            .text_color(color(theme.text))
             .child(header(theme))
             .child(recent_heading(theme))
             .when(none, |page: gpui::Stateful<gpui::Div>| {

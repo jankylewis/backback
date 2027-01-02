@@ -17,8 +17,7 @@ pub(crate) use bb_accept::{fits, freshness, Freshness};
 pub(crate) use bb_accept::{InFlight, Now, Pending, Question};
 use popups::{ActionsPopup, CompletionPopup, HoverPopup, PlacesPanel, RenameInput, RenamePreview};
 use shown::Diags;
-pub(crate) use shown::LoadStatus;
-pub(crate) use shown::Sent;
+pub(crate) use shown::{LoadStatus, Sent};
 
 /// One answered question's stage times, for the latency budget.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -84,8 +83,9 @@ pub(crate) struct IntelModel {
     pub(crate) rename_input: Option<RenameInput>,
     /// The rename plan awaiting Apply.
     pub(crate) rename_preview: Option<RenamePreview>,
-    /// Whether the Problems panel shows.
+    /// Whether the Problems panel is open, and which open one is in front.
     pub(crate) problems_open: bool,
+    pub(crate) front: popups::Front,
     /// The panel's row list, scrolled both ways (BB-BUG-044).
     pub(crate) rows_scroll: gpui::ScrollHandle,
     /// UI frames drawn so far.
@@ -121,6 +121,7 @@ impl IntelModel {
             link: None,
             rename_preview: None,
             problems_open: false,
+            front: popups::Front::default(),
             rows_scroll: gpui::ScrollHandle::new(),
             frame: 0,
             trace: Vec::new(),

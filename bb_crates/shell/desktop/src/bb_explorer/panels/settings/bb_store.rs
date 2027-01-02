@@ -16,12 +16,15 @@ pub(crate) fn typography(cx: &App) -> Typography {
         .map_or_else(Typography::default, |fonts: &Fonts| fonts.0.clone())
 }
 
-/// The window root: the one font and size every surface inherits.
-pub(crate) fn root(cx: &App) -> gpui::Div {
+/// The window root: the one font, size and text colour every surface and
+/// popup inherits. Without a colour here, text is black (BB-BUG-116).
+pub(crate) fn root(theme: bb_ui::Theme, cx: &App) -> gpui::Div {
     let fonts: Typography = typography(cx);
     gpui::div()
         .font_family(fonts.family.clone())
         .text_size(gpui::px(fonts.size()))
+        .bg(crate::color(theme.bg))
+        .text_color(crate::color(theme.text))
 }
 
 /// Load the saved settings (defaults when none or unreadable).

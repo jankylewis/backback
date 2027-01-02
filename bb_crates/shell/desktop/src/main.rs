@@ -210,11 +210,10 @@ impl Render for ExplorerView {
         // Every surface below reads `self.theme`: the saved pick wins.
         self.theme = theme::current(window, cx);
         let strips: intel::view::strips::Drawn = intel::view::strips::strips(self, window, cx);
-        launch::window_actions(settings::root(cx))
+        launch::window_actions(settings::root(self.theme, cx))
             .size_full()
             .flex()
             .flex_col()
-            .bg(color(self.theme.bg))
             .on_action(cx.listener(ExplorerView::toggle_theme))
             .on_action(cx.listener(ExplorerView::follow_appearance))
             .on_mouse_move(cx.listener(Self::move_resize))

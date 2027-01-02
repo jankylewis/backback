@@ -66,3 +66,6 @@ Cabinet of drawers D5 to D8; the hub-level `bb_INDEX.md` has the full table.
 | BB-BUG-111 | The last line of the terminal was cut off at a large font | FIXED | fixed 22-point title beside a font the user can change | yes | `D8/S28/BB_BUG_111_THE_LAST_LINE_OF_THE_TERMINAL_WAS_CUT_OFF_AT_A_LARGE_FONT.md` |
 | BB-BUG-112 | A failed build said Build succeeded | FIXED | exit code never read; errors without a line dropped | yes | `D8/S28/BB_BUG_112_A_FAILED_BUILD_SAID_BUILD_SUCCEEDED.md` |
 | BB-BUG-113 | A long query ran out of the Find box | FIXED | a flex row item never shrinks below one unbroken word | yes | `D8/S29/BB_BUG_113_A_LONG_QUERY_RAN_OUT_OF_THE_FIND_BOX.md` |
+| BB-BUG-114 | A hover in an async lambda showed the type, not the value | FIXED | closure class taken for `this` | yes | `D8/S29/BB_BUG_114_A_HOVER_IN_AN_ASYNC_LAMBDA_SHOWED_THE_TYPE_NOT_THE_VALUE.md` |
+| BB-BUG-115 | Debug covered the results of Find Usages | FIXED | Debug drawn before every result | yes | `D8/S29/BB_BUG_115_DEBUG_COVERED_THE_RESULTS_OF_FIND_USAGES.md` |
+| BB-BUG-116 | The Find box text was black on a dark theme | FIXED | no text colour on the window root | yes | `D8/S29/BB_BUG_116_THE_FIND_BOX_TEXT_WAS_BLACK_ON_A_DARK_THEME.md` |

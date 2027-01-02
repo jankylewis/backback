@@ -37,7 +37,7 @@ pub(super) fn apply(
             places,
         } => calls::show(view, &name, callers, places),
         Answer::References(places) => {
-            view.intel.references = Some(PlacesPanel {
+            view.intel.show_places(PlacesPanel {
                 title: format!("{} references", places.len()),
                 places,
                 pick: Pick::default(),
@@ -66,7 +66,7 @@ fn goto_answer(
     if pending.kind == AskKind::Link {
         crate::editor::link::link_answer(view, pending, &places);
     } else if pending.kind == AskKind::Implementation && places.len() > 1 {
-        view.intel.references = Some(PlacesPanel {
+        view.intel.show_places(PlacesPanel {
             title: format!("{} implementations", places.len()),
             places,
             pick: Pick::default(),

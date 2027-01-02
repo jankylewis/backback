@@ -83,7 +83,7 @@ fn command(view: &mut ExplorerView, stroke: &Keystroke) -> bool {
             true
         }
         "m" if m.platform && m.shift => {
-            view.intel.problems_open = !view.intel.problems_open;
+            view.intel.toggle_problems();
             true
         }
         "escape" => view.intel.dismiss() || close_panels(view),

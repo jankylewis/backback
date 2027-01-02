@@ -44,6 +44,17 @@ pub(super) fn title_row(
             theme,
             cx,
         ))
+        .when(
+            crate::intel::view::panels::results_open(view),
+            |row: gpui::Div| {
+                row.child(crate::intel::view::panels::bb_nav::switch(
+                    "show-results",
+                    "Results",
+                    theme,
+                    cx,
+                ))
+            },
+        )
         .child(crate::intel::view::close_x(
             "debug-panel-close",
             theme,
