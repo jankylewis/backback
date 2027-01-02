@@ -25,6 +25,23 @@ pub(crate) fn one_line(height: f32) -> gpui::Div {
         .text_ellipsis()
 }
 
+/// The text before a one-line box's caret (BB-BUG-113). Cut at its left when
+/// the box is too narrow, so the end beside the caret stays in sight.
+pub(crate) fn before_caret(text: impl IntoElement) -> gpui::Div {
+    after_caret(div().flex_none().child(text))
+        .flex()
+        .justify_end()
+}
+
+/// The text after the caret: cut at its right when the box is too narrow.
+pub(crate) fn after_caret(text: impl IntoElement) -> gpui::Div {
+    div()
+        .min_w(px(0.0))
+        .overflow_hidden()
+        .whitespace_nowrap()
+        .child(text)
+}
+
 /// Height of a panel's title row.
 pub(crate) const TITLE_PX: f32 = 22.0;
 

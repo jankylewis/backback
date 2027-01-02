@@ -16,7 +16,7 @@ One row per failure reason of this layer, by family and id; the entry point is
 | BB-CIP-005 | `OPEN` then the worktree is gone | FIXED | Is cleanup gated on the state value MERGED? |
 | BB-CIP-006 | `RUSTSEC-2026-0592` (url 2.5.8) in the Dependency audit | OBSERVED | `cargo deny check advisories`; `cargo update -p <crate> --precise <fixed>` |
 | BB-CIP-007 | `RUSTSEC-2026-0649` (serde_json 1.0.154) or `detected yanked crate` in the Dependency audit | OBSERVED | `cargo deny check`; `cargo update -p <crate>` |
-| BB-CIP-008 | `RUSTSEC-2026-0724` (zbus 5.19.0) in the Dependency audit | OBSERVED | `cargo deny check`; `cargo update -p <crate>`; run `bb audit` locally, its step is skipped |
+| BB-CIP-008 | `RUSTSEC-2026-0724` (zbus 5.19.0) or `RUSTSEC-2026-0752` (5.19.2) in the Dependency audit | OBSERVED | `cargo deny check`; `cargo update -p <crate>`; run `bb audit` locally, its step is skipped |
 | BB-GAT-001 | `incremental_parse_equals_a_fresh_parse ... FAILED` | FIXED | Is the text broken? Then only the extent must match |
 | BB-GAT-002 | `fixture build failed` ... `being used by another process` | FIXED | Do parallel test processes share a fixture folder? Use `OwnedTempDir` |
 | BB-GAT-003 | `discovered=0 loading=1` in a native window test | FIXED | Does the test sleep a fixed time? Use `wait:tests` |

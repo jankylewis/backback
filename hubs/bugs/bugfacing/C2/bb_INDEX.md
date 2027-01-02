@@ -65,3 +65,4 @@ Cabinet of drawers D5 to D8; the hub-level `bb_INDEX.md` has the full table.
 | BB-BUG-110 | The output text could not be selected, or read in its small box | FIXED | plain lines with no selection, in a box as wide as the tool window | yes | `D8/S28/BB_BUG_110_THE_OUTPUT_TEXT_COULD_NOT_BE_SELECTED_OR_READ_IN_ITS_SMALL_BOX.md` |
 | BB-BUG-111 | The last line of the terminal was cut off at a large font | FIXED | fixed 22-point title beside a font the user can change | yes | `D8/S28/BB_BUG_111_THE_LAST_LINE_OF_THE_TERMINAL_WAS_CUT_OFF_AT_A_LARGE_FONT.md` |
 | BB-BUG-112 | A failed build said Build succeeded | FIXED | exit code never read; errors without a line dropped | yes | `D8/S28/BB_BUG_112_A_FAILED_BUILD_SAID_BUILD_SUCCEEDED.md` |
+| BB-BUG-113 | A long query ran out of the Find box | FIXED | a flex row item never shrinks below one unbroken word | yes | `D8/S29/BB_BUG_113_A_LONG_QUERY_RAN_OUT_OF_THE_FIND_BOX.md` |

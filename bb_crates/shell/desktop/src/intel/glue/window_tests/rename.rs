@@ -185,3 +185,30 @@ fn a_rename_with_no_edit_says_so_and_opens_no_preview(cx: &mut TestAppContext) {
     assert!(!preview, "an empty plan opens no preview");
     assert_eq!(said.as_deref(), Some("Nothing to rename here"));
 }
+
+/// BB-BUG-113: a name wider than the F2 box stays in it, caret in sight.
+#[gpui::test]
+fn a_long_new_name_stays_in_the_rename_box(cx: &mut TestAppContext) {
+    let (rig, vcx): (Rig, &mut VisualTestContext) = rig(cx, false);
+    let path: PathBuf = rig.file.clone();
+    rig.view.update_in(
+        vcx,
+        |v: &mut ExplorerView, _: &mut gpui::Window, cx: &mut gpui::Context<ExplorerView>| {
+            v.intel.rename_input = Some(crate::intel::model::popups::RenameInput {
+                path,
+                at: LspPoint {
+                    line: 0,
+                    character: 6,
+                },
+                text: "GivenAnAuthorizedUser_".repeat(12),
+                fresh: false,
+            });
+            cx.notify();
+        },
+    );
+    vcx.run_until_parked();
+    let field: gpui::Bounds<gpui::Pixels> = vcx.debug_bounds("rename-typed").unwrap();
+    let caret: gpui::Bounds<gpui::Pixels> = vcx.debug_bounds("rename-caret").unwrap();
+    assert!(field.size.width <= gpui::px(560.0), "{field:?}");
+    assert!(caret.right() <= field.right(), "{caret:?} in {field:?}");
+}
