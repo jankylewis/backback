@@ -38,6 +38,18 @@ fn selected_text_reads_and_the_selection_shows_in_every_theme() {
     }
 }
 
+/// BB-BUG-118: the text marked in a typed field, and the match Find stands
+/// on, are `bg` on `text`: read, and seen on every ground.
+#[test]
+fn a_marked_text_shows_on_every_ground_in_every_theme() {
+    for theme in ThemeId::all().into_iter().map(ThemeId::theme) {
+        for ground in [theme.bg, theme.surface, theme.overlay] {
+            let shows: f64 = contrast(theme.text, ground);
+            assert!(shows >= 4.5, "{}: {ground:?} {shows:.2}", theme.name);
+        }
+    }
+}
+
 /// BB-FEAT-131: the new themes read everywhere text is drawn: 4.5:1 for
 /// the colour themes, 7:1 (and plain text 15:1) for high contrast.
 #[test]

@@ -1,11 +1,11 @@
 //! Drawing a [`TextLine`] and its mouse: a press puts the caret, a drag
 //! selects, two clicks take a word, three the whole text, Shift+press
-//! extends. Text wider than the box scrolls, caret in sight (BB-BUG-113).
+//! extends. A wider text scrolls, caret in sight (BB-BUG-113).
 
 use std::{cell::RefCell, rc::Rc};
 
 use gpui::{canvas, div, point, prelude::*, px, size, AnyElement, App, Bounds, Context};
-use gpui::{DispatchPhase, Hsla, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent};
+use gpui::{DispatchPhase, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent};
 use gpui::{Pixels, Point, TextAlign, TextRun, WeakEntity, Window};
 
 use super::TextLine;
@@ -31,7 +31,6 @@ pub(crate) struct Look(Rc<RefCell<Drawn>>);
 struct Drawn {
     columns: Option<Columns>,
     bounds: Bounds<Pixels>,
-    /// How far the text is scrolled to the left.
     scroll: f32,
     selecting: bool,
 }
@@ -68,7 +67,7 @@ pub(crate) fn draw(
         active,
         look: line.look.clone(),
         caret_name: names.caret,
-        colors: (color(theme.text).into(), color(theme.selection).into()),
+        theme,
     };
     div()
         .debug_selector(move || names.text.to_owned())
@@ -124,8 +123,7 @@ struct Shown {
     active: bool,
     look: Look,
     caret_name: &'static str,
-    /// The text's, the selection's.
-    colors: (Hsla, Hsla),
+    theme: bb_ui::bb_theme::Theme,
 }
 
 fn text(shown: Shown, pick: Pick, view: WeakEntity<ExplorerView>) -> impl IntoElement {
@@ -177,7 +175,7 @@ fn layout(
             .debug_selector(move || name.to_owned())
             .w(px(caret_w))
             .h(bounds.size.height)
-            .bg(shown.colors.0)
+            .bg(color(shown.theme.text))
             .into_any_element();
         let at: Point<Pixels> = point(bounds.left() + px(x - scroll), bounds.top());
         caret.prepaint_as_root(at, size(px(caret_w), bounds.size.height).into(), window, cx);
@@ -187,7 +185,8 @@ fn layout(
 
 /// The text in the font of its place, the selection as its background.
 fn shape(shown: &Shown, window: &Window) -> Columns {
-    let style: gpui::TextStyle = window.text_style();
+    let (style, theme): (gpui::TextStyle, bb_ui::bb_theme::Theme) =
+        (window.text_style(), shown.theme);
     let (start, end): (usize, usize) = shown.selection;
     let parts: [(usize, bool); 3] = [
         (start, false),
@@ -198,8 +197,9 @@ fn shape(shown: &Shown, window: &Window) -> Columns {
         .into_iter()
         .filter(|(len, _): &(usize, bool)| *len > 0)
         .map(|(len, selected): (usize, bool)| TextRun {
-            color: shown.colors.0,
-            background_color: selected.then_some(shown.colors.1),
+            // Swapped: some themes' `selection` is a popup's ground.
+            color: color(if selected { theme.bg } else { theme.text }).into(),
+            background_color: selected.then(|| color(theme.text).into()),
             ..style.to_run(len)
         })
         .collect();

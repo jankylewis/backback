@@ -10,7 +10,9 @@ source: branch `fix/find-files-textbox`
 `TextLine` (`bb_quick_open/bb_model/bb_line`) is the one text box of every
 typed field: a press puts the caret, a drag and Shift select, two clicks take
 a word and three all of it; Cmd+A, C, X, V, Z and Shift+Cmd+Z; a long text
-scrolls with its caret in sight. Tests: `bb_line::tests` (the keys; the mouse
+scrolls with its caret in sight. Marked text is drawn in the theme's `text`
+and `bg` swapped: `selection` is a popup's own ground in Nord (seen in an
+off-screen picture, pinned for every theme in `bb_theme::tests`). Tests: `bb_line::tests` (the keys; the mouse
 in each find field and both filters; a press in a scrolled text), and the
 fields' own tests from before.
 

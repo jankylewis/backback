@@ -54,8 +54,18 @@ fn text(pane: &OutputPane, at: &Row, theme: Theme) -> StyledText {
         .flat_map(|(start, end): (usize, usize)| [(start, end.min(from)), (start.max(to), end)])
         .filter(|(start, end): &(usize, usize)| start < end)
         .map(|part: (usize, usize)| mark(shown, part, match_back))
-        .chain(selected.map(|part: (usize, usize)| mark(shown, part, color(theme.selection))))
+        .chain(selected.map(|part: (usize, usize)| {
+            let (range, mut style): (Range<usize>, HighlightStyle) =
+                mark(shown, part, color(theme.selection));
+            // While Find is open it is the match Find stands on.
+            if pane.find.is_some() {
+                style.background_color = Some(color(theme.text).into());
+                style.color = Some(color(theme.bg).into());
+            }
+            (range, style)
+        }))
         .collect();
+
     marked.sort_by_key(|(range, _): &(Range<usize>, HighlightStyle)| range.start);
     StyledText::new(shown.to_owned()).with_highlights(marked)
 }
