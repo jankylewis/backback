@@ -17,10 +17,11 @@ use bb_testkit::{ApexSettings, Fqn, RunHandle, Selection, SpecResult};
 #[cfg(test)]
 pub(crate) use actions::{build_begin, build_end};
 pub(crate) use actions::{build_seconds, rebuild, toggle_project};
-pub(crate) use actions::{debug_host, find, open, DEBUG_TRX};
+pub(crate) use actions::{debug_host, ended, find, open, said, DEBUG_TRX};
 pub(crate) use actions::{run_category, run_class, run_failed, run_project, run_spec, stop};
 pub(crate) use model::TestModel;
-pub(crate) use view::{open_spec, output_pane, panel, side_tabs, test_menu, OutputPane, TestMenu};
+pub(crate) use view::{open_spec, output_pane, panel, select_spec, side_tabs, test_menu};
+pub(crate) use view::{OutputPane, TestMenu};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Side {
@@ -114,9 +115,7 @@ impl TestsState {
             filter_scroll: gpui::ScrollHandle::new(),
         }
     }
-}
 
-impl TestsState {
     pub(crate) fn begin_run(&mut self, requests: &[(PathBuf, Selection)]) -> RunHandle {
         self.busy = requests
             .first()

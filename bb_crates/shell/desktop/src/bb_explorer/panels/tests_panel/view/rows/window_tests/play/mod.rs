@@ -11,6 +11,8 @@ use super::super::super::super::window_tests::{fixture, settled, wait_for};
 use super::click;
 use crate::ExplorerView;
 
+mod bb_ended;
+
 const FAILS: &str = "Sample.OutcomeSpec.Fails";
 const PASSES: &str = "Sample.OutcomeSpec.Passes";
 

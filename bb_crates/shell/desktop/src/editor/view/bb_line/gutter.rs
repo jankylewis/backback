@@ -9,6 +9,8 @@ pub(crate) struct TestGutter {
     pub(crate) target: Option<(PathBuf, Fqn)>,
     /// The test's declaration line: named from the source when unlisted.
     pub(crate) line: usize,
+    /// ▶, or its last verdict (BB-BUG-117).
+    pub(crate) sign: (&'static str, bb_ui::Rgb),
 }
 
 /// The line number (on a red tag when the line has a breakpoint; a click
@@ -39,8 +41,8 @@ pub(super) fn gutter_cell(
                     .id(format!("test-gutter-{index}"))
                     .debug_selector(move || format!("test-gutter-{index}"))
                     .cursor_pointer()
-                    .text_color(color(theme.accent))
-                    .child("▶")
+                    .text_color(color(test.sign.1))
+                    .child(test.sign.0)
                     .on_click(cx.listener(
                         move |view: &mut ExplorerView,
                               _: &gpui::ClickEvent,

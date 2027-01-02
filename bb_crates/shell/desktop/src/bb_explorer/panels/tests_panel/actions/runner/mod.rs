@@ -9,8 +9,10 @@ use bb_testkit::{Category, Fqn, FqnParts, Leaf, RunHandle, RunReport, Selection}
 use gpui::{AsyncWindowContext, Context, WeakEntity, Window};
 use std::fmt::Write;
 use std::path::{Path, PathBuf};
+pub(crate) mod ended;
 #[path = "bb_live.rs"]
 pub(crate) mod live;
+pub(crate) mod said;
 pub(crate) use live::stop;
 pub(crate) fn run_spec(
     view: &mut ExplorerView,
@@ -194,15 +196,15 @@ fn run_batch(
     cx.notify();
 }
 
-fn apply_reports(
+pub(crate) fn apply_reports(
     view: &mut ExplorerView,
     reports: Vec<(PathBuf, Result<RunReport, String>)>,
     window: &mut Window,
     cx: &mut Context<ExplorerView>,
 ) {
+    live::finish(view, &reports);
     view.tests.busy = None;
     view.tests.stop = None;
-    live::finish(view, &reports);
     view.tests.running_specs.clear();
     for (path, result) in reports {
         match result {

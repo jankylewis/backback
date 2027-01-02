@@ -24,6 +24,12 @@ pub(crate) struct Live {
     seen: usize,
     /// The last step line, without its prefix.
     pub(crate) step: Option<String>,
+    /// How the last run ended, until the next one (BB-BUG-117).
+    pub(crate) last: Option<super::ended::Ended>,
+    /// The picked test's row must scroll into sight when it is next drawn.
+    pub(crate) reveal: std::cell::Cell<bool>,
+    /// The picked test's place among its project's rows, as last drawn.
+    pub(crate) picked_at: std::cell::Cell<Option<usize>>,
 }
 
 impl Live {
@@ -96,10 +102,14 @@ pub(crate) fn take_lines(view: &mut ExplorerView, handle: &RunHandle) {
     }
 }
 
-/// The run ended: the live state clears, and a report's whole output
+/// The run ended: how it did is kept, the live state clears, and a report's whole output
 /// replaces the live lines; with no report they stay, to show what failed.
 pub(crate) fn finish(view: &mut ExplorerView, reports: &[(PathBuf, Result<RunReport, String>)]) {
-    view.tests.live = Live::default();
+    let stopped: bool = view.tests.stop.as_ref().is_some_and(RunHandle::stopped);
+    view.tests.live = Live {
+        last: Some(super::ended::of_reports(reports, stopped)),
+        ..Live::default()
+    };
     if reports
         .iter()
         .any(|(_, r): &(PathBuf, Result<RunReport, String>)| r.is_ok())

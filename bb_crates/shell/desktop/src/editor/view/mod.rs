@@ -172,14 +172,16 @@ pub(super) fn editor_line(
     line_row(row, &runs, view.theme, cx)
 }
 
-/// The ▶ of a test method declared on `line`.
+/// The ▶, or last verdict, of a test method declared on `line`.
 fn test_gutter(view: &ExplorerView, tab: &Tab, line: usize) -> Option<TestGutter> {
     tab.test_methods
         .iter()
         .any(|method: &bb_syntax::TestMethod| method.line == line)
-        .then(|| TestGutter {
-            target: test_marks::target(view, tab, line),
-            line,
+        .then(|| {
+            let target: Option<(std::path::PathBuf, bb_testkit::Fqn)> =
+                test_marks::target(view, tab, line);
+            let sign: (&str, bb_ui::Rgb) = crate::tests_panel::said::gutter(view, target.as_ref());
+            TestGutter { target, line, sign }
         })
 }
 
