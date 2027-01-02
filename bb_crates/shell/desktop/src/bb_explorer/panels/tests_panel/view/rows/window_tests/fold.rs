@@ -44,7 +44,7 @@ fn opening_a_level_shows_the_next_level_folded(cx: &mut TestAppContext) {
         vcx,
         |state: &mut ExplorerView, cx: &mut gpui::Context<ExplorerView>| {
             state.tests.opened.clear();
-            state.tests.filter = String::from("Counts(2)");
+            state.tests.filter = String::from("Counts(2)").into();
             cx.notify();
         },
     );

@@ -6,9 +6,8 @@ use gpui::{div, prelude::*, px};
 
 use gpui::Context;
 
-use super::super::bb_model::{split_at, Field, FindFields, Scope, Toggle};
+use super::super::bb_model::{draw, Field, FindFields, Names, Pick, Scope, TextLine, Toggle};
 use super::super::QuickOpen;
-use crate::intel::view::{after_caret, before_caret};
 use crate::{color, ExplorerView};
 
 type Theme = bb_ui::bb_theme::Theme;
@@ -24,39 +23,15 @@ pub(super) fn query_lines(
     }
     let Some(fields): Option<&FindFields> = quick.fields() else {
         let title: String = format!("{}: ", quick.title());
-        return div().child(line(&title, quick.split(), true, None, theme));
+        return line(&title, quick, Field::Text, (theme, cx));
     };
     div()
         .flex()
         .flex_col()
-        .child(line(
-            "Find in Files: ",
-            quick.split(),
-            fields.field == Field::Text,
-            None,
-            theme,
-        ))
+        .child(line("Find in Files: ", quick, Field::Text, (theme, cx)))
         .child(buttons(fields, theme, cx))
-        .child(
-            line(
-                "in: ",
-                split_at(&fields.in_text, fields.in_caret),
-                fields.field == Field::In,
-                Some("type to narrow the places below"),
-                theme,
-            )
-            .debug_selector(|| "quick-open-in".to_owned()),
-        )
-        .child(
-            line(
-                "files: ",
-                split_at(&fields.files, fields.files_caret),
-                fields.field == Field::Files,
-                Some("e.g. *.cs, !*.md, !Tests"),
-                theme,
-            )
-            .debug_selector(|| "quick-open-files".to_owned()),
-        )
+        .child(line("in: ", quick, Field::In, (theme, cx)))
+        .child(line("files: ", quick, Field::Files, (theme, cx)))
         .child(
             div()
                 .pt(px(2.0))
@@ -65,55 +40,48 @@ pub(super) fn query_lines(
         )
 }
 
-/// One field: its title, its text with the caret when keys go to it, and a
-/// dim hint while it is empty. Text wider than the box is cut, never drawn
-/// outside it, with the caret in sight (BB-BUG-113).
+/// One field: its title and its text box (BB-BUG-118).
 pub(super) fn line(
     title: &str,
-    (before, after): (&str, &str),
-    active: bool,
-    hint: Option<&'static str>,
-    theme: Theme,
+    quick: &QuickOpen,
+    field: Field,
+    (theme, cx): (Theme, &Context<ExplorerView>),
 ) -> gpui::Div {
-    let empty: bool = before.is_empty() && after.is_empty();
+    let fields: Option<&FindFields> = quick.fields();
+    let active: bool = fields.is_none_or(|f: &FindFields| f.field == field);
+    let (text, hint, pick): (&TextLine, &'static str, Pick) = match (field, fields) {
+        (Field::In, Some(f)) => (&f.in_text, "type to narrow the places below", pick_in),
+        (Field::Files, Some(f)) => (&f.files, "e.g. *.cs, !*.md, !Tests", pick_files),
+        _ => (&quick.query, "", pick_text),
+    };
+    let names: Names = Names {
+        text: match field {
+            Field::Text => "quick-open-text",
+            Field::In => "quick-open-in",
+            Field::Files => "quick-open-files",
+        },
+        caret: "quick-open-caret",
+        hint,
+    };
     div()
         .min_w(px(0.0))
         .py(px(2.0))
         .flex()
         .items_center()
         .child(div().flex_none().child(title.to_owned()))
-        .child(
-            before_caret(
-                div()
-                    .child(before.to_owned())
-                    .debug_selector(move || named(active, "typed")),
-            )
-            .debug_selector(move || named(active, "before")),
-        )
-        .when(active, |d: gpui::Div| {
-            d.child(
-                div()
-                    .flex_none()
-                    .w(px(2.0))
-                    .h(px(16.0))
-                    .bg(color(theme.text))
-                    .debug_selector(|| "quick-open-caret".to_owned()),
-            )
-        })
-        .child(after_caret(after.to_owned()).debug_selector(move || named(active, "after")))
-        .when_some(hint.filter(|_: &&str| empty), |d: gpui::Div, hint: &str| {
-            d.child(
-                div()
-                    .pl(px(8.0))
-                    .text_color(color(theme.text_dim))
-                    .child(hint),
-            )
-        })
+        .child(draw(text, names, active, pick, (theme, cx)))
 }
 
-/// The test name of a part of a line: plain only on the field keys go to.
-fn named(active: bool, part: &str) -> String {
-    format!("quick-open-{}{part}", if active { "" } else { "idle-" })
+fn pick_text(view: &mut ExplorerView) -> Option<&mut TextLine> {
+    Some(view.quick_open.as_mut()?.pick(Field::Text))
+}
+
+fn pick_in(view: &mut ExplorerView) -> Option<&mut TextLine> {
+    Some(view.quick_open.as_mut()?.pick(Field::In))
+}
+
+fn pick_files(view: &mut ExplorerView) -> Option<&mut TextLine> {
+    Some(view.quick_open.as_mut()?.pick(Field::Files))
 }
 
 /// Rider's scope buttons, then its toggles; the ones in use are filled.

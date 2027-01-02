@@ -113,7 +113,7 @@ fn reveal(view: &mut ExplorerView, window: &mut Window, cx: &mut Context<Explore
         return;
     };
     // A filter typed before could hide the row.
-    view.tests.filter.clear();
+    view.tests.filter = crate::quick_open::TextLine::default();
     view.tests.input = Input::None;
     if let Some(project) = view.tests.model.project_mut(&path) {
         project.expanded = true;

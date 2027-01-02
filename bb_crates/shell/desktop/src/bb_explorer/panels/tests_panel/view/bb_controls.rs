@@ -1,28 +1,57 @@
+use super::super::Input;
+use crate::quick_open::{draw, Names, TextLine};
 use crate::{color, ExplorerView};
 use bb_ui::bb_theme::Theme;
-use gpui::{div, prelude::*, px, Context, IntoElement, KeyDownEvent, Window};
+use gpui::{div, prelude::*, Context, IntoElement, KeyDownEvent, Window};
 
-pub(super) fn filter_query(view: &ExplorerView) -> impl IntoElement {
-    let caret: &str = if view.tests.input == super::super::Input::Filter {
-        "▌"
-    } else {
-        ""
+/// The filter's text box.
+pub(super) fn filter_query(view: &ExplorerView, cx: &Context<ExplorerView>) -> impl IntoElement {
+    let names: Names = Names {
+        text: "test-filter-text",
+        caret: "test-filter-caret",
+        hint: "",
     };
-    div()
-        .debug_selector(|| String::from("test-filter-text"))
-        .id("test-filter-scroll")
-        .min_w(px(0.0))
-        .overflow_x_scroll()
-        .track_scroll(&view.tests.filter_scroll)
-        .flex()
-        .whitespace_nowrap()
-        .child(div().flex_none().child(view.tests.filter.clone()))
-        .child(
-            div()
-                .flex_none()
-                .debug_selector(|| String::from("test-filter-caret"))
-                .child(caret),
-        )
+    let active: bool = view.tests.input == Input::Filter;
+    draw(
+        &view.tests.filter,
+        names,
+        active,
+        pick_filter,
+        (view.theme, cx),
+    )
+}
+
+/// The category's text box.
+pub(super) fn category_query(view: &ExplorerView, cx: &Context<ExplorerView>) -> impl IntoElement {
+    let names: Names = Names {
+        text: "test-category-text",
+        caret: "test-category-caret",
+        hint: "",
+    };
+    let active: bool = view.tests.input == Input::Category;
+    draw(
+        &view.tests.category,
+        names,
+        active,
+        pick_category,
+        (view.theme, cx),
+    )
+}
+
+fn pick_filter(view: &mut ExplorerView) -> Option<&mut TextLine> {
+    if view.tests.side != crate::tests_panel::Side::Tests {
+        return None;
+    }
+    view.tests.input = Input::Filter;
+    Some(&mut view.tests.filter)
+}
+
+fn pick_category(view: &mut ExplorerView) -> Option<&mut TextLine> {
+    if view.tests.side != crate::tests_panel::Side::Tests {
+        return None;
+    }
+    view.tests.input = Input::Category;
+    Some(&mut view.tests.category)
 }
 
 /// The filter's search icon: a click searches every project, as Enter does
@@ -66,17 +95,13 @@ pub(super) fn filter_key(
         return;
     }
     let pasted: Option<String> = pasted(event, cx);
-    let text: &mut String = if category {
+    let text: &mut TextLine = if category {
         &mut view.tests.category
     } else {
         &mut view.tests.filter
     };
     let mut find: bool = false;
     match event.keystroke.key.as_str() {
-        "backspace" if event.keystroke.modifiers.platform => text.clear(),
-        "backspace" => {
-            text.pop();
-        }
         "escape" => {
             view.tests.input = super::super::Input::None;
         }
@@ -89,17 +114,14 @@ pub(super) fn filter_key(
         }
         _ => {
             if let Some(line) = &pasted {
-                text.push_str(line);
+                text.insert(line);
                 find = !category;
-            } else if let Some(ch) = &event.keystroke.key_char {
-                text.push_str(ch);
+            } else {
+                text.press(&event.keystroke, cx);
             }
         }
     }
     cx.stop_propagation();
-    if !category {
-        view.tests.filter_scroll.scroll_to_item(1);
-    }
     if find {
         super::super::find::search(view, window, cx);
     }

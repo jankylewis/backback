@@ -3,6 +3,10 @@
 //! rows stay open across steps, by their path of names; the children are
 //! asked again at each stop, since the debugger's references end there.
 
+pub(super) mod bb_copy;
+#[cfg(test)]
+mod tests;
+
 use std::collections::{BTreeMap, BTreeSet};
 
 use bb_ui::bb_theme::Theme;
@@ -97,43 +101,55 @@ impl VarTree {
 pub(super) fn row(
     index: usize,
     row: Row,
+    picked: bool,
     theme: Theme,
     cx: &mut Context<ExplorerView>,
 ) -> AnyElement {
-    let twisty: &str = match (row.var.reference > 0, row.open) {
+    let twisty: &'static str = match (row.var.reference > 0, row.open) {
         (false, _) => " ",
         (true, false) => "▸",
         (true, true) => "▾",
     };
     let indent: f32 = INDENT * f32::from(u16::try_from(row.depth).unwrap_or(u16::MAX));
     let path: String = row.path.clone();
-    super::wide_row()
+    let parent: bool = row.var.reference > 0;
+    let copied: (String, Var) = (row.path.clone(), row.var.clone());
+    let line: gpui::Stateful<gpui::Div> = super::wide_row()
         .id(("debug-var", index))
         .debug_selector(move || format!("debug-var-{}", row.path))
         .gap_1()
         .pl(px(indent))
-        .when(row.var.reference > 0, |el: gpui::Stateful<gpui::Div>| {
+        .when(picked, |el: gpui::Stateful<gpui::Div>| {
+            el.bg(color(theme.selection))
+        })
+        .when(parent, |el: gpui::Stateful<gpui::Div>| {
             el.cursor_pointer()
                 .hover(|style: gpui::StyleRefinement| style.bg(color(theme.overlay)))
-                .on_click(cx.listener(
-                    move |view: &mut ExplorerView,
-                          _: &ClickEvent,
-                          _: &mut Window,
-                          cx: &mut Context<ExplorerView>| {
-                        view.debug.tree.toggle(&path);
-                        super::super::inspect::ask_children(view);
-                        cx.notify();
-                    },
-                ))
         })
-        .child(
-            div()
-                .w(px(10.0))
-                .text_color(color(theme.text_dim))
-                .child(twisty),
-        )
-        .child(row.var.name)
-        .child(div().text_color(color(theme.text_dim)).child("="))
-        .child(div().text_color(color(theme.string)).child(row.var.value))
-        .into_any_element()
+        .on_click(cx.listener(
+            move |view: &mut ExplorerView,
+                  _: &ClickEvent,
+                  window: &mut Window,
+                  cx: &mut Context<ExplorerView>| {
+                bb_copy::pick(view, &path, window, cx);
+                if parent {
+                    view.debug.tree.toggle(&path);
+                    super::super::inspect::ask_children(view);
+                }
+                cx.notify();
+            },
+        ))
+        .children(parts(twisty, row.var, theme));
+    bb_copy::on_right_click(line, copied, cx).into_any_element()
+}
+
+/// The twisty, the name, `=` and the value.
+fn parts(twisty: &'static str, var: Var, theme: Theme) -> [gpui::Div; 4] {
+    let dim: gpui::Rgba = color(theme.text_dim);
+    [
+        div().w(px(10.0)).text_color(dim).child(twisty),
+        div().child(var.name),
+        div().text_color(dim).child("="),
+        div().text_color(color(theme.string)).child(var.value),
+    ]
 }

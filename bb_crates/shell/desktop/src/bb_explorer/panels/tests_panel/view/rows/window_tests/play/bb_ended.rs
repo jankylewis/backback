@@ -115,7 +115,7 @@ fn begun(view: &Entity<ExplorerView>, vcx: &mut VisualTestContext, project: &std
         |v: &mut ExplorerView, cx: &mut gpui::Context<ExplorerView>| {
             v.tests.model.merge(project, super::super::listing(&names));
             v.tests.opened.clear();
-            v.tests.filter = String::from("nothing like it");
+            v.tests.filter = String::from("nothing like it").into();
             v.tests.side = crate::tests_panel::Side::Files;
             let one: bb_testkit::Selection = bb_testkit::Selection {
                 specs: vec![Fqn::new(LAST).unwrap()],

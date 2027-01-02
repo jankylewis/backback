@@ -62,17 +62,15 @@ fn a_long_query_stays_in_its_box_with_the_caret_in_sight(cx: &mut TestAppContext
         for keys in ["end", "left left left", "home", "right right right"] {
             vcx.simulate_keystrokes(keys);
             vcx.run_until_parked();
-            for part in ["quick-open-before", "quick-open-caret", "quick-open-after"] {
+            for part in ["quick-open-text", "quick-open-caret"] {
                 assert!(
                     inside(vcx, part, "quick-open-query"),
                     "{name}: {part} left the box after {keys}"
                 );
             }
-            let typed: gpui::Bounds<gpui::Pixels> = vcx.debug_bounds("quick-open-typed").unwrap();
-            let caret: gpui::Bounds<gpui::Pixels> = vcx.debug_bounds("quick-open-caret").unwrap();
             assert!(
-                (typed.right() - caret.left()).abs() <= gpui::px(1.0),
-                "{name}: the text beside the caret is hidden after {keys}: {typed:?} {caret:?}"
+                inside(vcx, "quick-open-caret", "quick-open-text"),
+                "{name}: the caret left the text after {keys}"
             );
         }
         if name.ends_with("FindInFile") {

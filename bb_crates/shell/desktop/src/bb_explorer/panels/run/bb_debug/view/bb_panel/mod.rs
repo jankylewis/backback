@@ -16,6 +16,7 @@ pub(crate) mod stale;
 mod tests;
 mod ticks;
 
+pub(crate) use bb_vars::bb_copy::{keep_keys, VarCopy};
 pub(crate) use bb_vars::VarTree;
 
 use super::notes::select_frame;
@@ -225,15 +226,14 @@ fn variables(
     cx: &mut Context<ExplorerView>,
 ) -> gpui::Div {
     let mut rows: Vec<AnyElement> = stale::notice_row(view, theme).into_iter().collect();
-    rows.extend(
-        view.debug
-            .tree
-            .rows(vars)
-            .into_iter()
-            .enumerate()
-            .map(|(index, row): (usize, bb_vars::Row)| bb_vars::row(index, row, theme, cx)),
-    );
-    column(view, ("VARIABLES", PanelBar::Vars), rows, cx)
+    rows.extend(view.debug.tree.rows(vars).into_iter().enumerate().map(
+        |(index, row): (usize, bb_vars::Row)| {
+            let picked: bool = view.debug.copy.lights(&row.path);
+            bb_vars::row(index, row, picked, theme, cx)
+        },
+    ));
+    let column: gpui::Div = column(view, ("VARIABLES", PanelBar::Vars), rows, cx);
+    bb_vars::bb_copy::column(view, column, cx)
 }
 
 /// The exception paused on, above the stack, in the error colour.

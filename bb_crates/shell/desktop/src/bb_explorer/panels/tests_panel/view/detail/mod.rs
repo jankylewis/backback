@@ -15,7 +15,7 @@ use gpui::{div, prelude::*, px, uniform_list, AnyElement, Context, FocusHandle, 
 
 use crate::tests_panel::TestsState;
 use crate::{color, ExplorerView};
-use bb_select::OutputPane;
+use bb_select::{bar, OutputPane};
 pub(super) use list::{label, open_rows};
 
 /// Whether the pane shows the run's output: Output is open, and the run
@@ -71,7 +71,13 @@ pub(crate) fn output_pane(
     view.tests.pane = pane;
     if !shown {
         // The keys never stay with a pane that is gone.
-        if focus.is_focused(window) {
+        let finding: bool = view
+            .tests
+            .pane
+            .find_focus
+            .as_ref()
+            .is_some_and(|find: &FocusHandle| find.is_focused(window));
+        if finding || focus.is_focused(window) {
             window.focus(&view.editor_focus, cx);
         }
         return None;
@@ -84,17 +90,19 @@ fn framed(view: &ExplorerView, focus: &FocusHandle, cx: &mut Context<ExplorerVie
     let theme: Theme = view.theme;
     div()
         .debug_selector(|| String::from("output-pane"))
+        .on_action(cx.listener(bar::open))
         .size_full()
         .flex()
         .flex_col()
         .bg(color(theme.surface))
         .text_color(color(theme.text))
         .child(crate::intel::view::strips::grip(
-            title(view, theme, cx),
+            bar::title(view, theme, cx),
             bb_ui::Pane::Output,
             &name(view),
             theme,
         ))
+        .children(bar::bar(view, theme, cx))
         .child(text_box(view, focus, cx).flex_1().min_h(px(0.0)))
         .into_any_element()
 }
@@ -174,50 +182,6 @@ fn name(view: &ExplorerView) -> String {
         (Some(result), false) => format!("{} output", result.fqn.parts().spec),
         _ => String::from("Test output"),
     }
-}
-
-/// The title row: what it shows, Open in tab, and Hide.
-fn title(view: &ExplorerView, theme: Theme, cx: &mut Context<ExplorerView>) -> gpui::Div {
-    let open: gpui::Stateful<gpui::Div> = title_link("test-detail-open-tab", "Open in tab", theme)
-        .on_click(cx.listener(
-            |view: &mut ExplorerView,
-             _: &gpui::ClickEvent,
-             _: &mut Window,
-             cx: &mut Context<ExplorerView>| {
-                open_in_tab(view);
-                cx.notify();
-            },
-        ));
-    let hide: gpui::Stateful<gpui::Div> = title_link("output-hide", "Hide", theme).on_click(
-        |_: &gpui::ClickEvent, _: &mut Window, cx: &mut gpui::App| {
-            crate::settings::update_with(cx, |t: &mut Typography| t.shown.output = false);
-        },
-    );
-    crate::intel::view::one_line(crate::intel::view::TITLE_PX)
-        .gap_4()
-        .px_2()
-        .child(
-            div()
-                .flex_1()
-                .min_w(px(0.0))
-                .overflow_hidden()
-                .whitespace_nowrap()
-                .text_color(color(theme.text_dim))
-                .child(name(view)),
-        )
-        .child(open)
-        .child(hide)
-}
-
-fn title_link(id: &'static str, label: &'static str, theme: Theme) -> gpui::Stateful<gpui::Div> {
-    div()
-        .id(id)
-        .debug_selector(move || String::from(id))
-        .flex_none()
-        .text_color(color(theme.accent))
-        .cursor_pointer()
-        .hover(|el: gpui::StyleRefinement| el.underline())
-        .child(label)
 }
 
 /// TESTS > Output: the run's output or the picked test's result; a pane

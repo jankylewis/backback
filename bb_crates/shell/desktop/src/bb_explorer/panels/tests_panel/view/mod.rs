@@ -80,7 +80,7 @@ fn filter(view: &ExplorerView, theme: Theme, cx: &mut Context<ExplorerView>) -> 
         .overflow_hidden()
         .bg(color(theme.overlay))
         .child(div().flex_none().child("Filter:"))
-        .child(controls::filter_query(view))
+        .child(controls::filter_query(view, cx))
         .children(super::find::hint(view).map(|text: &str| {
             // BB-BUG-104: the hint gives up its room first, never the text.
             div()
@@ -99,7 +99,6 @@ fn filter(view: &ExplorerView, theme: Theme, cx: &mut Context<ExplorerView>) -> 
              window: &mut Window,
              cx: &mut Context<ExplorerView>| {
                 view.tests.input = super::Input::Filter;
-                view.tests.filter_scroll.scroll_to_item(1);
                 window.focus(&view.focus, cx);
                 cx.notify();
             },
@@ -216,11 +215,7 @@ fn toolbar_extra(
                 detail::toggle_output(view, cx);
             },
         ))
-        .child(if view.tests.input == super::Input::Category {
-            format!("{}▌", view.tests.category)
-        } else {
-            view.tests.category.clone()
-        })
+        .child(controls::category_query(view, cx))
 }
 
 pub(super) fn button(

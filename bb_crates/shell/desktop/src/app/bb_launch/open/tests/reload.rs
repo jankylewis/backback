@@ -40,7 +40,7 @@ fn a_branch_switch_restarts_roslyn_and_lists_the_tests_again(cx: &mut TestAppCon
         |v: &mut ExplorerView, _: &mut gpui::Context<ExplorerView>| {
             v.git_head = crate::editor::head_state(&v.root);
             v.tests.scan = crate::tests_panel::Scan::Done;
-            v.tests.filter = String::from("Login");
+            v.tests.filter = String::from("Login").into();
         },
     );
     follow(&rig, vcx);
@@ -67,7 +67,7 @@ fn a_branch_switch_restarts_roslyn_and_lists_the_tests_again(cx: &mut TestAppCon
         "a late event of the old server is dropped"
     );
     let kept: String = rig.view.read_with(vcx, |v: &ExplorerView, _: &gpui::App| {
-        v.tests.filter.clone()
+        v.tests.filter.to_string()
     });
     assert_eq!(kept, "Login");
 }

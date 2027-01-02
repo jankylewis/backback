@@ -63,7 +63,8 @@ pub(crate) fn handle_key(
     window: &mut Window,
     cx: &mut Context<ExplorerView>,
 ) {
-    if super::bb_tabs::tab::untitled::save_key(view, event, window, cx) || intercepted(view, event)
+    if super::bb_tabs::tab::untitled::save_key(view, event, window, cx)
+        || intercepted(view, event, cx)
     {
         cx.stop_propagation();
         cx.notify();
@@ -156,15 +157,17 @@ fn mark(view: &ExplorerView) -> Option<Mark> {
 
 /// Intel popups and commands take the key first; then a refused edit or
 /// save stops it with a status line.
-fn intercepted(view: &mut ExplorerView, event: &KeyDownEvent) -> bool {
-    if crate::intel::glue::bb_keys::key(view, event) {
+fn intercepted(
+    view: &mut ExplorerView,
+    event: &KeyDownEvent,
+    cx: &mut Context<ExplorerView>,
+) -> bool {
+    if crate::intel::glue::bb_keys::key(view, event, cx) {
         return true;
     }
-    let Some(why): Option<String> = refused(view, event) else {
-        return false;
-    };
-    view.report(&why);
-    true
+    refused(view, event)
+        .map(|why: String| view.report(&why))
+        .is_some()
 }
 
 /// Why the key must not run here, if it changes text in a read-only tab or

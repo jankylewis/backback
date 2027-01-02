@@ -2,7 +2,9 @@
 //! theme's `selection`, and stack frames as links (BBEOD18).
 
 use bb_ui::bb_theme::Theme;
-use gpui::{div, prelude::*, px, AnyElement, Context, StyledText, Window};
+use std::ops::Range;
+
+use gpui::{div, prelude::*, px, AnyElement, Context, HighlightStyle, StyledText, Window};
 
 use super::bb_select::OutputPane;
 use super::mouse::PAD_PX;
@@ -41,15 +43,44 @@ pub(super) fn row(
 fn text(pane: &OutputPane, at: &Row, theme: Theme) -> StyledText {
     let whole: String = pane.row_text(at);
     let shown: &str = crate::editor::rendered(&whole).0;
-    let marked: Option<(std::ops::Range<usize>, gpui::HighlightStyle)> =
-        pane.selected_in(at).map(|(from, to): (usize, usize)| {
-            let style: gpui::HighlightStyle = gpui::HighlightStyle {
-                background_color: Some(color(theme.selection).into()),
-                ..Default::default()
-            };
-            (byte_of(shown, from)..byte_of(shown, to), style)
-        });
+    let mut match_back: gpui::Rgba = color(theme.accent);
+    match_back.a = 0.35;
+    let selected: Option<(usize, usize)> = pane.selected_in(at);
+    // The matches of Find, cut where the selection is.
+    let (from, to): (usize, usize) = selected.unwrap_or((usize::MAX, usize::MAX));
+    let mut marked: Vec<(Range<usize>, HighlightStyle)> = pane
+        .found_in(at)
+        .into_iter()
+        .flat_map(|(start, end): (usize, usize)| [(start, end.min(from)), (start.max(to), end)])
+        .filter(|(start, end): &(usize, usize)| start < end)
+        .map(|part: (usize, usize)| mark(shown, part, match_back))
+        .chain(selected.map(|part: (usize, usize)| {
+            let (range, mut style): (Range<usize>, HighlightStyle) =
+                mark(shown, part, color(theme.selection));
+            // While Find is open it is the match Find stands on.
+            if pane.find.is_some() {
+                style.background_color = Some(color(theme.text).into());
+                style.color = Some(color(theme.bg).into());
+            }
+            (range, style)
+        }))
+        .collect();
+
+    marked.sort_by_key(|(range, _): &(Range<usize>, HighlightStyle)| range.start);
     StyledText::new(shown.to_owned()).with_highlights(marked)
+}
+
+/// The columns `from..to` of `text` on `back`.
+fn mark(
+    text: &str,
+    (from, to): (usize, usize),
+    back: gpui::Rgba,
+) -> (Range<usize>, HighlightStyle) {
+    let style: HighlightStyle = HighlightStyle {
+        background_color: Some(back.into()),
+        ..Default::default()
+    };
+    (byte_of(text, from)..byte_of(text, to), style)
 }
 
 /// The byte where char `column` of `text` starts; its end past the last.

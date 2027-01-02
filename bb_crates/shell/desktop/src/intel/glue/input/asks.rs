@@ -144,8 +144,7 @@ pub(crate) fn rename_start(view: &mut ExplorerView) {
     view.intel.rename_input = Some(RenameInput {
         path,
         at,
-        text: name,
-        fresh: true,
+        text: crate::quick_open::TextLine::selected(name),
     });
 }
 
@@ -158,8 +157,13 @@ pub(crate) fn rename_submit(view: &mut ExplorerView) {
         return;
     }
     let anchor: CharIdx = view.tabs.active().map_or(CharIdx::new(0), Document::cursor);
-    view.intel.rename_asked = Some(input.text.clone());
-    ask(view, input.path, Ask::Rename(input.at, input.text), anchor);
+    view.intel.rename_asked = Some(input.text.to_string());
+    ask(
+        view,
+        input.path,
+        Ask::Rename(input.at, input.text.to_string()),
+        anchor,
+    );
 }
 
 /// The mouse moved over `at` in the active tab: ask for hover once it rests.

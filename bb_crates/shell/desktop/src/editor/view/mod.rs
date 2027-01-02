@@ -12,7 +12,7 @@ use super::Tabs;
 use crate::intel::view::marks::{line_marks, Mark};
 use crate::{color, ExplorerView};
 use bb_line::{line_row, styled_part, LineRow, TestGutter};
-pub(crate) use bb_line::{rendered, Columns};
+pub(crate) use bb_line::{rendered, Columns, CARET_W};
 pub(crate) use chrome::bb_scrollbar;
 use chrome::edges::status;
 pub(crate) use chrome::edges::{current_branch, head_state, title_bar, TitleDrag};
@@ -151,7 +151,7 @@ pub(super) fn editor_line(
         crate::intel::view::bb_popups::at_cursor(
             &view.intel,
             fonts.gutter_width() + x - scroll_x,
-            view.theme,
+            (view.theme, cx),
         )
     });
     let row: LineRow = LineRow {

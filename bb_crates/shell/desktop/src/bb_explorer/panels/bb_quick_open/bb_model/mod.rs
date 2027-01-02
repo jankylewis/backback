@@ -10,7 +10,7 @@ mod tests;
 
 use std::path::{Path, PathBuf};
 
-pub(crate) use bb_line::split_at;
+pub(crate) use bb_line::{draw, Names, Pick, TextLine};
 use find::bb_rank as rank;
 pub(crate) use find::FileFind;
 pub(crate) use places::{Field, FindAsk, FindFields, Scope, Toggle};
@@ -39,9 +39,7 @@ struct Item {
 }
 
 pub(crate) struct QuickOpen {
-    pub(crate) query: String,
-    /// The caret in `query`: a byte offset on a char boundary.
-    pub(crate) caret: usize,
+    pub(crate) query: TextLine,
     pub(crate) selected: usize,
     /// `Some` for Go to File (labels are paths under it), `None` for symbols.
     root: Option<PathBuf>,
@@ -77,8 +75,7 @@ impl QuickOpen {
     /// An empty box: no list, no title of its own.
     fn blank() -> QuickOpen {
         QuickOpen {
-            query: String::new(),
-            caret: 0,
+            query: TextLine::default(),
             selected: 0,
             root: None,
             items: Vec::new(),
@@ -135,8 +132,7 @@ impl QuickOpen {
     /// A name box for `ask`, holding `typed` (a rename starts with the name).
     pub(crate) fn name_box(ask: crate::files::NameAsk, typed: String) -> QuickOpen {
         QuickOpen {
-            caret: typed.len(),
-            query: typed,
+            query: TextLine::from(typed),
             name: Some(ask),
             ..QuickOpen::blank()
         }
@@ -148,7 +144,7 @@ impl QuickOpen {
         format!(
             "bb_quick_state title={:?} query={:?} items={} matches={} loading={}",
             self.title(),
-            self.query,
+            &*self.query,
             self.items.len(),
             self.matches().len(),
             self.loading

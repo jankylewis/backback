@@ -122,12 +122,7 @@ fn key(
     let Some(quick): Option<&mut QuickOpen> = view.quick_open.as_mut() else {
         return;
     };
-    // BB-BUG-057: Cmd+V pastes the clipboard's text at the caret.
-    let paste: Option<String> = (key == "v" && event.keystroke.modifiers.platform)
-        .then(|| cx.read_from_clipboard())
-        .flatten()
-        .and_then(|item: gpui::ClipboardItem| item.text());
-    quick.press(&event.keystroke, paste);
+    quick.press(&event.keystroke, cx);
     cx.notify();
 }
 

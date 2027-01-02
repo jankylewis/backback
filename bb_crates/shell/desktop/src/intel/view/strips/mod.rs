@@ -61,7 +61,10 @@ fn content(
     cx: &mut Context<ExplorerView>,
 ) -> Option<AnyElement> {
     match pane {
-        Pane::Results => super::panels::bottom(view, cx),
+        Pane::Results => {
+            crate::run::bb_debug::view::keep_keys(view, window, cx);
+            super::panels::bottom(view, cx)
+        }
         Pane::Terminal => crate::terminal::panel(view, window, cx),
         Pane::Output => crate::tests_panel::output_pane(view, window, cx),
         Pane::Explorer => crate::navigation::side_panel(view, window, cx),

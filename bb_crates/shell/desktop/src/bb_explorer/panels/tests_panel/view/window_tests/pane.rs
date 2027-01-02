@@ -141,7 +141,7 @@ fn long_lines_wrap_with_word_wrap_on_and_copy_whole(cx: &mut TestAppContext) {
     assert_eq!(selected(&view, vcx), Some(long));
 }
 
-fn show(view: &Entity<ExplorerView>, vcx: &mut VisualTestContext, text: String) {
+pub(super) fn show(view: &Entity<ExplorerView>, vcx: &mut VisualTestContext, text: String) {
     view.update(
         vcx,
         |v: &mut ExplorerView, cx: &mut gpui::Context<ExplorerView>| {

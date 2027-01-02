@@ -96,7 +96,7 @@ fn query(rig: &Rig, vcx: &mut gpui::VisualTestContext) -> (String, usize) {
     rig.view
         .read_with(vcx, |v: &crate::ExplorerView, _: &gpui::App| {
             let quick: &super::QuickOpen = v.quick_open.as_ref().unwrap();
-            (quick.query.clone(), quick.caret)
+            (quick.query.to_string(), quick.query.caret())
         })
 }
 
@@ -138,7 +138,10 @@ fn tab_moves_between_the_find_fields_in_the_window(cx: &mut gpui::TestAppContext
         rig.view
             .read_with(vcx, |v: &crate::ExplorerView, _: &gpui::App| {
                 let quick: &QuickOpen = v.quick_open.as_ref().unwrap();
-                (quick.query.clone(), quick.fields().unwrap().in_text.clone())
+                (
+                    quick.query.to_string(),
+                    quick.fields().unwrap().in_text.to_string(),
+                )
             });
     assert_eq!((text.as_str(), place.as_str()), ("nx", "c"));
     assert!(

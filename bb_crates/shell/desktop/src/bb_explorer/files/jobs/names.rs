@@ -1,5 +1,4 @@
-//! The Explorer's name search (BB-FEAT-123): Enter or ⌕ searches file and
-//! folder names, never typing (headmate 2026-12-16); Esc gives the tree back.
+//! The Explorer's name search (BB-FEAT-123): Enter or ⌕ searches, never typing.
 
 use std::path::PathBuf;
 
@@ -9,6 +8,7 @@ use gpui::{
     WeakEntity, Window,
 };
 
+use crate::quick_open::{draw, Names, TextLine};
 use crate::{color, ExplorerView};
 
 /// The most names one search shows.
@@ -18,7 +18,7 @@ const CAP: usize = 500;
 #[derive(Debug, Default)]
 pub(crate) struct NameSearch {
     /// The filter text.
-    pub(crate) text: String,
+    pub(crate) text: TextLine,
     /// Keys go to the filter.
     pub(crate) typing: bool,
     /// The text searched last; none when the tree is whole.
@@ -90,7 +90,7 @@ fn show(view: &mut ExplorerView, round: u64, found: &[PathBuf], cx: &mut Context
 pub(crate) fn clear(view: &mut ExplorerView, cx: &mut Context<ExplorerView>) {
     let search: &mut NameSearch = &mut view.name_search;
     search.round = search.round.wrapping_add(1);
-    search.text.clear();
+    search.text = TextLine::default();
     search.searched = None;
     search.finding = false;
     search.said = None;
@@ -126,24 +126,19 @@ pub(crate) fn key(
             search(view, window, cx);
         }
         "backspace" if mods.platform => clear(view, cx),
-        "backspace" => {
-            view.name_search.text.pop();
-        }
         "v" if mods.platform => {
             let pasted: Option<String> = cx
                 .read_from_clipboard()
                 .and_then(|item: gpui::ClipboardItem| item.text())
                 .and_then(|text: String| text.lines().next().map(|l: &str| l.trim().to_owned()));
             if let Some(line) = pasted {
-                view.name_search.text.push_str(&line);
+                view.name_search.text.insert(&line);
                 search(view, window, cx);
             }
         }
-        _ if mods.platform || mods.control => return,
+        _ if mods.control => return,
         _ => {
-            if let Some(ch) = &event.keystroke.key_char {
-                view.name_search.text.push_str(ch);
-            }
+            view.name_search.text.press(&event.keystroke, cx);
         }
     }
     cx.stop_propagation();
@@ -156,7 +151,11 @@ pub(crate) fn row(view: &ExplorerView, cx: &mut Context<ExplorerView>) -> AnyEle
     let search: &NameSearch = &view.name_search;
     let text: &str = search.text.trim();
     let hint: Option<&'static str> = hint(search);
-    let caret: &str = if search.typing { "▌" } else { "" };
+    let names: Names = Names {
+        text: "explorer-filter-text",
+        caret: "explorer-filter-caret",
+        hint: "",
+    };
     div()
         .id("explorer-filter")
         .debug_selector(|| String::from("explorer-filter"))
@@ -169,14 +168,7 @@ pub(crate) fn row(view: &ExplorerView, cx: &mut Context<ExplorerView>) -> AnyEle
         .bg(color(theme.overlay))
         .text_color(color(theme.text))
         .child(div().flex_none().child("Filter:"))
-        .child(
-            div()
-                .debug_selector(|| String::from("explorer-filter-text"))
-                .min_w(px(0.0))
-                .overflow_hidden()
-                .whitespace_nowrap()
-                .child(format!("{}{caret}", search.text)),
-        )
+        .child(draw(&search.text, names, search.typing, pick, (theme, cx)))
         .children(hint.map(|hint: &'static str| {
             div()
                 .debug_selector(|| String::from("explorer-filter-hint"))
@@ -199,6 +191,14 @@ pub(crate) fn row(view: &ExplorerView, cx: &mut Context<ExplorerView>) -> AnyEle
             },
         ))
         .into_any_element()
+}
+
+fn pick(view: &mut ExplorerView) -> Option<&mut TextLine> {
+    if view.tests.side != crate::tests_panel::Side::Files {
+        return None;
+    }
+    view.name_search.typing = true;
+    Some(&mut view.name_search.text)
 }
 
 /// What Enter would do, or that the folders are being read.
