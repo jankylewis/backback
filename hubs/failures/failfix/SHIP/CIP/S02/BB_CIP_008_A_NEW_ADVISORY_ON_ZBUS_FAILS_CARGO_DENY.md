@@ -24,3 +24,8 @@ CI on the pushed head must show the dependency audit green before this is FIXED.
 
 Ignoring the advisory in `deny.toml` because macOS never builds `zbus`: the
 fixed version exists.
+
+## Second time
+
+Branch `fix/find-box-overflow`, RUSTSEC-2026-0752: the same command, 5.19.2 to
+5.19.3; the other lines it moved were put back; the macOS list stays the same.
