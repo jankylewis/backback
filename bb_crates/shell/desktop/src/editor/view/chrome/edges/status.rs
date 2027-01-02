@@ -30,7 +30,7 @@ fn commit_in(plist: &str) -> Option<String> {
 /// The foot of the editor: the latest open or save error on the left, the
 /// C# server's load state and the build on the right.
 pub(crate) fn status_bar(
-    status: Option<&str>,
+    (run, status): (Option<gpui::AnyElement>, Option<&str>),
     intel: &str,
     stopped: bool,
     theme: Theme,
@@ -44,6 +44,7 @@ pub(crate) fn status_bar(
         .justify_between()
         .bg(color(theme.overlay))
         .text_color(color(theme.text))
+        .children(run)
         .child(
             crate::intel::view::one_line(24.0)
                 .flex_1()

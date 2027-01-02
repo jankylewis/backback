@@ -7,7 +7,7 @@ use crate::{color, ExplorerView};
 mod controls;
 mod rows;
 use rows::{any_running, project_row};
-pub(crate) use rows::{open_spec, test_menu, TestMenu};
+pub(crate) use rows::{open_spec, select_spec, test_menu, TestMenu};
 mod detail;
 use controls::filter_key;
 pub(crate) use controls::side_tabs;
@@ -59,7 +59,9 @@ fn project_rows(
             rows.push(rows::stale_row(path.clone(), theme, cx));
         }
         if project.expanded {
+            let first: usize = rows.len();
             rows.extend(open_rows(view, (path, project), theme, cx));
+            rows::reveal_picked(view, first);
         }
     }
     rows

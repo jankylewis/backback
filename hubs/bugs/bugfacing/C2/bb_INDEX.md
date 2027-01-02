@@ -69,3 +69,4 @@ Cabinet of drawers D5 to D8; the hub-level `bb_INDEX.md` has the full table.
 | BB-BUG-114 | A hover in an async lambda showed the type, not the value | FIXED | closure class taken for `this` | yes | `D8/S29/BB_BUG_114_A_HOVER_IN_AN_ASYNC_LAMBDA_SHOWED_THE_TYPE_NOT_THE_VALUE.md` |
 | BB-BUG-115 | Debug covered the results of Find Usages | FIXED | Debug drawn before every result | yes | `D8/S29/BB_BUG_115_DEBUG_COVERED_THE_RESULTS_OF_FIND_USAGES.md` |
 | BB-BUG-116 | The Find box text was black on a dark theme | FIXED | no text colour on the window root | yes | `D8/S29/BB_BUG_116_THE_FIND_BOX_TEXT_WAS_BLACK_ON_A_DARK_THEME.md` |
+| BB-BUG-117 | A run from the editor ended with no sign of its result | FIXED | result drawn in TESTS and the output pane only | yes | `D8/S30/BB_BUG_117_A_RUN_FROM_THE_EDITOR_ENDED_WITH_NO_SIGN_OF_ITS_RESULT.md` |

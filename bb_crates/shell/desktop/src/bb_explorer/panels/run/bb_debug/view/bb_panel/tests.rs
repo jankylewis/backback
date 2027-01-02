@@ -210,4 +210,5 @@ fn a_debugged_tests_results_mark_its_row_after_the_session_ends(cx: &mut TestApp
         v.tests.model.outcome(&project, name)
     });
     assert_eq!(outcome, Some(Outcome::Failed), "red, as after a run");
+    assert!(vcx.debug_bounds("run-result").is_some(), "BB-BUG-117");
 }

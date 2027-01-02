@@ -26,9 +26,7 @@ pub(crate) fn apply(
 ) {
     // It comes after the session ended (BB-BUG-066).
     if let Note::TestResults { project, results } = note {
-        for result in results {
-            view.tests.model.record(&project, result);
-        }
+        crate::tests_panel::ended::debugged(view, &project, results);
         return;
     }
     let Some(live): Option<&mut Live> = view.debug.live.as_mut() else {

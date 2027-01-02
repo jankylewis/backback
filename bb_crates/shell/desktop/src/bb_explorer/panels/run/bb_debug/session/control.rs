@@ -113,6 +113,7 @@ fn begin(
         exceptions: view.debug.exceptions.filters(),
     });
     view.intel.front = crate::intel::model::popups::Front::Debug;
+    view.tests.live.last = None;
     view.debug.started = Some(std::time::SystemTime::now());
     view.debug.live = Some(Live {
         commands,

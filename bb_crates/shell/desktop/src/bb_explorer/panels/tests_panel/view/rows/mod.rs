@@ -12,7 +12,7 @@ mod menu;
 mod spec;
 pub(super) use groups::{building_row, stale_row};
 pub(crate) use menu::{menu as test_menu, TestMenu};
-pub(crate) use spec::open_spec;
+pub(crate) use spec::{open_spec, select_spec};
 #[cfg(test)]
 mod window_tests;
 
@@ -108,15 +108,33 @@ pub(super) fn spec_rows(
             continue;
         }
         let run: menu::Run = menu::Run::of(view, is_running(view, path, fqn), fqn);
-        rows.push(spec::spec_row(
+        let picked: bool = (view.tests.selected.as_ref())
+            .is_some_and(|(p, f): &(PathBuf, Fqn)| p == path && f == fqn);
+        if picked {
+            view.tests.live.picked_at.set(Some(rows.len()));
+        }
+        let row: AnyElement = spec::spec_row(
             path.to_path_buf(),
             fqn.clone(),
             (result.as_ref(), run, view.tests.live.seconds()),
             theme,
             cx,
-        ));
+        );
+        let lit: gpui::Div = div().when(picked, |d: gpui::Div| d.bg(crate::color(theme.overlay)));
+        rows.push(lit.child(row).into_any_element());
     }
     rows
+}
+
+/// A revealed test scrolls into sight; its project's rows start at `first`.
+pub(super) fn reveal_picked(view: &ExplorerView, first: usize) {
+    let live: &crate::tests_panel::actions::Live = &view.tests.live;
+    if let Some(at) = live.picked_at.take().filter(|_: &usize| live.reveal.take()) {
+        // To the top, under its two heads: the output pane may open in the
+        // same frame, and the list's old height would leave it out of sight.
+        let row: usize = first.saturating_add(at).saturating_sub(2);
+        view.tests.rows_scroll.scroll_to_top_of_item(row);
+    }
 }
 
 /// Push the heads `fqn` opens; whether its own row shows (no folded head).

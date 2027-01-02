@@ -176,7 +176,13 @@ pub(crate) fn open_spec(
     open_source(path, fqn, window, cx);
 }
 
-fn select_spec(view: &mut ExplorerView, path: &Path, fqn: &Fqn, cx: &mut Context<ExplorerView>) {
+/// Pick `fqn` in TESTS: its row is lit and its result is the output pane's.
+pub(crate) fn select_spec(
+    view: &mut ExplorerView,
+    path: &Path,
+    fqn: &Fqn,
+    cx: &mut Context<ExplorerView>,
+) {
     view.tests.selected = Some((path.to_path_buf(), fqn.clone()));
     view.tests.detail = view
         .tests

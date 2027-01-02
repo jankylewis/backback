@@ -7,8 +7,8 @@ pub(crate) use backend::{debug_host, DEBUG_TRX};
 mod runner;
 mod scan;
 #[cfg(test)]
-pub(crate) use runner::live;
-pub(crate) use runner::live::Live;
+pub(crate) use runner::{apply_reports, live};
+pub(crate) use runner::{ended, live::Live, said};
 pub(crate) use runner::{run_category, run_class, run_failed, run_project, run_spec, stop};
 pub(crate) use scan::build::seconds as build_seconds;
 #[cfg(test)]

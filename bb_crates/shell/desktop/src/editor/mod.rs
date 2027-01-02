@@ -75,14 +75,20 @@ pub(crate) fn foot(
 ) -> impl gpui::IntoElement {
     let stopped: bool = view.intel.status == crate::intel::model::LoadStatus::Stopped;
     let pane: bool = crate::settings::typography(cx).shown.output;
-    status_bar(said(view, pane), status, stopped, view.theme, cx)
+    let run: Option<gpui::AnyElement> = crate::tests_panel::said::line(view, cx);
+    status_bar((run, said(view, pane)), status, stopped, view.theme, cx)
 }
 
 /// What the status bar says: the window's last word, else, with the output
 /// pane off, what TESTS would say there (BB-FEAT-128).
 pub(crate) fn said(view: &crate::ExplorerView, pane: bool) -> Option<&str> {
     let tests: Option<&str> = view.tests.message.as_deref();
-    view.status.as_deref().or(tests.filter(|_: &&str| !pane))
+    // Not twice: the run's own part says its error (BB-BUG-117).
+    let told: &str = (view.tests.live.last.as_ref())
+        .map_or("", |l: &crate::tests_panel::ended::Ended| l.why.as_str());
+    view.status
+        .as_deref()
+        .or(tests.filter(|text: &&str| !pane && (told.is_empty() || !text.contains(told))))
 }
 
 /// How often open files are checked against the disk (BB-BUG-035).
