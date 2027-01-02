@@ -122,7 +122,7 @@ fn rename_box(input: &RenameInput, theme: Theme) -> gpui::Div {
 /// The name: drawn as a selection while it is the old one, untouched
 /// (BB-BUG-018), then as typed, with the caret after it.
 fn name_field(input: &RenameInput, theme: Theme) -> gpui::Div {
-    let name: gpui::Div = div().child(input.text.clone());
+    let name: gpui::Div = super::before_caret(input.text.clone());
     div()
         .flex()
         .debug_selector({
@@ -140,7 +140,12 @@ fn name_field(input: &RenameInput, theme: Theme) -> gpui::Div {
         } else {
             name
         })
-        .child("│")
+        .child(
+            div()
+                .flex_none()
+                .debug_selector(|| "rename-caret".to_owned())
+                .child("│"),
+        )
 }
 
 /// The hover tooltip at the mouse, if any.

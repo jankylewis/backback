@@ -8,6 +8,7 @@ use gpui::Context;
 
 use super::super::bb_model::{split_at, Field, FindFields, Scope, Toggle};
 use super::super::QuickOpen;
+use crate::intel::view::{after_caret, before_caret};
 use crate::{color, ExplorerView};
 
 type Theme = bb_ui::bb_theme::Theme;
@@ -65,7 +66,8 @@ pub(super) fn query_lines(
 }
 
 /// One field: its title, its text with the caret when keys go to it, and a
-/// dim hint while it is empty.
+/// dim hint while it is empty. Text wider than the box is cut, never drawn
+/// outside it, with the caret in sight (BB-BUG-113).
 pub(super) fn line(
     title: &str,
     (before, after): (&str, &str),
@@ -75,20 +77,30 @@ pub(super) fn line(
 ) -> gpui::Div {
     let empty: bool = before.is_empty() && after.is_empty();
     div()
+        .min_w(px(0.0))
         .py(px(2.0))
         .flex()
         .items_center()
-        .child(format!("{title}{before}"))
+        .child(div().flex_none().child(title.to_owned()))
+        .child(
+            before_caret(
+                div()
+                    .child(before.to_owned())
+                    .debug_selector(move || named(active, "typed")),
+            )
+            .debug_selector(move || named(active, "before")),
+        )
         .when(active, |d: gpui::Div| {
             d.child(
                 div()
+                    .flex_none()
                     .w(px(2.0))
                     .h(px(16.0))
                     .bg(color(theme.text))
                     .debug_selector(|| "quick-open-caret".to_owned()),
             )
         })
-        .child(after.to_owned())
+        .child(after_caret(after.to_owned()).debug_selector(move || named(active, "after")))
         .when_some(hint.filter(|_: &&str| empty), |d: gpui::Div, hint: &str| {
             d.child(
                 div()
@@ -97,6 +109,11 @@ pub(super) fn line(
                     .child(hint),
             )
         })
+}
+
+/// The test name of a part of a line: plain only on the field keys go to.
+fn named(active: bool, part: &str) -> String {
+    format!("quick-open-{}{part}", if active { "" } else { "idle-" })
 }
 
 /// Rider's scope buttons, then its toggles; the ones in use are filled.

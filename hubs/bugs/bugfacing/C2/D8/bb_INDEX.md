@@ -5,3 +5,4 @@ Drawer of shelves S28 to S31 (ids 109 to 124); the hub-level `bb_INDEX.md` has t
 | Entry | What |
 |---|---|
 | `S28/` | BB-BUG-109 onward |
+| `S29/` | BB-BUG-113 onward |
